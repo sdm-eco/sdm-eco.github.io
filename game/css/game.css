@@ -353,7 +353,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 .field.rush .bg::after { background: linear-gradient(180deg, rgba(255, 255, 255, 0) 45%, rgba(11, 46, 34, .14)); }
 /* 러시 배경 움직임(mode-rush.js sky): 구름 · 가로등 빛무리 · 노을 → 저녁(--dusk 0 → 1) · 창문 불
    위치 · 크기 · 투명도만 바꿔(transform · opacity) 휴대폰에서도 가볍게. 벨트(z-index 1)보다 아래 */
-.rush-sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; --dusk: 0; }
+.rush-sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; --dusk: 0; --night: 0; }
 .rush-sky .cloud { position: absolute; left: 0; width: 46%; height: 14%; border-radius: 50%; opacity: .55;
   background: radial-gradient(closest-side, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0)); filter: blur(2px); will-change: transform; }
 /* 구름 층: 그림 속 하늘 모양 가림판(나무 · 지붕 · 가로등 · 산은 가림) — 구름 위치 · 크기는 그림 기준 % */
@@ -497,7 +497,16 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 @keyframes cloudCross2 { from { transform: translateX(-110%); } to { transform: translateX(720%); } }
 /*   저녁(--dusk, 5일째 .45 · 6일째 .65 · 퀴즈 .72): 하늘 가림판 안에 노을(위 보랏빛 → 지평선 주황) · 산 뒤 해 빛무리 · 별(.55부터 반짝),
      구름은 노을빛으로 물듦, 남색 막은 조금 옅게(노을색이 탁해지지 않게), 가로등 아래 빛 원뿔 · 불빛 웅덩이 */
-.rush-sky .clouds > .sunset, .rush-sky .clouds > .sunglow { position: absolute; inset: 0; }
+.rush-sky .clouds > .sunset, .rush-sky .clouds > .sunglow, .rush-sky .clouds > .daysky, .rush-sky .clouds > .nightsky { position: absolute; inset: 0; }
+/*   날마다 시간이 뚜렷하게(11/29): 1일째 한낮(data-noon — 파란 하늘, 그림을 밝고 맑게, 가로등 불빛 끔) → 5일째 노을 → 6일째 해 진 저녁 → 퀴즈 밤.
+     --night(engine.js): 해가 진 정도. 노을 주황이 가라앉고 남색 밤하늘 · 별, 골목은 더 어둡게(불빛이 도드라짐). 바탕 그림이 초저녁이라 색으로 덮는 방식 */
+.rush-sky .daysky { opacity: 0; background: linear-gradient(180deg, #5fa9ea 0%, #8fc6f2 30%, #c4e3f8 46%); }
+.rush-sky[data-noon] .daysky { opacity: .92; }
+.rush-sky[data-noon] .lamp, .rush-sky[data-noon] .cone, .rush-sky[data-noon] .pool { opacity: 0 !important; }
+.field.scene:has(> .rush-sky[data-noon]) > .bg { filter: brightness(1.13) saturate(.92) contrast(1.03) hue-rotate(-8deg); }
+.rush-sky .nightsky { opacity: calc(var(--night) * .9); background: linear-gradient(180deg, #131a4a 0%, #24296a 26%, rgba(64, 52, 120, .85) 40%, rgba(110, 70, 120, .45) 47%); }
+.field.scene .rush-sky .sunset { opacity: calc(var(--dusk) * 1.25 - var(--night) * .5); }
+.field.scene .rush-sky .sunglow { opacity: calc(var(--dusk) * 1.1 - var(--night) * .9); }
 .rush-sky .sunset { opacity: calc(var(--dusk) * 1.25);
   background: linear-gradient(180deg, rgba(58, 48, 128, .5) 0%, rgba(150, 90, 160, .34) 20%, rgba(255, 140, 105, .55) 34%, rgba(255, 168, 96, .9) 46%); }
 .rush-sky .sunglow { opacity: calc(var(--dusk) * 1.1); mix-blend-mode: screen;
@@ -506,7 +515,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
   opacity: calc((var(--dusk) - .55) * 4); animation: starTwinkle 3.1s ease-in-out infinite; }
 @keyframes starTwinkle { 0%, 100% { scale: .7; } 50% { scale: 1.35; } }
 .field.scene .rush-sky[data-eve] .cloud { filter: blur(.6px) drop-shadow(0 3px 6px rgba(90, 60, 120, .18)) sepia(.55) saturate(2.4) hue-rotate(-30deg) brightness(1.02); }   /* 저녁(.4 이상): 복숭앗빛 구름 */
-.field.scene .rush-sky .dusk { opacity: calc(var(--dusk) * .5); }
+.field.scene .rush-sky .dusk { opacity: calc(var(--dusk) * .5 + var(--night) * .42); }
 .rush-sky .cone { position: absolute; left: 26%; top: 33%; width: 17%; height: 50%; clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); mix-blend-mode: screen;
   background: radial-gradient(60% 100% at 50% 0%, rgba(255, 210, 140, .45), rgba(255, 200, 120, .12) 60%, rgba(255, 200, 120, 0) 100%); opacity: calc((var(--dusk) - .3) * .9); filter: blur(10px); }
 .rush-sky .pool { position: absolute; translate: -50% -50%; border-radius: 50%; mix-blend-mode: screen;

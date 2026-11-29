@@ -502,7 +502,7 @@
     const extra = scene ? `<div class="birds" style="--by:12%"><div class="flock"><i class="bird">${BIRD}</i><i class="bird b2">${BIRD}</i><i class="bird b3">${BIRD}</i></div></div>` : "";
     const leaves = scene ? LEAVES.map((p) => `<i class="leaf" style="left:${p[0]}%;top:${p[1]}%;animation-delay:${p[2]}s"></i>`).join("") : "";
     // 구름은 그림 속 하늘에만 보이게(img/bg/alley-sky.png 가림판, 그림과 같은 상자) → 나무 · 지붕 · 가로등 뒤로 지나감. 저녁빛(.dusk)보다 아래
-    const eve = scene ? `<i class="sunset"></i><i class="sunglow"></i>${STARS.map((p, i) => `<i class="star" style="left:${p[0]}%;top:${p[1]}%;animation-delay:${(-i * .37).toFixed(2)}s"></i>`).join("")}` : "";
+    const eve = scene ? `<i class="daysky"></i><i class="sunset"></i><i class="sunglow"></i><i class="nightsky"></i>${STARS.map((p, i) => `<i class="star" style="left:${p[0]}%;top:${p[1]}%;animation-delay:${(-i * .37).toFixed(2)}s"></i>`).join("")}` : "";
     const pools = scene ? `<i class="cone"></i>${POOLS.map((p) => `<i class="pool" style="left:${p[0]}%;top:${p[1]}%;width:${p[2]}%;height:${p[3]}%"></i>`).join("")}` : "";
     const el = G.h(`<div class="rush-sky amb" aria-hidden="true"><div class="sky-map"><div class="clouds">${eve}<i class="cloud c1"></i><i class="cloud c2"></i></div></div><i class="dusk"></i>${extra}
       <div class="sky-map">${pools}${LAMPS.map((p, i) => `<i class="lamp l${i + 1}" style="left:${p[0]}%;top:${p[1]}%"></i>`).join("")}${WINS.map((p) => `<i class="win" style="left:${p[0]}%;top:${p[1]}%"></i>`).join("")}${leaves}</div></div>`);
@@ -514,7 +514,9 @@
     // 잎이 떨어지는 거리 = 그림 높이의 30%(px로 넣어 transform으로 움직임)
     const fit = () => { maps.forEach((m) => { m.style.cssText = ambBox(field, scene); }); if (scene) map.style.setProperty("--fall", (map.offsetHeight * 0.3).toFixed(0) + "px"); };
     fit(); G.onFieldResize(field, fit);
-    return function set(d) { el.style.setProperty("--dusk", d); el.toggleAttribute("data-eve", d >= .4); wins.forEach((w, i) => w.classList.toggle("on", d >= WINS[i][2])); };
+    // d < 0 은 한낮(새내기 일주일 1일째: 파란 하늘 · 가로등 불빛 끔). --night: 해가 진 정도(.55부터 0 → 1, 노을이 가라앉고 남색 밤하늘)
+    return function set(d) { const noon = d < 0; d = Math.max(d, 0); el.toggleAttribute("data-noon", noon); el.style.setProperty("--night", Math.max(0, Math.min(1, (d - .55) / .45)).toFixed(2));
+      el.style.setProperty("--dusk", d); el.toggleAttribute("data-eve", d >= .4); wins.forEach((w, i) => w.classList.toggle("on", d >= WINS[i][2])); };
   };
   // 방(11/28 보강): 창밖 하늘(구름 · 새, img/bg/room-sky.png 가림판으로 창 유리 안에만) · 오른쪽 벽 햇빛과 그 안에서 흔들리는 나뭇잎 그림자 ·
   //   바닥 햇빛 일렁임 · 빛줄기 속 반짝이는 먼지 · 창 양옆 커튼(img/bg/curtain.webp, 바람에 살랑).

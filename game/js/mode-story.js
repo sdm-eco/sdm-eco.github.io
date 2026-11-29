@@ -38,7 +38,7 @@
   const GROUND = { "bg/room.webp": 0.72, "bg/alley.webp": 0.81 };
   // 날마다 다른 빛: 골목 저녁 정도(0 아침 ~ 1 밤, 창문 불은 .3부터 켜짐) · 방 햇빛 세기
   //   5 · 6일째 · 퀴즈는 저녁 분위기를 진하게(11/28 의견): 노을 하늘 · 별 · 가로등 불빛 웅덩이 · 창문 불(engine.js G.alleySky)
-  const DUSK = { 1: 0, 5: .45, 6: .65, 7: .72 }, SUN = { 2: 1, 3: .8, 4: .6 }, TIME = { 2: "morning", 3: "noon", 4: "evening" };
+  const DUSK = { 1: -1, 5: .5, 6: .8, 7: 1 }, SUN = { 2: 1, 3: .8, 4: .6 }, TIME = { 2: "morning", 3: "noon", 4: "evening" };
 
   G.screens.story = function (dayIndex) {
     if (dayIndex === undefined) return map();
@@ -55,7 +55,7 @@
     const field = fr.field;
     G.fitScene(field);
     // 배경 움직임: 골목은 구름 · 가로등 · 날마다 다른 하늘빛(아침 → 저녁), 방은 햇빛 · 떠다니는 먼지
-    if (D.bg === "bg/alley.webp") G.alleySky(field, true)(DUSK[D.n] || 0);
+    if (D.bg === "bg/alley.webp") G.alleySky(field, true)(DUSK[D.n] || 0);   // 1일째 한낮(-1) → 5일째 노을 → 6일째 해 진 저녁 → 퀴즈 밤
     else G.roomLight(field, TIME[D.n]).style.setProperty("--sun", SUN[D.n] || 1);
     // 하루 시작 띠: 'N일째 · 제목'이 잠깐 떴다 사라짐(누르기 막지 않음). 동작 줄이기면 만들지 않음(animationend가 오지 않아 남으므로)
     if (!G.REDUCED) {
