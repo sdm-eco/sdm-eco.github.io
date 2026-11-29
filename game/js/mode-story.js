@@ -260,8 +260,12 @@
         <span class="txt"><span class="n">${D.quiz ? G.t("story.quiz") : G.t("story.day", { n: D.n })}</span>${D.quiz ? "" : `<b>${G.esc(G.t("d" + D.n + ".t"))}</b>`}<span class="st">${G.stars(s)}</span></span>
         ${tag}</button></li>`;
     }).join("");
-    const btns = inDay ? [{ label: G.t("ui.close"), primary: true, on: onClose }, { label: G.t("ui.home"), on: () => G.go("title") }] : [{ label: G.t("ui.home"), on: () => G.go("title") }];
-    const ov = G.panel(`${G.ttl("cal", G.t("mode.story"))}<p class="lead">${G.t("story.how")}</p><ol class="week">${nodes}</ol>`, btns);
+    // 날짜 고르기 화면에서는 무엇을 누를지 바로 알도록 큰 시작 단추를 둠: 다음 차례 날로("3일째 시작하기"), 다 끝냈으면 1일째부터 "다시 하기"
+    const goD = DAYS[nextI];
+    const goLabel = goD ? G.t("story.go", { d: goD.quiz ? G.t("story.quiz") : G.t("story.day", { n: goD.n }) }) : G.t("ui.retry");
+    const btns = inDay ? [{ label: G.t("ui.close"), primary: true, on: onClose }, { label: G.t("ui.home"), on: () => G.go("title") }]
+      : [{ label: goLabel, primary: true, on: () => G.go("story", Math.max(nextI, 0)) }, { label: G.t("ui.home"), on: () => G.go("title") }];
+    const ov = G.panel(`${G.ttl("cal", G.t("mode.story"))}<p class="lead">${G.t("story.how")}${inDay ? "" : (G.lang === "zh" ? "" : " ") + G.t("story.any")}</p><ol class="week">${nodes}</ol>`, btns);
     ov.querySelectorAll(".day").forEach((b) => b.addEventListener("click", () => { G.sfx("tap"); G.go("story", +b.dataset.i); }));
     const nb = inDay ? null : ov.querySelector("li.next .day"); if (nb) nb.focus({ preventScroll: true });
     return ov;
