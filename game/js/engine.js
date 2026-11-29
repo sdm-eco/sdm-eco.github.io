@@ -502,9 +502,10 @@
     const extra = scene ? `<div class="birds" style="--by:12%"><div class="flock"><i class="bird">${BIRD}</i><i class="bird b2">${BIRD}</i><i class="bird b3">${BIRD}</i></div></div>` : "";
     const leaves = scene ? LEAVES.map((p) => `<i class="leaf" style="left:${p[0]}%;top:${p[1]}%;animation-delay:${p[2]}s"></i>`).join("") : "";
     // 구름은 그림 속 하늘에만 보이게(img/bg/alley-sky.png 가림판, 그림과 같은 상자) → 나무 · 지붕 · 가로등 뒤로 지나감. 저녁빛(.dusk)보다 아래
-    const eve = scene ? `<i class="daysky"></i><i class="sunset"></i><i class="sunglow"></i><i class="nightsky"></i>${STARS.map((p, i) => `<i class="star" style="left:${p[0]}%;top:${p[1]}%;animation-delay:${(-i * .37).toFixed(2)}s"></i>`).join("")}` : "";
+    const eve = `<i class="sunset"></i><i class="sunglow"></i><i class="nightsky"></i>${STARS.map((p, i) => `<i class="star" style="left:${p[0]}%;top:${p[1]}%;animation-delay:${(-i * .37).toFixed(2)}s"></i>`).join("")}`;
     const pools = scene ? `<i class="cone"></i>${POOLS.map((p) => `<i class="pool" style="left:${p[0]}%;top:${p[1]}%;width:${p[2]}%;height:${p[3]}%"></i>`).join("")}` : "";
-    const el = G.h(`<div class="rush-sky amb" aria-hidden="true"><div class="sky-map"><div class="clouds">${eve}<i class="cloud c1"></i><i class="cloud c2"></i></div></div><i class="dusk"></i>${extra}
+    // 한낮 그림(img/bg/alley-day.webp, 같은 구도)을 바탕 그림 위에 겹쳐 --day만큼 보임 → 한낮에서 노을로 자연스럽게 넘어감
+    const el = G.h(`<div class="rush-sky amb" aria-hidden="true"><i class="daybg" style="background-image:url(${G.img("bg/alley-day.webp")})"></i><div class="sky-map"><div class="clouds">${eve}<i class="cloud c1"></i><i class="cloud c2"></i></div></div><i class="dusk"></i>${extra}
       <div class="sky-map">${pools}${LAMPS.map((p, i) => `<i class="lamp l${i + 1}" style="left:${p[0]}%;top:${p[1]}%"></i>`).join("")}${WINS.map((p) => `<i class="win" style="left:${p[0]}%;top:${p[1]}%"></i>`).join("")}${leaves}</div></div>`);
     field.querySelector(".bg").after(el);
     const maps = [...el.querySelectorAll(".sky-map")], map = maps[1], wins = [...el.querySelectorAll(".win")];
@@ -512,10 +513,13 @@
     const birds = el.querySelector(".birds");
     if (birds) birds.addEventListener("animationiteration", (e) => { if (e.target === birds) birds.style.setProperty("--by", (8 + Math.random() * 14).toFixed(1) + "%"); });
     // 잎이 떨어지는 거리 = 그림 높이의 30%(px로 넣어 transform으로 움직임)
-    const fit = () => { maps.forEach((m) => { m.style.cssText = ambBox(field, scene); }); if (scene) map.style.setProperty("--fall", (map.offsetHeight * 0.3).toFixed(0) + "px"); };
+    const daybg = el.querySelector(".daybg");
+    const fit = () => { maps.forEach((m) => { m.style.cssText = ambBox(field, scene); }); const bs = getComputedStyle(field.querySelector(".bg")); daybg.style.backgroundSize = bs.backgroundSize; daybg.style.backgroundPosition = bs.backgroundPosition; if (scene) map.style.setProperty("--fall", (map.offsetHeight * 0.3).toFixed(0) + "px"); };
     fit(); G.onFieldResize(field, fit);
     // d < 0 은 한낮(새내기 일주일 1일째: 파란 하늘 · 가로등 불빛 끔). --night: 해가 진 정도(.55부터 0 → 1, 노을이 가라앉고 남색 밤하늘)
-    return function set(d) { const noon = d < 0; d = Math.max(d, 0); el.toggleAttribute("data-noon", noon); el.style.setProperty("--night", Math.max(0, Math.min(1, (d - .55) / .45)).toFixed(2));
+    //   day(0~1): 한낮 정도. 러시는 90초 동안 한낮 → 노을 → 밤으로 이어지게 따로 넘김(mode-rush.js)
+    return function set(d, day) { const noon = d < 0; d = Math.max(d, 0); if (day === undefined) day = noon ? 1 : 0;
+      el.style.setProperty("--day", day); el.toggleAttribute("data-noon", day >= 1); el.style.setProperty("--night", Math.max(0, Math.min(1, (d - .55) / .45)).toFixed(2));
       el.style.setProperty("--dusk", d); el.toggleAttribute("data-eve", d >= .4); wins.forEach((w, i) => w.classList.toggle("on", d >= WINS[i][2])); };
   };
   // 방(11/28 보강): 창밖 하늘(구름 · 새, img/bg/room-sky.png 가림판으로 창 유리 안에만) · 오른쪽 벽 햇빛과 그 안에서 흔들리는 나뭇잎 그림자 ·
@@ -617,6 +621,7 @@
         if (src.kind === "card") { const c = ghost.firstElementChild; c.style.position = "static"; c.style.transform = "none"; c.style.width = "100%"; c.style.left = "auto"; c.style.top = "auto"; }
         offX = start.x - r.left; offY = start.y - r.top;
         G.ghostLayer.appendChild(ghost); el.classList.add("dragging"); G.clearSelected();
+        if (src.kind !== "tool") G.app.classList.add("drag-item");   // 끄는 동안 받는 곳이 들썩임(css)
       }
       ghost.style.transform = `translate(${e.clientX - offX}px, ${e.clientY - offY}px) scale(1.06)`;
       const t = targetAt(e.clientX, e.clientY, src.kind, el);
@@ -626,6 +631,7 @@
       if (!start || (e && e.pointerId !== pid)) return;
       const wasDrag = !!ghost, gr = ghost ? ghost.getBoundingClientRect() : null;   // 놓은 자리(날아 들어가는 연출의 출발점)
       if (ghost) { ghost.remove(); ghost = null; el.classList.remove("dragging"); }
+      G.app.classList.remove("drag-item");
       if (hot) hot.classList.remove("hot", "tool-hot");
       const t = wasDrag && e ? targetAt(e.clientX, e.clientY, src.kind, el) : null;
       hot = null; start = null;
@@ -641,7 +647,7 @@
       G.app.querySelectorAll(".drop-target").forEach((t) => { if (accepts(t, src.kind) && t !== el) t.classList.add("sel-target"); });
     }
     el.addEventListener("pointerup", end);
-    el.addEventListener("pointercancel", function () { if (ghost) { ghost.remove(); ghost = null; el.classList.remove("dragging"); } if (hot) hot.classList.remove("hot", "tool-hot"); start = null; hot = null; });
+    el.addEventListener("pointercancel", function () { G.app.classList.remove("drag-item"); if (ghost) { ghost.remove(); ghost = null; el.classList.remove("dragging"); } if (hot) hot.classList.remove("hot", "tool-hot"); start = null; hot = null; });
     el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(); } });
   };
   // 받는 곳: 고른 품목이 있을 때 누르면 놓기
@@ -767,13 +773,33 @@
     }
     G.onFieldResize(field, layout);
     layout(); setTimeout(layout, 350);
+    // 도구 쓰는 법 시범('준비' 표시만으로는 도구를 써야 하는지 알기 어려움): 지금 필요한 도구가 두근거리고, 손가락이 그 도구에서 물건으로 가는 것을 되풀이해 보여 줌.
+    //   도구를 한 번 맞게 쓰면 그만둠. 한 줄 안내도 같이 띄움
+    let hint = null, hinted = false;
+    function clearHint() { if (hint) hint.remove(); hint = null; if (tray) tray.querySelectorAll(".need").forEach((e) => e.classList.remove("need")); }
+    function showHint() {
+      clearHint();
+      if (!tray || hinted || ctx.dead || !field.isConnected) return;
+      const st = ctx.els.find((s) => !s.gone && s.step < s.need); if (!st) return;
+      const tel = tray.querySelector(`[data-tool="${ITEMS[st.id].prep[st.step]}"]`); if (!tel) return;
+      tel.classList.add("need");
+      const f = field.getBoundingClientRect(), a = tel.getBoundingClientRect(), b = st.el.getBoundingClientRect();
+      hint = G.h(`<i class="tool-hint" aria-hidden="true">${G.ICON.hand}</i>`);
+      hint.style.left = (a.left - f.left + a.width / 2) + "px"; hint.style.top = (a.top - f.top + a.height * 0.4) + "px";
+      hint.style.setProperty("--hx", (b.left + b.width / 2 - a.left - a.width / 2).toFixed(0) + "px"); hint.style.setProperty("--hy", (b.top + b.height * 0.45 - a.top - a.height * 0.4).toFixed(0) + "px");
+      field.appendChild(hint);
+    }
+    if (tray) {
+      setTimeout(function () { if (ctx.dead || !field.isConnected) return; showHint(); if (!hinted) G.talk(field, "girl", G.esc(G.t("ui.toolHow")), { ms: 6000 }); }, 1500);
+      G.onFieldResize(field, () => { if (hint) showHint(); });
+    }
     function stOf(el) { return ctx.els.find((s) => s.el === el); }
     function useTool(tid, target) {
       const st = stOf(target); if (!st || st.gone) return;
       const it = ITEMS[st.id];
       const r = st.el.getBoundingClientRect(), fr = field.getBoundingClientRect();
       if (st.step < st.need && it.prep[st.step] === tid) {
-        st.step++;
+        st.step++; hinted = true; clearHint();
         if (it.states) st.el.querySelector("img").src = G.img(it.states[st.step]);
         if (tid === "report") st.el.appendChild(G.h(`<span class="fix-sticker">${G.t("plate.sticker")}</span>`));
         G.toolFx(tid, st.el);

@@ -38,7 +38,7 @@
   const GROUND = { "bg/room.webp": 0.72, "bg/alley.webp": 0.81 };
   // 날마다 다른 빛: 골목 저녁 정도(0 아침 ~ 1 밤, 창문 불은 .3부터 켜짐) · 방 햇빛 세기
   //   5 · 6일째 · 퀴즈는 저녁 분위기를 진하게(11/28 의견): 노을 하늘 · 별 · 가로등 불빛 웅덩이 · 창문 불(engine.js G.alleySky)
-  const DUSK = { 1: -1, 5: .5, 6: .8, 7: 1 }, SUN = { 2: 1, 3: .8, 4: .6 }, TIME = { 2: "morning", 3: "noon", 4: "evening" };
+  const DUSK = { 1: -1, 5: .5, 6: .8, 7: 1 }, SUN = { 2: .7, 3: 1.15, 4: .6 }, TIME = { 2: "morning", 3: "noon", 4: "evening" };
 
   G.screens.story = function (dayIndex) {
     if (dayIndex === undefined) return map();
@@ -71,7 +71,7 @@
     function next() {
       if (si >= D.steps.length) return finish();
       const s = D.steps[si++];
-      fr.dests.innerHTML = ""; field.querySelectorAll(".item, .prop, .tools, .cards, .statement, .prompt").forEach((e) => e.remove());
+      fr.dests.innerHTML = ""; field.querySelectorAll(".item, .prop, .tools, .tool-hint, .cards, .statement, .prompt").forEach((e) => e.remove());
       if (s.talk) { if (D.sticker) bagProp(); dialog(s.talk, next); }
       else if (s.board) {
         G.prompt(field, G.t(s.board.prompt));
@@ -176,7 +176,7 @@
         const said = t.dataset.v === "1";
         over = true;
         const ok = said === truth;
-        if (ok) { G.flash(t, "ok"); G.sfx("ok"); G.talk(field, "girl-laugh", `<b>${G.t("ui.great")}</b>`, { ms: 1400 }); }
+        if (ok) { G.flash(t, "ok"); G.burst(t, said ? "#2a9d55" : "#e46a57"); G.sfx("ok"); G.talk(field, "girl-laugh", `<b>${G.t("ui.great")}</b>`, { ms: 1400 }); }
         else { mistakes++; G.flash(t, "no"); G.sfx("no"); G.talk(field, "boy-stop", G.esc(G.t("q.again")), { stop: true, ms: 2400 }); }
         // 답하면 문제 카드를 바로 '정답 O/X + 풀이'로 바꿈(전에는 답한 뒤에도 같은 문제가 2초쯤 그대로 남아 있었음)
         card.classList.add("answered", ok ? "right" : "wrong"); card.removeAttribute("role"); card.removeAttribute("tabindex");

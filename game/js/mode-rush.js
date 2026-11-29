@@ -72,7 +72,7 @@
     //   시간이 갈수록 하늘이 어두워지고 창문 불이 하나씩 켜짐(남은 시간을 느끼게). 벨트 높이에서는 움직이는 것 없음
     //   가로등 · 창문은 배경 그림(bg/alley.webp, cover · 가운데) 위 자리에 맞춤. 새내기 일주일 골목과 같은 함수(engine.js G.alleySky)
     const sky = G.alleySky(field, false);
-    sky(0);
+    sky(0, 1);   // 한낮에서 시작
     const comboEl = G.h(`<div class="combo-pop" aria-hidden="true"><b></b><span>${G.esc(G.t("ui.combo"))}</span></div>`); field.appendChild(comboEl);
     DESTS.forEach(function (id) { const d = G.destEl(id); fr.dests.appendChild(d); G.dropTarget(d); });
     requestAnimationFrame(() => G.fitPlates(fr.dests)); setTimeout(() => G.fitPlates(fr.dests), 400);
@@ -169,7 +169,8 @@
       S.time -= dt; S.elapsed += dt;
       const k = Math.min(1, S.elapsed / TIME);
       const dusk = Math.round(k * 100) / 100;                              // 배경 하늘: 1%씩 바뀔 때만 갱신
-      if (dusk !== S.dusk) { S.dusk = dusk; sky(dusk); }
+      // 하늘로 남은 시간이 보이게: 처음 20%는 한낮, 35%까지 낮빛이 걷히고, 20%부터 노을이 짙어져 끝에는 밤
+      if (dusk !== S.dusk) { S.dusk = dusk; sky(Math.max(0, (k - .2) / .8), Math.max(0, Math.min(1, (.35 - k) / .15))); }
       const speed = (100 / (9.5 - 4.5 * k)) * (S.fever ? 1.15 : 1);    // 화면을 건너는 데 9.5초 → 5초
       S.spawnIn -= dt;
       if (S.spawnIn <= 0 && S.list.filter((s) => !s.gone).length < 5) { spawn(); S.spawnIn = 1.8 - 0.9 * k; }
@@ -191,7 +192,7 @@
     // 3 · 2 · 1 · 시작!
     function begin() {
       const cd = G.h(`<div class="countdown" aria-hidden="true"></div>`); field.appendChild(cd);
-      const show = (txt, go) => { cd.innerHTML = `<b class="${go ? "go" : ""}">${txt}</b>`; G.sfx(go ? "go" : "tap"); };
+      const show = (txt, go) => { cd.innerHTML = `<i class="ring"></i><b class="${go ? "go" : "n" + txt}">${txt}</b>`; G.sfx(go ? "go" : "tap"); };
       let n = 3; show(n); counting = true;
       S.cd = setInterval(function () {
         n--;
