@@ -4,7 +4,7 @@
 //       수도꼭지는 공용 img/scene/common/faucet.webp (그림에 붙은 물줄기는 가리고 여기서 물줄기를 그림)
 // 단계 값은 3D 장면(scene-vinyl.js)과 같아 효과음 순간도 같게 맞춤
 import { clamp01, smooth, easeInOut, backOut, lerp, wobble, seeded } from "./eco3d-util.js?v=20261114b";
-import { sfx, hit } from "./eco3d-sound.js?v=20261108r";
+import { sfx, hit } from "./eco3d-sound.js?v=20261129a";
 import { put, shadow as shade, dropsEmit, dropsDraw } from "./eco2d-util.js?v=20261116c";
 
 const D = "img/scene/vinyl/";
@@ -83,6 +83,8 @@ function draw(ctx, v, s) {
     drawSack(ctx, img, s, v);
     puddle(ctx, floorA);
     crumbPile(ctx, pileA);
+    // 2단계 끝에 아직 떨어지던 물방울을 마저 떨어뜨림 (안 부르면 mem.drops가 비지 않아 그리기 루프가 멈추지 않음)
+    dropsDraw(ctx, s, GY);
     return;
   }
 

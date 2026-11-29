@@ -161,6 +161,10 @@ export const sfx = {
   },
   play: function (name, dur, opt) {
     if (!on || document.hidden || !audio()) return;
+    // 아직 소리를 낼 수 없는 상태(사용자 동작 전 suspended 등)면 건너뜀: 그동안은 시각(currentTime)이 멈춰 있어
+    //   예약한 소리가 모두 같은 시각에 쌓였다가 풀릴 때 한꺼번에 남. 다시 켜기(resume)는 위 audio()가 매번 시도함
+    //   (state가 없는 예전 브라우저는 지금처럼 그대로 냄)
+    if (ctx.state && ctx.state !== "running") return;
     if (window.__ecoSoundLog) window.__ecoSoundLog.push(name); // 점검용 기록 (평소엔 없음)
     SOUNDS[name](ctx.currentTime + 0.005, dur || 0.3, opt);
   }

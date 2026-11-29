@@ -132,12 +132,21 @@
       });
       field.appendChild(cards);
       stack(tok, cards);
-      let finished = false;
-      G.draggable({ el: tok, kind: "item", can: () => !finished, onDrop: function (t) {
-        const cd = c.cards[+t.dataset.i]; if (!cd) return;
+      let finished = false, justPicked = false;
+      G.draggable({ el: tok, kind: "item", can: () => !finished, onDrop: pick });
+      // 카드를 바로 눌러도 답이 됨(퀴즈 O · X와 같게. 전에는 봉투를 먼저 고르거나 끌어야만 해서 카드만 누르면 반응이 없었음).
+      //   봉투를 골라 둔 상태면 G.dropTarget 쪽이 먼저 pick을 부르므로(justPicked), 같은 누름을 두 번 세지 않음
+      cards.querySelectorAll(".card-drop").forEach(function (t) {
+        const direct = () => { if (finished || G.selected || justPicked) return; pick(t); };
+        t.addEventListener("click", direct);
+        t.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); direct(); } });
+      });
+      function pick(t) {
+        const cd = c.cards[+t.dataset.i]; if (!cd || finished) return;
+        justPicked = true; setTimeout(() => { justPicked = false; }, 0);
         if (cd.ok) { finished = true; G.flash(t, "ok"); G.sfx("ok"); tok.classList.add("gone"); G.talk(field, "girl-laugh", `<b>${G.t("ui.great")}</b>`, { ms: 1800 }); setTimeout(later(done), 1200); }
         else { mistakes++; G.flash(t, "no"); G.sfx("no"); G.talk(field, "boy-stop", G.esc(G.t(cd.why)), { stop: true, ms: 4000 }); }
-      } });
+      }
     }
     // O/X 퀴즈: 문장 카드를 O 또는 X로
     function quiz(list, k, done) {

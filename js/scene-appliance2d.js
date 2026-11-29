@@ -5,9 +5,9 @@
 // 단계 값은 3D 장면(scene-appliance.js)과 같아 효과음 순간도 같게 맞춤
 // 휴대폰·접수증·손가락 그리기는 대형 폐기물 장면(scene-bulky2d.js)의 것을 같이 씀
 import { clamp01, smooth, easeInOut, backOut, lerp, bounceDrop, wobble } from "./eco3d-util.js?v=20261114b";
-import { sfx, hit } from "./eco3d-sound.js?v=20261108r";
+import { sfx, hit } from "./eco3d-sound.js?v=20261129a";
 import { put, shadow as shade, fitText } from "./eco2d-util.js?v=20261116c";
-import { rr, PHONE, drawPhone, screenTop, doneScreen, tapFinger, drawPermit } from "./scene-bulky2d.js?v=20261116c";
+import { rr, PHONE, drawPhone, screenTop, doneScreen, tapFinger, drawPermit } from "./scene-bulky2d.js?v=20261129a";
 
 const D = "img/scene/appliance/";
 const TAU = Math.PI * 2;
@@ -56,8 +56,9 @@ function draw(ctx, v, s) {
   // ── 2단계 트럭: 오른쪽에서 들어와 서고, 3단계가 시작되면 냉장고를 싣고 오른쪽으로 떠남 ──
   const tin = clamp01((pp - 0.04) / 0.24);
   const tout = clamp01(sp / 0.14);  // 떨어지는 선풍기와 겹치지 않게 빨리 떠남
-  const tx = lerp(1150, TRUCK_X, 1 - Math.pow(1 - tin, 3)) + 620 * tout * tout;
-  const truckOn = pp > 0.04 && tx < 1120;
+  // 떠나는 거리 1500: 가로로 긴 장면 칸(창 폭 701~1200px, 설계 x 1570쯤까지 보임)에서도 화면 밖으로 다 나감. 다 떠나면(tout 1) 그리지 않음
+  const tx = lerp(1150, TRUCK_X, 1 - Math.pow(1 - tin, 3)) + 1500 * tout * tout;
+  const truckOn = pp > 0.04 && tout < 1;
   if (truckOn) truckBack(ctx, tx, TGY);
 
   // ── 냉장고 + 손수레 ──

@@ -48,8 +48,12 @@
     let g = document.getElementById("gate");
     if (!small) { if (g) g.remove(); return; }
     if (g) return;
+    // 안내가 화면을 덮는 동안 하던 놀이는 멈춤(러시: 멈춤 창. 전에는 안내 뒤에서 시간이 그대로 흘렀음)
+    if (G.current && G.current.hold) G.current.hold();
+    // '전체 화면으로 하기' 단추는 전체 화면을 쓸 수 있는 브라우저에서만(아이폰은 지원하지 않아 눌러도 반응이 없었음 → 안내문의 '세로로 들기'만)
+    const canFull = document.fullscreenEnabled || document.webkitFullscreenEnabled;
     g = G.h(`<div id="gate" role="dialog" aria-modal="true"><div class="in"><img src="${G.img("brand/title.webp")}" alt="서대문구 분리배출 교육">
-      <b>${G.t("gate.t")}</b><p>${G.t("gate.p")}</p><div class="row"><button class="btn" data-g="full">${G.t("gate.full")}</button></div></div></div>`);
+      <b>${G.t("gate.t")}</b><p>${G.t("gate.p")}</p>${canFull ? `<div class="row"><button class="btn" data-g="full">${G.t("gate.full")}</button></div>` : ""}</div></div>`);
     // 홈페이지 게임 칸은 전체 화면을 허용함(새 창 열기는 막혀 있어 쓰지 않음)
     g.addEventListener("click", function (e) {
       if (!e.target.closest("[data-g]")) return;

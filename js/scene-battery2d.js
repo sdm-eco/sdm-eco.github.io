@@ -5,7 +5,7 @@
 //       형광등은 알맞은 그림이 없어 canvas로 그림(유리관 + 양 끝 은색 마개와 핀)
 // 단계 값은 3D 장면(scene-battery.js)과 같아 효과음 순간도 같게 맞춤
 import { clamp01, smooth, easeInOut, backOut, lerp, bounceDrop, wobble } from "./eco3d-util.js?v=20261114b";
-import { sfx, hit } from "./eco3d-sound.js?v=20261108r";
+import { sfx, hit } from "./eco3d-sound.js?v=20261129a";
 import { put, shadow as shade, binLabel } from "./eco2d-util.js?v=20261116c";
 
 const D = "img/scene/battery/";

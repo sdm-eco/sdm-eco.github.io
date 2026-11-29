@@ -3,7 +3,7 @@
 // 그림: img/scene/carton/*.webp (carton_assets.py가 만듦, 위치는 meta.json 값을 아래 숫자로 옮김), 수도꼭지는 공용 그림
 // 단계 값은 3D 장면(scene-carton.js)과 같아 효과음 순간도 같게 맞춤
 import { clamp01, smooth, easeInOut, backOut, lerp, tiltCurve, wobble } from "./eco3d-util.js?v=20261114b";
-import { sfx, hit } from "./eco3d-sound.js?v=20261108r";
+import { sfx, hit } from "./eco3d-sound.js?v=20261129a";
 import { put, shadow as shade, dropsEmit, dropsDraw, binLabelOn, clipBelowRim } from "./eco2d-util.js?v=20261116c";
 
 const D = "img/scene/carton/";

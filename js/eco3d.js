@@ -4,21 +4,21 @@
 //  [data-eco-loop="이름"]  혼자서 단계를 천천히 반복하는 작은 장면 (카드 장식용)
 //    data-eco-zoom="1.2"   작은 칸에서 물건이 잘 보이도록 확대 (기본 1)
 //  [data-eco-open="id"]    눌러서 체험 창(dialog)을 여는 버튼
-import pet from "./scene-pet2d.js?v=20261116c";
-import food from "./scene-food2d.js?v=20261116c";
-import general from "./scene-general2d.js?v=20261116c";
-import bulky from "./scene-bulky2d.js?v=20261116c";
-import can from "./scene-can2d.js?v=20261116c";
-import vinyl from "./scene-vinyl2d.js?v=20261116c";
-import carton from "./scene-carton2d.js?v=20261116c";
-import medicine from "./scene-medicine2d.js?v=20261116c";
-import battery from "./scene-battery2d.js?v=20261116c";
-import glass from "./scene-glass2d.js?v=20261116c";
-import paper from "./scene-paper2d.js?v=20261116c";
-import appliance from "./scene-appliance2d.js?v=20261116c";
-import confuse from "./scene-confuse2d.js?v=20261116c";
+import pet from "./scene-pet2d.js?v=20261129a";
+import food from "./scene-food2d.js?v=20261129a";
+import general from "./scene-general2d.js?v=20261129a";
+import bulky from "./scene-bulky2d.js?v=20261129a";
+import can from "./scene-can2d.js?v=20261129a";
+import vinyl from "./scene-vinyl2d.js?v=20261129a";
+import carton from "./scene-carton2d.js?v=20261129a";
+import medicine from "./scene-medicine2d.js?v=20261129a";
+import battery from "./scene-battery2d.js?v=20261129a";
+import glass from "./scene-glass2d.js?v=20261129a";
+import paper from "./scene-paper2d.js?v=20261129a";
+import appliance from "./scene-appliance2d.js?v=20261129a";
+import confuse from "./scene-confuse2d.js?v=20261129a";
 import { create2DView } from "./eco2d.js?v=20261116c";
-import { sfx } from "./eco3d-sound.js?v=20261108r";
+import { sfx } from "./eco3d-sound.js?v=20261129a";
 
 // 품목별 장면 (scene-*2d.js, eco2d.js 형식)
 const SCENES = {

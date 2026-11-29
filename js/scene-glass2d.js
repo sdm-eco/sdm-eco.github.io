@@ -4,7 +4,7 @@
 //       병에 끼워진 뚜껑과 종이 라벨은 그림이 없어 도형으로 그림
 // 단계 값은 3D 장면(scene-glass.js)과 같아 효과음 순간도 같게 맞춤
 import { clamp01, smooth, easeInOut, lerp, tiltCurve, bounceDrop, wobble } from "./eco3d-util.js?v=20261114b";
-import { sfx, hit } from "./eco3d-sound.js?v=20261108r";
+import { sfx, hit } from "./eco3d-sound.js?v=20261129a";
 import { put, shadow as shade, dropsEmit, dropsDraw, binLabelOn, clipBelowRim } from "./eco2d-util.js?v=20261116c";
 
 const D = "img/scene/glass/";
@@ -61,7 +61,7 @@ function draw(ctx, v, s) {
   // 바닥에 놓인 것: 뗀 뚜껑·라벨 (수거함이 들어올 때 톡 부풀었다 쏙 작아져 치움, 3D와 같음)
   const gone = smooth(0, 0.22, b);
   const tidy = gone < 1 ? (1 + Math.sin(Math.PI * Math.min(gone / 0.4, 1)) * 0.25) * (1 - smooth(0.3, 1, gone)) : 0;
-  if (v.label >= 1 && tidy > 0.01) labelOnGround(ctx, tidy);
+  if (v.label >= 0.999 && tidy > 0.01) labelOnGround(ctx, tidy);   // 바닥에 놓인 라벨은 여기서만 그림 (peelLabel은 떨어지는 동안만)
   if (v.cap >= 1 && tidy > 0.01) capOnGround(ctx, img, tidy);
 
   // ── 병 ──
@@ -179,7 +179,7 @@ function peelLabel(ctx, l) {
   const fall = smooth(0.45, 0.85, l);
   const k = easeInOut(fall);
   const x0 = BX - BOTTLE.w / 2 + BOTTLE.cx, y0 = GY - BOTTLE.h + BOTTLE.label.y + BOTTLE.label.h / 2;
-  if (l >= 0.999) { labelOnGround(ctx, 1); return; }
+  if (l >= 0.999) return;   // 다 떨어진 뒤의 바닥 라벨은 draw()가 그림 (여기서도 그리면 두 번 그려져 그림자가 진해짐)
   const x = lerp(x0 - 30 * slide, LABEL_GROUND, k);
   const y = lerp(y0 - 70 * slide, GY - 16, k * k) - Math.sin(Math.PI * k) * 40;
   const rot = -0.35 * slide + k * (0.35 + 0.12) - Math.sin(Math.PI * 2 * k) * 0.25;

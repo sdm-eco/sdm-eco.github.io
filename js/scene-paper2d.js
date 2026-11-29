@@ -4,7 +4,7 @@
 //       신문 더미·끈·뭉친 테이프는 그림이 없어 도형으로 그림
 // 단계 값은 3D 장면(scene-paper.js)과 같아 효과음 순간도 같게 맞춤
 import { clamp01, smooth, easeInOut, backOut, lerp, wobble } from "./eco3d-util.js?v=20261114b";
-import { sfx, hit } from "./eco3d-sound.js?v=20261108r";
+import { sfx, hit } from "./eco3d-sound.js?v=20261129a";
 import { put, shadow as shade } from "./eco2d-util.js?v=20261116c";
 
 const D = "img/scene/paper/";

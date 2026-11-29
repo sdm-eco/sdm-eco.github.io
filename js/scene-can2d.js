@@ -3,7 +3,7 @@
 // 그림: img/scene/can/*.webp (can_assets.py가 만든 조각, 위치는 meta.json 값을 아래 숫자로 옮김), 수도꼭지는 공용 그림
 // 단계 값은 3D 장면(scene-can.js)과 같아 효과음 순간도 같게 맞춤
 import { clamp01, smooth, easeInOut, lerp, tiltCurve, wobble } from "./eco3d-util.js?v=20261114b";
-import { sfx, hit } from "./eco3d-sound.js?v=20261108r";
+import { sfx, hit } from "./eco3d-sound.js?v=20261129a";
 import { put, shadow as shade, dropsEmit, dropsDraw, binLabelOn, clipBelowRim } from "./eco2d-util.js?v=20261116c";
 
 const D = "img/scene/can/";

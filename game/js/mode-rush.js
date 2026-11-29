@@ -23,11 +23,13 @@
       <span class="chip" title="${G.t("ui.combo")}">${G.ICON.bolt}<span class="k">${G.t("ui.combo")}</span><b data-v="combo">0</b></span>
       <span class="chip" data-c="time" title="${G.t("ui.time")}">${G.ICON.clock}<b data-v="time">${TIME}</b></span>
       <span class="chip" title="${G.t("ui.stickers")}"><span class="k">${G.t("ui.stickers")}</span><span class="stickers" data-v="stk">${"<i></i>".repeat(MAX_STICKERS)}</span></span>`;
-    let paused = true, running = false, counting = false, cdHeld = false;
+    // ending: 미수거 스티커 3장째가 붙은 뒤 결과 창이 뜨기까지(1.3초). 이 동안에는 멈춤 · 놓기를 받지 않음(끝난 판이 다시 돌지 않게)
+    let paused = true, running = false, counting = false, cdHeld = false, ending = false;
     const S = { score: 0, combo: 0, best: 0, ok: 0, bad: 0, stickers: 0, stkShown: 0, time: TIME, sec: TIME, fever: false, list: [], review: [], spawnIn: 0.4, raf: 0, last: 0, elapsed: 0, cd: 0 };
     // 멈춤 · 도감: 놀이 중이면 시간을 멈추고, 3 · 2 · 1 카운트다운 중이면 카운트다운을 멈췄다가 계속할 때 3부터 다시 셈
     //   (예전에는 카운트다운 중 멈춤이 무시돼 멈춤 창이 떠 있는데 게임이 시작됨)
     function onPause(p) {
+      if (ending) return;
       if (counting && p) { clearInterval(S.cd); counting = false; cdHeld = true; const c = field.querySelector(".countdown"); if (c) c.remove(); return; }
       if (cdHeld && !p) { cdHeld = false; begin(); return; }
       if (running) { paused = p; field.classList.toggle("halt", p); if (!p) S.last = performance.now(); if (p) G.music.stop(true); else G.music.resume(); }
@@ -35,6 +37,7 @@
     // 멈춤 창(11/28, ChatGPT 시안): '잠깐 멈춤' · 지금 상태 4칸(점수 · 콤보 · 남은 시간 · 미수거 스티커) · 캐릭터 팁 · 계속하기 크게
     //   팁: 이번 판에 틀린 품목이 있으면 마지막으로 틀린 것, 없으면 러시에 나오는 품목 하나의 버리는 법(why.*)
     function pausePanel() {
+      if (ending) return;
       const tip = S.review.length ? S.review[S.review.length - 1].id : POOL[Math.floor(Math.random() * POOL.length)][0];
       const stk = Array.from({ length: MAX_STICKERS }, (_, i) => `<i class="${i < S.stickers ? "on" : ""}"></i>`).join("");
       const num = (n) => n.toLocaleString(G.lang === "zh" ? "zh-CN" : G.lang);
@@ -52,6 +55,14 @@
           { label: `${G.ICON.home}<span>${G.t("ui.home")}</span>`, on: () => { stop(); G.go("title"); } }],
         { cls: "pause-ov" });
     }
+    // 스스로 멈춤: 탭이 가려지거나(다른 탭 · 화면 꺼짐) 화면이 너무 작아 안내가 덮일 때(main.js gate) 멈춤 창을 띄워 멈춤.
+    //   전에는 탭이 가려지면 시간은 서는데 음악만 계속 나왔고, 작은 화면 안내가 덮인 동안에는 시간이 그대로 흘렀음
+    function pauseNow() {
+      if (ending || G.app.querySelector(".overlay")) return;   // 이미 창(멈춤 · 도감 · 안내 · 결과)이 떠 있으면 그대로
+      if ((running && !paused) || counting) { onPause(true); pausePanel(); }
+    }
+    function onHide() { if (document.hidden) pauseNow(); }
+    document.addEventListener("visibilitychange", onHide);
     const fr = G.frame(G.t("mode.rush"), chips, { pause: true, bg: "bg/alley.webp", onLeave: () => stop(), onPause, pausePanel });
     // halt: 벨트 · 구름 · 가로등 · 피버 빛의 움직임을 멈춤(css). 놀이가 실제로 돌 때만 움직임(시작 전 · 카운트다운 · 멈춤 · 결과는 멈춤)
     const field = fr.field, hud = fr.hud; field.classList.add("rush", "halt"); fr.dests.classList.add("rush-dests");
@@ -103,7 +114,7 @@
       return false;
     }
     function drop(st, target, from) {
-      if (!target.classList.contains("dest") || st.gone) return;
+      if (!target.classList.contains("dest") || st.gone || ending) return;
       const it = ITEMS[st.id], did = target.dataset.dest;
       const r = target.getBoundingClientRect(), f = field.getBoundingClientRect();
       const fx = r.left - f.left + r.width / 2;
@@ -127,7 +138,7 @@
         eject(st);   // 틀린 품목은 벨트에서 튕겨 나감(같은 품목으로 스티커가 연달아 붙지 않게)
         G.talk(field, "boy-stop", G.esc(reason), { stop: true, ms: 3400 });
         slap();
-        if (S.stickers >= MAX_STICKERS) { paused = true; G.music.stop(); setTimeout(finish, 1300); }
+        if (S.stickers >= MAX_STICKERS) { ending = true; paused = true; G.music.stop(); setTimeout(finish, 1300); }
       }
       setHud();
     }
@@ -193,6 +204,8 @@
     function finish() {
       if (!running) return; running = false; paused = true; field.classList.add("halt"); cancelAnimationFrame(S.raf); setFever(false); G.clearSelected(); G.music.stop();
       S.list.forEach((s) => s.el.remove()); field.querySelectorAll(".slap").forEach((e) => e.remove());
+      // 끝나는 순간 끌고 있던 물건: 물건이 지워지면 손을 뗐다는 신호가 오지 않아 끌던 그림이 결과 창 위에 남음 → 떠 있는 그림 · 올려놓기 표시를 치움
+      G.ghostLayer.innerHTML = ""; fr.dests.querySelectorAll(".hot").forEach((e) => e.classList.remove("hot"));
       S.stkShown = S.stickers; setHud();
       const acc = S.ok + S.bad ? Math.round(S.ok / (S.ok + S.bad) * 100) : 0;
       // 결과 제목은 놀이 이름(분리배출 러시). 그 아래에 점수대 칭호 · 캐릭터 · 한마디, 최고 기록
@@ -216,7 +229,7 @@
         [{ label: G.t("ui.retry"), primary: true, on: () => G.go("rush") }, { label: G.t("ui.home"), on: () => G.go("title") }]);
       G.countTo(ov.querySelector(".res-score span"), S.score, 900);
     }
-    function stop() { clearInterval(S.cd); counting = false; cdHeld = false; running = false; paused = true; cancelAnimationFrame(S.raf); G.music.stop(); G.pitch = 1; }
+    function stop() { clearInterval(S.cd); counting = false; cdHeld = false; running = false; paused = true; cancelAnimationFrame(S.raf); G.music.stop(); G.pitch = 1; document.removeEventListener("visibilitychange", onHide); }
     setHud();
     // 시작 안내: 그림으로 된 3단계(끌어다 놓기 → 노란 표시는 먼저 누르기 → 틀리면 스티커, 3장이면 끝)
     //   2단계는 1단계처럼 결과까지: '눌러요' 붙은 페트병(손가락은 병 위) → 찌그러진 페트병. 표시가 아니라 쓰레기를 누른다는 것을 보여 줌
@@ -225,6 +238,6 @@
       <li><span class="pic"><span class="pv-item"><img src="${G.img(ITEMS.pet.img)}" alt="">${tapBadge()}<span class="tap-hand" aria-hidden="true">${G.ICON.hand}</span></span><i class="arw"></i><img src="${G.img(TAP.pet)}" alt=""></span><span class="tx">${G.t("rush.how2")}</span></li>
       <li><span class="pic stk"><i></i><i></i><i></i></span><span class="tx">${G.t("rush.how3")}</span></li></ol>`,
       [{ label: G.t("ui.start"), primary: true, on: begin }]);
-    return { stop };
+    return { stop, hold: pauseNow };
   };
 })();
