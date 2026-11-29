@@ -497,6 +497,18 @@
         Array.prototype.forEach.call(badgeEl.querySelectorAll(".learn-leaf"), function (l) { l.remove(); });
       }, 1600);
     }
+    // 배지 확대: 누르고 있는 동안 커짐(휴대폰에는 마우스 올리기가 없음). 짧게 톡 눌러도 보이도록 손을 떼고 0.7초 뒤에 돌아감
+    if (badgeEl) {
+      var zoomOff = 0;
+      var unzoom = function (e) {
+        var mouse = e.pointerType === "mouse";
+        if (e.type === "pointerleave" && !mouse) return; // 터치는 손을 뗄 때 leave도 같이 와서, 아래 0.7초가 바로 지워지지 않게
+        clearTimeout(zoomOff);
+        zoomOff = setTimeout(function () { badgeEl.classList.remove("is-zoom"); }, e.type === "pointerup" && !mouse ? 700 : 0);
+      };
+      badgeEl.addEventListener("pointerdown", function () { clearTimeout(zoomOff); badgeEl.classList.add("is-zoom"); });
+      ["pointerup", "pointercancel", "pointerleave"].forEach(function (type) { badgeEl.addEventListener(type, unzoom); });
+    }
     if (learnEl && badgeEl && "IntersectionObserver" in window) {
       new IntersectionObserver(function (entries) { learnSeen = entries[0].isIntersecting; cheerIfSeen(); }, { threshold: 0.6 }).observe(badgeEl);
       document.addEventListener("visibilitychange", cheerIfSeen);
