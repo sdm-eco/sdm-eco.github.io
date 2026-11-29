@@ -295,7 +295,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 .pv-it .badge.tap { top: -6%; font-size: calc(var(--u)*18); animation: none; }
 .pv-it.low { bottom: 9%; width: calc(var(--u)*100); height: calc(var(--u)*80); }
 .pv-combo { position: absolute; z-index: 3; right: 6%; top: 9%; display: grid; justify-items: center; padding: .15em .8em .35em; border-radius: 18px; background: var(--fresh-strong); color: #fff;
-  font-weight: 900; font-size: calc(var(--u)*22); rotate: 6deg; box-shadow: 0 6px 14px rgba(11, 46, 34, .25); }
+  font-weight: 900; font-size: calc(var(--u)*22); rotate: 6deg; box-shadow: 0 0 0 3px #fff, 0 6px 14px rgba(11, 46, 34, .25); }
 .pv-combo b { font-size: 2.2em; line-height: 1; }
 .pv-chars { position: absolute; right: 3%; bottom: 0; height: 80%; display: flex; align-items: flex-end; }
 .pv-chars img { height: 100%; width: auto; }
@@ -304,6 +304,17 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 .pv-days i { display: grid; place-items: center; width: calc(var(--u)*36); height: calc(var(--u)*36); border-radius: 50%; font-style: normal; font-weight: 900; font-size: calc(var(--u)*17); color: #fff;
   background: var(--fresh); box-shadow: 0 0 0 2px #fff, 0 3px 6px rgba(11, 46, 34, .2); }
 .pv-days i.q { background: var(--glow); color: #3d2f00; }
+/* 새내기 일주일 미리보기도 살아 있게(러시 쪽은 벨트 · 롤러가 돎): 날짜가 1 → 6 → Q 차례로 하나씩 커졌다 돌아오고, 두 캐릭터가 숨 쉬듯, 방이 천천히 다가옴
+   배경은 가장자리가 드러나지 않게 조금 키운 데서 시작. 캐릭터는 아래가 잘린 그림이라 위로 띄우지 않고 크기만 */
+.mode-card[data-m="story"] .pv-bg { transform-origin: 50% 100%; animation: pvDrift 14s ease-in-out infinite alternate; }
+@keyframes pvDrift { from { transform: scale(1.03) translateX(.8%); } to { transform: scale(1.09) translateX(-.8%); } }
+.pv-chars img { transform-origin: 50% 100%; animation: pvBreath 3s ease-in-out infinite; }
+.pv-chars img + img { animation-delay: -1.4s; }
+@keyframes pvBreath { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+.pv-days i { animation: pvDay 5.6s var(--ease) infinite; }
+.pv-days i:nth-child(2) { animation-delay: .6s; } .pv-days i:nth-child(3) { animation-delay: 1.2s; } .pv-days i:nth-child(4) { animation-delay: 1.8s; }
+.pv-days i:nth-child(5) { animation-delay: 2.4s; } .pv-days i:nth-child(6) { animation-delay: 3s; } .pv-days i:nth-child(7) { animation-delay: 3.6s; }
+@keyframes pvDay { 0%, 14%, 100% { scale: 1; } 6% { scale: 1.3; } }
 .mode-card .mk { width: max(52px, calc(var(--u)*76)); height: max(52px, calc(var(--u)*76)); border-radius: 18px; display: grid; place-items: center; font-weight: 900; font-size: 1.5em; color: #fff; background: var(--fresh-strong); }
 .mode-card[data-m="rush"] .mk { background: #2f6fb8; }
 .mode-card h3 { font-size: 1em; line-height: 1.25; color: var(--forest); word-break: keep-all; }
@@ -364,7 +375,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 .rush-sky .win.on { opacity: .9; }
 @media (prefers-reduced-motion: reduce) { .rush-sky .cloud, .rush-sky .lamp { animation: none; } }
 /* 놀이가 멈춘 동안(시작 전 · 카운트다운 · 멈춤 · 결과, mode-rush.js halt): 벨트 · 구름 · 가로등 · 피버 빛도 멈춤 */
-.field.rush.halt .belt-top, .field.rush.halt .rush-sky .cloud, .field.rush.halt .rush-sky .lamp, .field.rush.halt::after, .field.rush.halt .fever-banner { animation-play-state: paused; }
+.field.rush.halt .belt-top, .field.rush.halt .belt-face::before, .field.rush.halt .rush-sky .cloud, .field.rush.halt .rush-sky .lamp, .field.rush.halt::after, .field.rush.halt .fever-banner { animation-play-state: paused; }
 
 /* ---------- 새내기 일주일 움직임(engine.js G.alleySky · G.roomLight · G.board ground · G.toolFx, mode-story.js) ---------- */
 /* 방: 오른쪽 벽 햇빛이 천천히 밝아졌다 흐려짐(--sun 날마다 세기), 창문 빛줄기 속 먼지
@@ -552,6 +563,15 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
   background: radial-gradient(circle, #eef3f0 0 calc(var(--u)*5), #a7b7ae calc(var(--u)*5.5) calc(var(--u)*12), #4f6158 calc(var(--u)*12.5) calc(var(--u)*14.5), rgba(0, 0, 0, 0) calc(var(--u)*15)) calc(var(--u)*20) 50% / calc(var(--u)*72) 100% repeat-x,
     linear-gradient(180deg, #2f8a5c, #1d6544 70%, #17553a);
   box-shadow: inset 0 calc(var(--u)*3) 0 rgba(255, 255, 255, .28), inset 0 calc(var(--u)*-3) 0 rgba(0, 0, 0, .2); }
+/* 롤러가 돎: 롤러 자리마다 바큇살(4갈래)을 겹쳐 그리고 그 각도(--roll)를 돌림. 벨트와 같은 방향(시계 방향). 멈춤 때는 벨트와 함께 멈춤
+   @property를 모르는 브라우저에서는 바큇살이 멈춘 채로 보임 */
+@property --roll { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.belt-face::before { content: ""; position: absolute; inset: 0; --rp: calc(var(--u)*20) 50% / calc(var(--u)*72) 100% repeat-x;
+  background: radial-gradient(circle, #eef3f0 0 calc(var(--u)*5), rgba(0, 0, 0, 0) calc(var(--u)*5.5)) var(--rp),
+    repeating-conic-gradient(from var(--roll, 0deg), #b4c3ba 0 66deg, #6c7f75 66deg 90deg) var(--rp);
+  -webkit-mask: radial-gradient(circle, #000 0 calc(var(--u)*12), rgba(0, 0, 0, 0) calc(var(--u)*12.5)) var(--rp); mask: radial-gradient(circle, #000 0 calc(var(--u)*12), rgba(0, 0, 0, 0) calc(var(--u)*12.5)) var(--rp);
+  animation: roll .7s linear infinite; }
+@keyframes roll { to { --roll: 90deg; } }
 /* 피버: 금색 벨트 + 놀이판 가장자리가 금색으로 빛남 */
 .field.rush.fever .belt-top { background: linear-gradient(180deg, rgba(255, 255, 255, .25), rgba(255, 255, 255, 0) 26%, rgba(0, 0, 0, 0) 72%, rgba(0, 0, 0, .25)),
     repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 calc(var(--u)*52), rgba(255, 255, 255, .3) calc(var(--u)*52) calc(var(--u)*55), rgba(120, 80, 0, .35) calc(var(--u)*55) calc(var(--u)*60)), #c99a1a;
