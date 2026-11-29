@@ -505,9 +505,9 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 .rush-sky .nightsky { opacity: calc(var(--night) * .9); transition: opacity 1s linear; background: linear-gradient(180deg, #131a4a 0%, #24296a 26%, rgba(64, 52, 120, .85) 40%, rgba(110, 70, 120, .45) 47%); }
 .rush-sky .sunset { opacity: calc(var(--dusk) * 1.25 - var(--night) * .5); transition: opacity 1s linear; }
 .rush-sky .sunglow { opacity: calc(var(--dusk) * 1.1 - var(--night) * .9); transition: opacity 1s linear; }
-.rush-sky .sunset { opacity: calc(var(--dusk) * 1.25);
+.rush-sky .sunset {   /* 투명도는 위 규칙(--dusk, --night). 여기서 다시 정하면 밤에도 노을이 남음 */
   background: linear-gradient(180deg, rgba(58, 48, 128, .5) 0%, rgba(150, 90, 160, .34) 20%, rgba(255, 140, 105, .55) 34%, rgba(255, 168, 96, .9) 46%); }
-.rush-sky .sunglow { opacity: calc(var(--dusk) * 1.1); mix-blend-mode: screen;
+.rush-sky .sunglow { mix-blend-mode: screen;
   background: radial-gradient(28% 22% at 52% 46%, rgba(255, 206, 130, .9), rgba(255, 160, 100, .35) 45%, rgba(255, 150, 100, 0) 100%); }
 .rush-sky .star { position: absolute; width: max(2px, .22%); aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; background: #fff8e6; box-shadow: 0 0 4px 1px rgba(255, 250, 230, .8);
   opacity: calc((var(--dusk) - .55) * 4); animation: starTwinkle 3.1s ease-in-out infinite; }
@@ -947,6 +947,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
   .field.scene .talk:not(.mini):not(.slim) .face { width: calc(var(--u)*270); height: calc(var(--u)*350); border-radius: 0; overflow: visible; background: none; box-shadow: none; }
   .field.scene .talk:not(.mini):not(.slim) .face img { object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; animation-name: pvBreath; animation-duration: 3s; filter: drop-shadow(0 8px 14px rgba(11, 46, 34, .28)); }
   .field.scene .talk:not(.mini):not(.slim) .say { margin: 0 0 calc(var(--u)*170) calc(var(--u)*-14); padding: .85em 1.2em; font-size: 1.14em; border-radius: 22px 22px 22px 6px; }
+  .field.scene:has(> .prop) .talk:not(.mini):not(.slim) { max-width: 60%; }   /* 6일째: 오른쪽 바닥의 미수거 봉투(72%)를 말풍선이 가리지 않게 */
 }
 /* 방: 2일째 아침(서늘한 빛 · 창가에만 옅은 햇살) · 3일째 한낮(밝고 흰 빛 · 파란 창밖) · 4일째 저녁(위 규칙) */
 .room-light[data-time="morning"] .wtint { background: linear-gradient(180deg, rgba(120, 180, 255, .6), rgba(255, 225, 200, .35)); }
@@ -962,5 +963,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 /* 퀴즈 O · X 카드: 살짝 떠 있음(답하면 멈춤) */
 .card-drop.ox { animation: oxFloat 3.2s ease-in-out infinite; }
 .card-drop.ox.x { animation-delay: -1.6s; }
-.cards.done .card-drop.ox { animation: none; }
+/*   답한 카드는 원래의 튀기(맞음) · 흔들기(틀림)가 보이게: 떠 있는 움직임 · 멈춤 규칙이 그 효과를 덮지 않도록 따로 둠 */
+.cards.done .card-drop.ox:not(.ok):not(.no) { animation: none; }
+.card-drop.ox.ok { animation: pop .5s var(--ease); }
+.card-drop.ox.no { animation: shake .45s var(--ease); }
 @keyframes oxFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }

@@ -581,7 +581,7 @@ window.I18N = {
     "learn.reward.todo": "Finish all 3 steps to earn the “Ready to Sort” badge",
     "learn.reward.more": "Just {n} more steps to earn your badge",
     "learn.reward.last.video": "Just watch the videos to earn your badge!",
-    "learn.reward.last.guide": "Just see how to sort to earn your badge!",
+    "learn.reward.last.guide": "Just learn how to sort to earn your badge!",
     "learn.reward.last.game": "Just play the game to earn your badge!",
     "learn.reward.done": "You earned the “Ready to Sort” badge!",
     "video.title": "Recycling videos",

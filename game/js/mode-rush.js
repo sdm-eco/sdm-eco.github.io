@@ -203,7 +203,7 @@
       }, 700);
     }
     function finish() {
-      if (!running) return; running = false; paused = true; field.classList.add("halt"); cancelAnimationFrame(S.raf); setFever(false); G.clearSelected(); G.music.stop();
+      if (!running) return; running = false; paused = true; field.classList.add("halt"); G.app.classList.remove("drag-item"); cancelAnimationFrame(S.raf); setFever(false); G.clearSelected(); G.music.stop();
       S.list.forEach((s) => s.el.remove()); field.querySelectorAll(".slap").forEach((e) => e.remove());
       // 끝나는 순간 끌고 있던 물건: 물건이 지워지면 손을 뗐다는 신호가 오지 않아 끌던 그림이 결과 창 위에 남음 → 떠 있는 그림 · 올려놓기 표시를 치움
       G.ghostLayer.innerHTML = ""; fr.dests.querySelectorAll(".hot").forEach((e) => e.classList.remove("hot"));

@@ -862,6 +862,7 @@
   G.go = function (name, arg) {
     if (G.current && G.current.stop) G.current.stop();
     G.clearSelected();
+    G.app.classList.remove("drag-item");   // 끌던 물건이 먼저 지워지면(러시 종료 등) 끌기 끝 신호가 오지 않아 수거함 들썩임이 남음
     G.app.innerHTML = ""; G.ghostLayer.innerHTML = "";
     G.current = G.screens[name](arg) || null;
   };
