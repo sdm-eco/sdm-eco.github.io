@@ -503,7 +503,7 @@
     }
 
     function render() {
-      var finished = 0, nextFound = false;
+      var finished = 0, nextFound = false, rest = "";
       steps.forEach(function (li) {
         var key = li.dataset.learnStep;
         var state = "";
@@ -511,6 +511,7 @@
         else if (!ready[key]) state = "soon";
         else if (!nextFound) { state = "next"; nextFound = true; }
         if (state === "done") finished++;
+        else rest = key;
         li.dataset.state = state;
         var link = li.querySelector("a");
         if (state === "next") link.setAttribute("aria-current", "step");
@@ -528,7 +529,10 @@
         var earned = finished === steps.length;
         learnEl.dataset.got = finished;
         learnEl.toggleAttribute("data-earned", earned);
-        rewardEl.textContent = t(earned ? "learn.reward.done" : "learn.reward.todo");
+        // 남은 일을 짚어 줌: 하나 남으면 그 단계 이름으로("게임만 하면 …"), 둘 남으면 남은 수로, 시작 전에는 전체 안내
+        var left = steps.length - finished;
+        var rewardKey = earned ? "learn.reward.done" : left === 1 ? "learn.reward.last." + rest : finished ? "learn.reward.more" : "learn.reward.todo";
+        rewardEl.textContent = t(rewardKey).replace("{n}", left);
         // 방금 다 마쳤거나, 전에 다 마쳤는데 축하를 아직 못 본 경우 → 띠가 보일 때 한 번
         if (earned && !done.cheered && (earnedBefore === false || earnedBefore === null)) { cheerPending = true; cheerIfSeen(); }
         earnedBefore = earned;
