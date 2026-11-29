@@ -81,7 +81,8 @@
       else if (s.choice) choice(s.choice, next);
       // 규칙 카드: 앞 장면 말풍선("좋아요!" 등)이 카드 뒤에 남지 않게 먼저 닫음
       else if (s.rule) { hideTalk(); G.sfx("ok"); G.panel(`${G.ttl("cal", G.esc(title))}<div class="rule-card">${G.t(s.rule)}</div>`, [{ label: G.t("ui.ok"), primary: true, on: next }]); }
-      else if (s.quiz) quiz(s.quiz, 0, next);
+      // 퀴즈 날은 대화 없이 바로 문제라 하루 시작 띠('마지막 퀴즈')가 문제 카드 위에 겹쳤음 → 띠가 지나간 뒤(2.2초 가운데 1.9초)에 문제를 냄
+      else if (s.quiz) { if (field.querySelector(".day-banner")) setTimeout(later(() => quiz(s.quiz, 0, next)), 1900); else quiz(s.quiz, 0, next); }
     }
     // 6일째 대화: 어제 내놓은 봉투(미수거 스티커가 붙은 채)를 골목 바닥에 보여 줌
     function bagProp() {
