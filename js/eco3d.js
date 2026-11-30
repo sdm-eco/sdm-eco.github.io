@@ -17,7 +17,7 @@ import glass from "./scene-glass2d.js?v=20261130a";
 import paper from "./scene-paper2d.js?v=20261129a";
 import appliance from "./scene-appliance2d.js?v=20261130a";
 import confuse from "./scene-confuse2d.js?v=20261130a";
-import { create2DView } from "./eco2d.js?v=20261130a";
+import { create2DView } from "./eco2d.js?v=20261130b";
 import { sfx } from "./eco3d-sound.js?v=20261129a";
 
 // 품목별 장면 (scene-*2d.js, eco2d.js 형식)
@@ -213,6 +213,11 @@ function initLoop(stage) {
   function mark(n) {
     marks.forEach(function (m) { m.classList.toggle("is-on", Number(m.dataset.ecoMark) === n); });
   }
+  // 단계 움직임이 끝나기를 기다림: 보이는 동안은 0.1초마다 확인. 미리보기가 화면 밖이거나 탭이 가려져 있으면 장면이 멈춰 busy()가 끝나지 않으므로
+  //   그동안은 1초마다만 확인(예전에는 화면 밖에서도 카드 4개가 초당 40번쯤 타이머를 깨움). 한계: 다시 보일 때 다음 단계가 최대 1초 늦게 이어짐
+  let seen = true;
+  new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; }).observe(stage);
+  async function settle(view) { while (view.busy()) await wait(seen && !document.hidden ? 100 : 1000); }
 
   mount(stage, canvas, def, { interactive: false, zoom: Number(stage.dataset.ecoZoom) || 1 }, async function (view) {
     view.goTo(0, true);
@@ -222,7 +227,7 @@ function initLoop(stage) {
       for (let s = 1; s < def.states.length; s++) {
         mark(s);
         view.goTo(s);
-        while (view.busy()) await wait(100);
+        await settle(view);
         await wait(1400);
       }
       await wait(800);

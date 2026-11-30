@@ -1321,13 +1321,27 @@
         k.el.style.setProperty("--bp", o[0] - left + "px " + (o[1] - top) + "px");
       });
     }
-    new ResizeObserver(place).observe(scene);
+    watchSize(scene, place);
     if (img.complete) place(); else img.addEventListener("load", place, { once: true });
   }
 
   // 움직임 줄이기 설정을 페이지를 연 뒤에 켜거나 꺼도 그림 위 효과(머리·폭포·새)가 따르게 함
   // 켜면 그리기를 멈추고 겹친 요소를 숨겨 원래 그림으로, 끄면 다시 보이고 시작. els: 숨길 요소 목록을 돌려주는 함수
   var reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  // 설정이 바뀌는 것을 듣기 · 그만 듣기: 사파리 13 이하는 addEventListener가 없고 addListener만 있음(없는 채로 부르면 예외)
+  function onMotionChange(fn) { if (reduceMotion.addEventListener) reduceMotion.addEventListener("change", fn); else if (reduceMotion.addListener) reduceMotion.addListener(fn); }
+  function offMotionChange(fn) { if (reduceMotion.removeEventListener) reduceMotion.removeEventListener("change", fn); else if (reduceMotion.removeListener) reduceMotion.removeListener(fn); }
+  // 배너 효과 준비: 움직임 줄이기가 켜진 채로 열었으면 미뤘다가, 설정을 끄는 순간 한 번 준비함(예전에는 새로 고쳐야 효과가 나왔음)
+  function whenMotionOk(setup) {
+    if (!reduceMotion.matches) { setup(); return; }
+    var later = function () { if (reduceMotion.matches) return; offMotionChange(later); setup(); };
+    onMotionChange(later);
+  }
+  // 칸 크기가 바뀌면 다시 맞춤. ResizeObserver가 없는 브라우저(사파리 13.0 이하)는 창 크기 바뀜으로 대신
+  function watchSize(el, fn) {
+    if (window.ResizeObserver) new ResizeObserver(fn).observe(el);
+    else window.addEventListener("resize", fn);
+  }
   // 돌려주는 sync()는 그리기 루프에서도 불러, 변경 알림이 늦거나 오지 않는 환경에서도 바로 숨김
   function followReducedMotion(els, start) {
     var off = false;
@@ -1338,7 +1352,7 @@
       els().forEach(function (el) { el.hidden = r; });
       if (!r) start();
     }
-    reduceMotion.addEventListener("change", sync);
+    onMotionChange(sync);
     return sync;
   }
 
@@ -1460,7 +1474,7 @@
       running = true;
       requestAnimationFrame(frame);
     }
-    new ResizeObserver(place).observe(scene);
+    watchSize(scene, place);
     new IntersectionObserver(function (e) { visible = e[e.length - 1].isIntersecting; start(); }).observe(scene);
     document.addEventListener("visibilitychange", start);
     var sync = followReducedMotion(function () { return items.map(function (it) { return it.cv; }); }, start);
@@ -1588,7 +1602,7 @@
       running = true;
       requestAnimationFrame(frame);
     }
-    new ResizeObserver(place).observe(scene);
+    watchSize(scene, place);
     new IntersectionObserver(function (e) { visible = e[e.length - 1].isIntersecting; start(); }).observe(scene);
     document.addEventListener("visibilitychange", start);
     var sync = followReducedMotion(function () { return it ? [it.cv] : []; }, start);
@@ -1651,7 +1665,7 @@
       running = true;
       requestAnimationFrame(frame);
     }
-    new ResizeObserver(place).observe(scene);
+    watchSize(scene, place);
     new IntersectionObserver(function (e) { visible = e[e.length - 1].isIntersecting; start(); }).observe(scene);
     document.addEventListener("visibilitychange", start);
     var sync = followReducedMotion(function () { return birds.map(function (b) { return b.el; }); }, start);
@@ -1779,14 +1793,15 @@
   setupBandFit();
   setupToTop();
   setupNavSpy();
-  setupHeroScene();
-  setupBinMarks();
-  setupFigures();
-  setupWaterfall();
-  setupBirds();
   setupDialogHeight(setupDays());
   setupTelLinks();
   setupBlink();
   progress = setupProgress();
   applyLang(detectLang());
+  // 배너 꾸밈 효과는 맨 뒤에, 하나씩 따로: 여기서 예외가 나도(예전 브라우저 등) 위의 영상 · 언어 · 학습 띠는 이미 준비된 뒤라 그대로 동작
+  //   (예전에는 이 효과들이 앞에 있어, 하나가 예외를 내면 영상 칸이 '영상 준비 중'으로 남고 언어도 적용되지 않았음)
+  //   머리카락 · 폭포 · 새 · ♻는 움직임 줄이기가 꺼져 있을 때, 또는 꺼지는 순간 준비(whenMotionOk). 여는 장면(setupHeroScene)은 열 때 한 번뿐
+  function decor(fn) { try { fn(); } catch (e) { console.warn(e); } }
+  decor(setupHeroScene);
+  [setupBinMarks, setupFigures, setupWaterfall, setupBirds].forEach(function (fn) { whenMotionOk(function () { decor(fn); }); });
 })();

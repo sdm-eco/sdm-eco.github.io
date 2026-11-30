@@ -33,7 +33,11 @@
       <span style="display:flex;gap:8px"><button class="icon-btn" data-a="book" aria-label="${G.t("ui.book")}">${G.ICON.book}</button>
       <button class="icon-btn" data-a="sound" aria-pressed="${G.soundOn}" aria-label="${G.t("ui.sound")}">${G.ICON.sound}</button></span></footer>`);
     G.app.append(el, foot);
-    el.querySelectorAll(".langs button").forEach((b) => b.addEventListener("click", () => { G.setLang(b.dataset.l); G.sfx("tap"); G.go("title"); }));
+    // 화면을 통째로 다시 그리므로, 누른 언어 단추에 초점을 돌려줌(안 그러면 키보드 초점이 사라져 다음 Tab이 화면 처음부터 시작됨)
+    el.querySelectorAll(".langs button").forEach((b) => b.addEventListener("click", () => {
+      G.setLang(b.dataset.l); G.sfx("tap"); G.go("title");
+      const again = G.app.querySelector(`.langs [data-l="${b.dataset.l}"]`); if (again) again.focus({ preventScroll: true });
+    }));
     el.querySelectorAll(".mode-card").forEach((b) => b.addEventListener("click", () => { G.sfx("tap"); G.go(b.dataset.m); }));
     foot.addEventListener("click", function (e) {
       const b = e.target.closest("[data-a]"); if (!b) return;

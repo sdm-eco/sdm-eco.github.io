@@ -55,7 +55,6 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
   box-shadow: 0 2px 6px rgba(18, 36, 27, .07), inset 0 0 0 1.5px var(--line); }
 .chip .k { font-weight: 600; color: var(--muted); font-size: .86em; }
 .chip svg { width: 1.1em; height: 1.1em; }
-.chip.warn { background: #fff4f2; box-shadow: inset 0 0 0 1.5px #f3c6bf; }
 .stickers { display: inline-flex; gap: 3px; }
 .stickers i { width: .9em; height: 1.15em; border-radius: 3px; background: #e9eee9; box-shadow: inset 0 0 0 1.5px #d3ddd5; }
 .stickers i.on { background: #ffd34d; box-shadow: inset 0 0 0 1.5px #c79a00; }
@@ -64,8 +63,6 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 /* 남은 10초: 시계 칩이 빨갛게 뜀 */
 .chip.urgent { background: #fff0ee; color: var(--danger); box-shadow: 0 2px 6px rgba(180, 35, 24, .2), inset 0 0 0 2px #f3a9a0; animation: urgent .5s ease-in-out infinite alternate; }
 @keyframes urgent { to { scale: 1.1; } }
-.bar { width: calc(var(--u)*140); height: 10px; border-radius: 99px; background: var(--mint-hi); overflow: hidden; }
-.bar > b { display: block; height: 100%; border-radius: inherit; background: var(--fresh); transition: width .4s var(--ease); }
 
 /* ---------- 놀이판 ---------- */
 .field { position: relative; flex: 1; min-height: 0; margin: 0 calc(var(--u)*18); border-radius: 22px; overflow: hidden; background: #fbfdfb;
@@ -441,8 +438,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 /* 저녁 방: 전체를 살짝 어둡게(보랏빛) + 가운데 따뜻한 조명빛 */
 .room-light .eve { position: absolute; inset: 0; opacity: 0; transition: opacity 1s; background: linear-gradient(180deg, rgba(60, 45, 110, .30), rgba(110, 60, 50, .14)); mix-blend-mode: multiply; }
 .room-light .eve::after { content: ""; position: absolute; inset: 0; background: radial-gradient(55% 50% at 55% 40%, rgba(255, 196, 120, .45), rgba(255, 196, 120, 0) 70%); mix-blend-mode: screen; }
-/* 날마다 시간: 아침(맑은 하늘빛) · 낮(그대로) · 저녁(창밖 노을 · 건물 불 · 방 노을빛) */
-.room-light[data-time="morning"] .wtint { background: linear-gradient(180deg, rgba(140, 195, 255, .45), rgba(255, 245, 230, .15)); }
+/* 날마다 시간: 저녁(창밖 노을 · 건물 불 · 방 노을빛). 아침 · 낮은 파일 끝 '방:' 묶음에 있음 */
 .room-light[data-time="evening"] .wtint { background: linear-gradient(180deg, rgba(80, 60, 150, .6), rgba(255, 130, 80, .55)); }
 .room-light[data-time="evening"] .cloud { filter: blur(.4px) sepia(.5) hue-rotate(-25deg) brightness(.95); }
 .room-light[data-time="evening"] .bl { opacity: .95; }
@@ -688,21 +684,12 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 @media (max-width: 480px) { .result { grid-template-columns: 1fr; justify-items: center; text-align: center; } .res-main { justify-items: center; } }
 
 /* ---------- 공방 ---------- */
-.bench { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); width: calc(var(--u)*420); height: calc(var(--u)*300); border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 60%, #ffffff 0 45%, rgba(255, 255, 255, 0) 70%); }
 .steps { position: absolute; left: 50%; top: calc(var(--u)*72); transform: translateX(-50%); z-index: 4; display: flex; gap: 8px; }
 .steps li { list-style: none; display: inline-flex; align-items: center; gap: .3em; padding: .3em .7em; border-radius: 99px; background: rgba(255, 255, 255, .9); font-weight: 700; font-size: .82em;
   box-shadow: inset 0 0 0 1.5px var(--line); color: var(--muted); white-space: nowrap; }
 .steps li i { width: 1.3em; height: 1.3em; border-radius: 50%; display: grid; place-items: center; background: var(--line); color: #fff; font-style: normal; font-size: .85em; font-weight: 900; }
 .steps li.done { color: var(--forest); box-shadow: inset 0 0 0 1.5px var(--leaf); background: #f3fbef; }
 .steps li.done i { background: var(--fresh); }
-.level-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(118px, 6em), 1fr)); gap: 10px; margin-top: .6em; }
-.level { display: grid; justify-items: center; gap: 4px; padding: 10px 6px; min-width: 0; text-align: center; word-break: keep-all; line-height: 1.3; border-radius: 18px; background: #fafcfb; box-shadow: inset 0 0 0 1.5px var(--line); font-weight: 800; }
-.level img { height: 64px; width: auto; }
-.level .st { display: flex; gap: 2px; }
-.level .st svg { width: 16px; height: 16px; }
-.level[disabled] { opacity: .45; cursor: default; }
-.level:not([disabled]):hover { box-shadow: inset 0 0 0 2px var(--fresh); }
 
 /* ---------- 이야기 ---------- */
 /* 날짜 고르기: 1일째 → 6일째 → 마지막 퀴즈로 이어지는 길(가로), 좁은 화면은 세로 길 */
@@ -935,7 +922,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 #gate .row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
 
 /* 낮은 화면: 겹창 안 목록을 촘촘하게 */
-@media (max-height: 520px) { .level img { height: 44px; } .book .pg .pic { height: 46px; } .book .pg .pic img { max-height: 38px; } .week .day { padding: 4px 2px; } .panel h2 { font-size: 1.25em; } .stars-big svg { width: 1.8em; height: 1.8em; }
+@media (max-height: 520px) { .book .pg .pic { height: 46px; } .book .pg .pic img { max-height: 38px; } .week .day { padding: 4px 2px; } .panel h2 { font-size: 1.25em; } .stars-big svg { width: 1.8em; height: 1.8em; }
   .seal .medal { width: 60px; height: 60px; } .cert img.logo { height: 36px; } .cert-row .ch { height: 80px; } .how3 .pic { height: 56px; } .res-face { width: 64px; height: 64px; } }
 @media (orientation: portrait) and (max-height: 700px) { .title-left .brand-title { height: 40px; } .title-left p { font-size: .92em; line-height: 1.45; } }
 
@@ -976,3 +963,32 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 .card-drop.ox.ok { animation: pop .5s var(--ease); }
 .card-drop.ox.no { animation: shake .45s var(--ease); }
 @keyframes oxFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+
+/* 화면 읽기 프로그램에 읽어 줄 말을 넣는 칸(index.html #live): 화면에는 보이지 않게 */
+#live { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- 예전 브라우저 대체 값(그런 기기가 없어, 요즘 브라우저에서 같은 조건을 흉내 내어 확인함) ---------- */
+/* cqw · cqh(칸 크기 단위)를 모르는 브라우저(사파리 15 · 크롬 104 이하): 첫 화면 미리보기의 높이 · --u 선언이 버려져 그림 칸 높이가 0이 됨
+   → 칸 폭을 화면 폭으로 어림(--cw: 첫 화면 폭 min(100vw, 1180px)에서 좌우 여백과 칸 사이 80u를 빼고 반)해 높이와 --u를 정함.
+   한계: 남은 높이에 맞추지는 못해(cqh가 하던 일) 화면이 낮으면 첫 화면이 조금 스크롤될 수 있음. 미리보기 배치(위 .mode-card .pv)를 고치면 여기도 함께 */
+@supports not (width: 1cqw) {
+  .mode-card { --cw: calc((min(100vw, 1180px) - var(--u) * 80) / 2); }
+  .mode-card .pv { --u: calc(var(--cw) / 520); height: calc(var(--cw) * .5); }
+  @media (orientation: portrait) { .mode-card .pv { height: calc(var(--cw) * .75); } }
+  @media (orientation: landscape) and (max-height: 700px) { .mode-card .pv { height: calc(var(--cw) * .36); } }
+  @media (orientation: landscape) and (max-height: 440px) { .mode-card { --cw: calc((min(100vw, 1180px) - 56px) / 2); } .mode-card .pv { height: calc(var(--cw) * .3); } }
+}
+/* translate · scale · rotate를 따로 쓰는 속성을 모르는 브라우저(크롬 103 · 사파리 14.0 이하): '왼쪽 50% + translate -50%'로 잡은 가운데 맞춤이 반쯤 밀리고, 좌우로 뒤집어 둔 장식(오른쪽 커튼 · 둘째 나뭇잎 그림자)이 뒤집히지 않음
+   → 자리 · 모양을 잡는 데 쓴 것만 transform으로 다시 줌. 움직임(튀기 · 흔들기 · 떠오르기)이나 기울임(콤보 표시 · 스티커)에만 쓴 것은 그 브라우저에서 그것만 빠지므로 그대로 둠.
+   가로등 빛무리 · 오른쪽 커튼 · 둘째 나뭇잎 그림자는 움직임이 transform을 써서 대체 값을 덮으므로 움직임을 끄고 자리 · 모양만 맞춤 */
+@supports not (translate: 0 0) {
+  .badge.tap, .pv-it, .day-banner, .talk.slim { transform: translateX(-50%); }
+  .how3 li:nth-child(2) .pv-item .badge.tap { transform: none; }
+  .talk.slim.hide { transform: translate(-50%, 10px); }
+  .rush-sky .win, .rush-sky .star, .rush-sky .pool, .room-light .bl { transform: translate(-50%, -50%); }
+  .rush-sky .lamp, .field.scene .rush-sky .lamp { transform: translate(-50%, -50%); animation: none; }
+  .room-light .leafshade.s2, .room-light .curtain.cr { transform: scaleX(-1); animation: none; }
+  .item.grounded::before, .prop::before { transform: translateY(-62%); }
+  @media (max-width: 760px), (orientation: portrait) { .pz-face { transform: translateX(-50%); } }
+  @media (orientation: landscape) and (max-height: 520px) { .pz-face { transform: none; } }
+}

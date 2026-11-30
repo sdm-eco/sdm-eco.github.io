@@ -38,7 +38,9 @@ export async function create2DView(stage, canvas, def, opts) {
   function snap(n) {
     queue.length = 0;
     active = null;
-    Object.assign(v, states[n], { $key: null, $p: 0 });
+    // $k0 · $p0(직전 그림의 진행 상태)도 지움: 남겨 두면 그리기가 멈춘 동안(그림이 화면 밖) 끊긴 움직임의 값이 그대로 남아,
+    //   그 뒤 그릴 때마다 hit()이 같은 순간을 또 지났다고 보고 지나간 효과음이 다시 남
+    Object.assign(v, states[n], { $key: null, $p: 0, $k0: null, $p0: 0 });
     for (const k in mem) delete mem[k];
     shown = n;
   }
@@ -74,7 +76,7 @@ export async function create2DView(stage, canvas, def, opts) {
     scale = Math.min(w / W, h / H) * (opts.zoom || 1);
     ox = (w - W * scale) / 2;
     oy = h - H * scale - h * 0.04;
-    draw(0);
+    redraw();
   }
   let t = 0;
   function draw(dt) {
@@ -83,6 +85,9 @@ export async function create2DView(stage, canvas, def, opts) {
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
     def.draw(ctx, v, { img: img, dt: dt, t: t, mem: mem, W: W, H: H, side: Math.max(0, ox / scale) });
   }
+  // 움직임 없이 지금 모습만 다시 그림(크기 · 언어가 바뀌었을 때, 멈춘 채로 단계를 바꿨을 때).
+  //   update()를 거치지 않는 그림에는 '방금 지난 순간'이 없어야 하므로 직전 진행 상태를 지금과 같게 맞춘 뒤 그림(효과음이 다시 나지 않게)
+  function redraw() { v.$k0 = v.$key; v.$p0 = v.$p; draw(0); }
   function update(dt) {
     v.$k0 = v.$key;
     v.$p0 = v.$p;
@@ -123,12 +128,12 @@ export async function create2DView(stage, canvas, def, opts) {
   watcher.observe(stage);
   document.addEventListener("visibilitychange", start);
   // 언어를 바꾸면(i18n.js가 <html lang>을 바꿈) 장면 속 글자도 새 언어로
-  const langWatch = new MutationObserver(function () { if (!running) draw(0); });
+  const langWatch = new MutationObserver(function () { if (!running) redraw(); });
   langWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   resize();
 
   return {
-    goTo: function (n, instant) { goTo(n, instant); if (!running) draw(0); start(); },
+    goTo: function (n, instant) { goTo(n, instant); if (!running) redraw(); start(); },
     destroy: function () {
       dead = true;
       sizer.disconnect();

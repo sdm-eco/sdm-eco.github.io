@@ -301,6 +301,10 @@
   const FACE = { girl: "char/girl-smile.webp", "girl-laugh": "char/girl-laugh.webp", "girl-worry": "char/girl-worry.webp",
     boy: "char/boy-smile.webp", "boy-stop": "char/boy-stop.webp", "boy-surprise": "char/boy-surprise.webp" };
   G.face = (who) => G.img(FACE[who] || FACE.girl);
+  // 화면 읽기 프로그램에 읽어 줄 말: 말풍선 · 안내문 · 퀴즈 문제와 풀이만 보이지 않는 칸(#live, index.html)에 넣음.
+  //   전에는 #app 전체가 aria-live라 러시의 남은 시간(1초마다) · 떠오르는 점수 · 카운트다운까지 바뀔 때마다 읽었음
+  const liveEl = document.getElementById("live");
+  G.announce = function (text) { if (liveEl) liveEl.textContent = text; };
   G.talk = function (field, who, html, opt) {
     opt = opt || {};
     let el = field.querySelector(".talk");
@@ -314,6 +318,7 @@
     // 놀이 중(품목 · 카드가 있을 때)에는 작은 말풍선, 이야기 대화는 큰 말풍선
     el.classList.toggle("mini", !!field.querySelector(".item, .card-drop, .statement"));
     if (opt.stop) say.setAttribute("data-stop", G.t("ui.stop")); else say.removeAttribute("data-stop");
+    G.announce((opt.stop ? G.t("ui.stop") + " " : "") + say.textContent);
     el.classList.remove("hide");
     G.placeTalk(field, el);
     clearTimeout(el._t);
@@ -416,7 +421,9 @@
 
   // ---------- 맞혔을 때: 품목이 포물선을 그리며 받는 곳으로 날아 들어감 → 받는 곳이 툭 튀고 그 색 조각이 튐 ----------
   G.flyTo = function (from, src, target, color, done) {
-    const land = function () { G.flash(target, "ok"); G.burst(target, color); G.sfx("drop"); if (done) done(); };
+    // 날아가는 사이(0.43초)에 화면이 바뀌었으면(G.go · 러시 종료가 떠 있는 그림을 지움) 도착 효과를 내지 않음:
+    //   안 그러면 화면에서 빠진 수거함(자리 0, 0)을 기준으로 조각이 새 화면 왼쪽 위 구석에서 터지고 '툭' 소리가 남
+    const land = function () { if (!target.isConnected) return; G.flash(target, "ok"); G.burst(target, color); G.sfx("drop"); if (done) done(); };
     const fig = target.querySelector(".fig") || target, tr = fig.getBoundingClientRect();
     if (G.REDUCED || !from || !from.width || !tr.width) { land(); return; }
     const sz = Math.min(from.width, from.height, 180), sx = from.left + from.width / 2, sy = from.top + from.height / 2;
@@ -431,7 +438,7 @@
       kf.push({ transform: `translate(${(dx * t).toFixed(1)}px, ${(dy * t - lift * 4 * t * (1 - t)).toFixed(1)}px) rotate(${(t * 220 * (dx < 0 ? -1 : 1)).toFixed(0)}deg) scale(${(1 - 0.62 * t).toFixed(3)})`, opacity: t > 0.88 ? 0.3 : 1 });
     }
     const a = el.animate(kf, { duration: 430, easing: "linear" });
-    a.onfinish = function () { el.remove(); land(); };
+    a.onfinish = function () { const here = el.isConnected; el.remove(); if (here) land(); };
   };
   G.burst = function (target, color) {
     if (G.REDUCED) return;
@@ -878,6 +885,6 @@
   G.prompt = function (field, text) {
     let p = field.querySelector(".prompt");
     if (!p) { p = G.h(`<div class="prompt"></div>`); field.appendChild(p); }
-    p.textContent = text; return p;
+    p.textContent = text; G.announce(text); return p;
   };
 })();

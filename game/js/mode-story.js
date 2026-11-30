@@ -161,6 +161,7 @@
       const dots = (now) => `<span class="q-dots" aria-hidden="true">${list.map((_, i) => `<i class="${i < k ? (res[i] ? "ok" : "no") : i === k ? "cur" + (now ? " " + now : "") : ""}"></i>`).join("")}</span>`;
       const card = G.h(`<div class="statement" role="button" tabindex="0"><span class="q">Q${k + 1}</span><span class="s">${G.esc(G.t(key))}</span>${dots()}</div>`);
       field.appendChild(card);
+      G.announce(`Q${k + 1}. ${G.t(key)} ${G.t("q.p")}`);   // 화면 읽기: 문제부터, 이어서 푸는 법
       const cards = G.h(`<div class="cards"><div class="card-drop ox o drop-target" data-accept="card" data-v="1" role="button" tabindex="0"><span class="mk">O</span></div><div class="card-drop ox x drop-target" data-accept="card" data-v="0" role="button" tabindex="0"><span class="mk">X</span></div></div>`);
       field.appendChild(cards); cards.querySelectorAll(".card-drop").forEach((e) => G.dropTarget(e));
       const lay = stack(card, cards);
@@ -186,6 +187,7 @@
         cards.querySelectorAll(".card-drop").forEach((c) => c.setAttribute("aria-disabled", "true"));
         card.innerHTML = `<span class="q">${G.esc(G.t("ui.correct"))} <b>${truth ? "O" : "X"}</b></span><span class="s">${G.esc(G.t(key + "w"))}</span>${dots(ok ? "ok" : "no")}`;
         res[k] = ok;
+        G.announce(`${G.t("ui.correct")} ${truth ? "O" : "X"}. ${G.t(key + "w")}`);   // 화면 읽기: 정답과 풀이(말풍선의 '좋아요!' 대신 이것을 읽음)
         lay();
         setTimeout(later(() => quiz(list, k + 1, done)), ok ? 1500 : 2600);
       }
