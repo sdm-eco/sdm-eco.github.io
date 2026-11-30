@@ -62,7 +62,6 @@ function initLab(lab) {
 
   function setStep(n) {
     step = n;
-    showCheer(n === last);
     buttons.forEach(function (btn) {
       const s = Number(btn.dataset.step);
       btn.setAttribute("aria-pressed", String(s === n));
@@ -70,6 +69,9 @@ function initLab(lab) {
     });
     next.disabled = n >= last;
     if (view) view.goTo(n);
+    // 칭찬 말풍선은 이 단계의 움직임을 시작시킨 뒤에 부름: goTo보다 먼저 부르면 그 순간에는 아직 움직임이 없어(view.busy()가 거짓)
+    //   마지막 단계가 시작되자마자 말풍선이 떴음(움직임이 끝나기 2초쯤 전)
+    showCheer(n === last);
     // 마지막 단계까지 보면 알림 → 학습 띠의 배출방법 단계를 완료로 표시 (main.js)
     if (n === last) document.dispatchEvent(new CustomEvent("eco:lab-done", { detail: lab.dataset.ecoLab }));
   }
