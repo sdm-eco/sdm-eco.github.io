@@ -66,7 +66,7 @@ function draw(ctx, v, s) {
   // ── 재활용품 수거함: 1단계에 오른쪽에서 들어오고, 2단계 시작에 다시 나감 ──
   const binIn = 1 - Math.pow(1 - clamp01(sp / 0.13), 3);
   const binOut = easeInOut(clamp01(bp / 0.12));
-  const binX = lerp(lerp(1120, BIN_X, binIn), 1150, binOut);
+  const binX = lerp(lerp(1120 + s.side, BIN_X, binIn), 1150 + s.side, binOut);   // s.side: 가로로 긴 칸에서도 화면 밖에서 들어오고 화면 밖으로 나감(eco2d.js)
   let binShake = wobble(clamp01((sp - 0.13) / 0.2), 2) * 0.4;
   RECYC.forEach(function (r) { binShake += wobble(clamp01((sp - 0.52 - r.seq * 0.25) / 0.2), 2); });
   const nw = BIN.w * KN, nh = BIN.h * KN;

@@ -57,7 +57,7 @@ function draw(ctx, v, s) {
   const tin = clamp01((pp - 0.04) / 0.24);
   const tout = clamp01(sp / 0.14);  // 떨어지는 선풍기와 겹치지 않게 빨리 떠남
   // 떠나는 거리 1500: 가로로 긴 장면 칸(창 폭 701~1200px, 설계 x 1570쯤까지 보임)에서도 화면 밖으로 다 나감. 다 떠나면(tout 1) 그리지 않음
-  const tx = lerp(1150, TRUCK_X, 1 - Math.pow(1 - tin, 3)) + 1500 * tout * tout;
+  const tx = lerp(1150 + s.side, TRUCK_X, 1 - Math.pow(1 - tin, 3)) + 1500 * tout * tout;   // 들어올 때도 화면 밖에서 출발(s.side, eco2d.js)
   const truckOn = pp > 0.04 && tout < 1;
   if (truckOn) truckBack(ctx, tx, TGY);
 

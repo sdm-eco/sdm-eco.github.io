@@ -2,7 +2,9 @@
 // 3D 장면(eco3d.js createView)과 같은 약속을 지켜 체험 창의 단계 버튼·자동 진행·효과음이 그대로 동작함
 //  - def.kind === "2d", def.states / def.moves: 3D 장면과 같은 형식(단계별 값, 단계로 넘어갈 때 움직이는 값과 시간)
 //  - def.images: { 이름: 주소 } — 장면을 만들기 전에 모두 불러옴
-//  - def.draw(ctx, v, s): 그리는 일은 장면 파일이 맡음. s = { img, dt, t, mem }, 좌표는 아래 설계 크기(W×H) 기준
+//  - def.draw(ctx, v, s): 그리는 일은 장면 파일이 맡음. s = { img, dt, t, mem, side }, 좌표는 아래 설계 크기(W×H) 기준
+//    s.side: 설계 폭(0~W) 바깥으로 양옆에 더 보이는 폭. 가로로 긴 칸(창 폭 701~1200px)은 설계 x 1340쯤까지 보여,
+//    화면 밖에서 들어오는 것(수거함 · 수도꼭지 · 트럭)은 대기 자리에 이 값을 더해야 화면 안에서 불쑥 나타나지 않음
 //  - 돌려주는 view: goTo(n, instant), busy(), destroy() — eco3d.js의 initLab이 쓰는 것과 같음
 // 3D와 달리 Three.js·WebGL이 필요 없어 빨리 뜨고, 드래그 회전은 없음
 import { marksReady } from "./eco2d-util.js?v=20261116c";
@@ -79,7 +81,7 @@ export async function create2DView(stage, canvas, def, opts) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
-    def.draw(ctx, v, { img: img, dt: dt, t: t, mem: mem, W: W, H: H });
+    def.draw(ctx, v, { img: img, dt: dt, t: t, mem: mem, W: W, H: H, side: Math.max(0, ox / scale) });
   }
   function update(dt) {
     v.$k0 = v.$key;

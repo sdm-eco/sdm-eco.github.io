@@ -55,7 +55,7 @@ function draw(ctx, v, s) {
   // ── 수거함 단계: 수거함이 오른쪽에서 들어오고, 병이 포물선으로 날아 들어감 ──
   const b = v.bin;
   const binIn = easeInOut(smooth(0, 0.3, b));
-  const binX = lerp(1180, BIN_X, binIn);
+  const binX = lerp(1180 + s.side, BIN_X, binIn);   // s.side: 가로로 긴 칸에서도 화면 밖에서 출발(eco2d.js)
   const nw = BIN.w * KN, nh = BIN.h * KN;
   const binBounce = b > 0.82 ? 1 - 0.05 * Math.sin(Math.PI * clamp01((b - 0.82) / 0.18)) : 1;
 

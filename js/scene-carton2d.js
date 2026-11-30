@@ -54,7 +54,7 @@ function draw(ctx, v, s) {
   // ── 수거함 단계: 수거함이 오른쪽에서 들어오고, 펼친 종이팩이 포물선으로 날아 들어감 ──
   const b = v.bin;
   const binIn = easeInOut(smooth(0, 0.3, b));
-  const binX = lerp(1180, BIN_X, binIn);
+  const binX = lerp(1180 + s.side, BIN_X, binIn);   // s.side: 가로로 긴 칸에서도 화면 밖에서 출발(eco2d.js)
   const nw = BIN.w * KN, nh = BIN.h * KN;
   const land = clamp01((b - 0.78) / 0.22);
   const binSy = 1 - wobble(land, 2) * 0.05;
@@ -97,7 +97,8 @@ function draw(ctx, v, s) {
 function drawFaucet(ctx, img, s, r, ch) {
   const inK = easeInOut(smooth(0, 0.12, r)), outK = easeInOut(smooth(0.45, 0.55, r));
   if (outK >= 1) return;
-  const x = FX + (1 - inK) * 600 + outK * 600;
+  const far = 600 + s.side;   // 가로로 긴 칸에서도 화면 밖에서 들어오고 화면 밖으로 나감(eco2d.js)
+  const x = FX + (1 - inK) * far + outK * far;
   const w = FAUCET.w * KF, h = FAUCET.h * KF;
   const left = x - w / 2, top = GY - h;
   shadow(ctx, x + 40 * KF, 120 * KF, inK * (1 - outK));

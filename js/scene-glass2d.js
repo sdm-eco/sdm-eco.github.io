@@ -49,7 +49,7 @@ function draw(ctx, v, s) {
   // ── 수거함 단계: 수거함이 오른쪽에서 들어오고, 병을 살며시 들어 수거함 안에 세워 넣음(깨지지 않게 던지지 않음) ──
   const b = v.bin;
   const binIn = easeInOut(smooth(0, 0.3, b));
-  const binX = lerp(1180, BIN_X, binIn);
+  const binX = lerp(1180 + s.side, BIN_X, binIn);   // s.side: 가로로 긴 칸에서도 화면 밖에서 출발(eco2d.js)
   const nw = BIN.w * KN, nh = BIN.h * KN;
   const land = clamp01((b - 0.78) / 0.22);
   const binSy = 1 - wobble(land, 2) * 0.05;

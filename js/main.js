@@ -379,14 +379,16 @@
       setText(el, key);
       if (max) el.style.minHeight = Math.ceil(max) + "px";
     }
+    var lastW = 0; // 마지막으로 잰 판 폭. 0이면 판이 다음에 보일 때 ResizeObserver가 다시 잼
     function reserve() {
-      if (!board.offsetWidth) return;
+      // 창이 닫혀 있을 때 불리면(언어 바꿈 · 글꼴 도착) 지금은 잴 수 없음 → 다음에 열 때 폭이 같아도 다시 재도록 표시
+      //   (표시하지 않으면 휴대폰에서 예전 언어로 잰 높이가 남아 동 버튼이 다시 밀림. 넓은 화면은 setupDialogHeight가 열 때마다 잼)
+      if (!board.offsetWidth) { lastW = 0; return; }
       tallest(nameEl, nameKeys);
       tallest(sumEl, sumKeys);
     }
     fitters.push(reserve);
     if (window.ResizeObserver) {
-      var lastW = 0;
       new ResizeObserver(function () {
         var w = board.offsetWidth;
         if (w && w !== lastW) { lastW = w; reserve(); }
@@ -611,6 +613,10 @@
   var bigDialog = document.getElementById("video-dialog");
   var BIG_VIEW = window.matchMedia ? matchMedia("(min-width: 1001px)") : null;
   function isBig(frame) { return !!bigDialog && bigDialog._frame === frame; }
+  // 재생 중인 영상을 멈춤(except는 그대로 둠): 다른 편을 틀 때, 게임 · 체험 창을 열 때 — 소리가 겹치거나 창 뒤에서 계속 나지 않게
+  function pauseVideos(except) {
+    document.querySelectorAll(".video-frame video").forEach(function (p) { if (p !== except && !p.paused) p.pause(); });
+  }
   function setBigTitle(frame) {
     bigDialog.querySelector(".video-dialog-ep").textContent = frame.querySelector(".video-ep").textContent;
     bigDialog.querySelector(".video-dialog-title").textContent = frame._card.querySelector("h3").textContent;
@@ -639,6 +645,10 @@
     if (size) size.focus({ preventScroll: true });
   }
   function setupBigView() {
+    // 체험 창을 열면 재생 중인 영상을 멈춤(게임 창은 openGame에서)
+    document.querySelectorAll("dialog.eco-dialog").forEach(function (dlg) {
+      dlg.addEventListener("eco:open", function () { pauseVideos(); });
+    });
     if (!bigDialog) return;
     bigDialog.querySelector("[data-video-close]").addEventListener("click", function () { bigDialog.close(); });
     bigDialog.addEventListener("click", function (e) { if (e.target === bigDialog) bigDialog.close(); });
@@ -860,7 +870,7 @@
     });
     // 멈춘 동안에는 단추를 계속 보임(재생 중에는 마우스를 올리거나 키보드로 고를 때)
     player.addEventListener("pause", function () { frame.classList.add("is-paused"); });
-    player.addEventListener("play", function () { frame.classList.remove("is-paused"); });
+    player.addEventListener("play", function () { frame.classList.remove("is-paused"); pauseVideos(player); }); // 한 번에 한 편만: 다른 편은 멈춤
     // 자막을 그릴 칸(영상 위, 크기 단추 아래). 자막 글자는 drawSubs가 채움
     var subs = document.createElement("div");
     subs.className = "video-subs";
@@ -1180,6 +1190,7 @@
       });
       slot.appendChild(iframe);
       fullBtn.hidden = !(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+      pauseVideos(); // 게임 소리와 겹치지 않게 재생 중인 영상은 멈춤
       dlg.showModal();
       if (push) history.pushState({ gameDialog: true }, "", location.pathname + location.search + "#play");
     }

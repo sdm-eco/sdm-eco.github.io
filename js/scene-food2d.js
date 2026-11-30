@@ -7,7 +7,7 @@
 import { clamp01, smooth, easeInOut, lerp, tiltCurve, bounceDrop, wobble } from "./eco3d-util.js?v=20261114b";
 import { sfx, hit } from "./eco3d-sound.js?v=20261129a";
 import { put, shadow as shade, dropsEmit, dropsDraw, t, fitText } from "./eco2d-util.js?v=20261116c";
-import { drawBag, bagMouth, BAG_IMG } from "./scene-general2d.js?v=20261129a";
+import { drawBag, bagMouth, BAG_IMG } from "./scene-general2d.js?v=20261130a";
 
 const D = "img/scene/food/";
 // 그림 조각의 원래 크기와 그 안의 위치 (food_assets.py가 잰 값, meta.json)
@@ -103,7 +103,7 @@ function draw(ctx, v, s) {
   }
 
   // ── 음식물 수거함 (3단계에 오른쪽에서 들어옴): 열린 뚜껑은 몸통 뒤, 닫힌 뚜껑은 몸통 앞 ──
-  const binX = lerp(1150, BIN_X, 1 - Math.pow(1 - clamp01((bp - 0.04) / 0.18), 3));
+  const binX = lerp(1150 + s.side, BIN_X, 1 - Math.pow(1 - clamp01((bp - 0.04) / 0.18), 3));   // s.side: 가로로 긴 칸에서도 화면 밖에서 출발(eco2d.js)
   const nw = BIN.w * KN, nh = BIN.h * KN;
   const left = binX - nw / 2, top = GY - nh;
   const lidT = bp < 0.75 ? 1.85 * easeInOut(clamp01((bp - 0.56) / 0.1)) : 1.85 * bounceDrop(clamp01((bp - 0.84) / 0.09));

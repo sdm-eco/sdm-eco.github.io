@@ -4,20 +4,20 @@
 //  [data-eco-loop="이름"]  혼자서 단계를 천천히 반복하는 작은 장면 (카드 장식용)
 //    data-eco-zoom="1.2"   작은 칸에서 물건이 잘 보이도록 확대 (기본 1)
 //  [data-eco-open="id"]    눌러서 체험 창(dialog)을 여는 버튼
-import pet from "./scene-pet2d.js?v=20261129a";
-import food from "./scene-food2d.js?v=20261129a";
-import general from "./scene-general2d.js?v=20261129a";
+import pet from "./scene-pet2d.js?v=20261130a";
+import food from "./scene-food2d.js?v=20261130a";
+import general from "./scene-general2d.js?v=20261130a";
 import bulky from "./scene-bulky2d.js?v=20261129a";
-import can from "./scene-can2d.js?v=20261129a";
+import can from "./scene-can2d.js?v=20261130a";
 import vinyl from "./scene-vinyl2d.js?v=20261129a";
-import carton from "./scene-carton2d.js?v=20261129a";
+import carton from "./scene-carton2d.js?v=20261130a";
 import medicine from "./scene-medicine2d.js?v=20261129a";
 import battery from "./scene-battery2d.js?v=20261129a";
-import glass from "./scene-glass2d.js?v=20261129a";
+import glass from "./scene-glass2d.js?v=20261130a";
 import paper from "./scene-paper2d.js?v=20261129a";
-import appliance from "./scene-appliance2d.js?v=20261129a";
-import confuse from "./scene-confuse2d.js?v=20261129a";
-import { create2DView } from "./eco2d.js?v=20261116c";
+import appliance from "./scene-appliance2d.js?v=20261130a";
+import confuse from "./scene-confuse2d.js?v=20261130a";
+import { create2DView } from "./eco2d.js?v=20261130a";
 import { sfx } from "./eco3d-sound.js?v=20261129a";
 
 // 품목별 장면 (scene-*2d.js, eco2d.js 형식)
@@ -47,6 +47,8 @@ function initLab(lab) {
   let cancelMount = null; // 장면 그림을 불러오는 중이면 그 대기를 취소하는 함수
 
   // 칭찬 말풍선(.eco-cheer): 마지막 단계까지 보면 그 단계의 움직임이 끝난 뒤 장면 위에 뜸. 단계가 바뀌면 바로 사라짐
+  //   '다음 단계'를 빠르게 눌러 앞 단계 움직임이 밀려 있으면 남은 움직임이 10초쯤 됨(장면별 합계 5.8~10.4초) → 다 끝날 때까지 기다림.
+  //   20초는 그림이 멈춰 버린 경우에도 말풍선은 뜨게 하는 안전장치
   const cheer = lab.querySelector(".eco-cheer");
   let cheerRun = 0; // 회차. 단계가 바뀌면 올라가서, 기다리던 이전 회차가 뒤늦게 띄우지 못하게 함
   async function showCheer(on) {
@@ -54,7 +56,7 @@ function initLab(lab) {
     if (!cheer) return;
     cheer.hidden = true;
     if (!on) return;
-    for (let t = 0; id === cheerRun && t < 5000 && view && view.busy(); t += 100) await wait(100);
+    for (let t = 0; id === cheerRun && t < 20000 && view && view.busy(); t += 100) await wait(100);
     if (id === cheerRun) cheer.hidden = false;
   }
 
@@ -100,9 +102,11 @@ function initLab(lab) {
     // 장면이 뜰 때까지 기다림 (보지도 않은 단계가 넘어가 완료 처리되지 않도록). 그림을 못 띄우면 글 단계만 시간으로 진행
     while (id === run && !view && !stage.classList.contains("is-fallback")) await wait(100);
     while (id === run && step < last) {
-      while (id === run && view && view.busy()) await wait(100);
+      // 탭이 가려져 있는 동안(다른 탭 · 창 최소화)에는 기다림: 넘어가면 보지 않은 단계가 끝까지 진행돼 완료로 표시됨.
+      //   가려진 동안 view.busy()를 부르지 않는 것도 같은 이유(부르면 남은 움직임을 건너뜀). 읽을 시간도 보이는 동안만 셈
+      while (id === run && (document.hidden || (view && view.busy()))) await wait(100);
       const need = step === 0 ? 1200 : dwell(step);
-      for (let t = 0; id === run && t < need; t += 100) await wait(100);
+      for (let t = 0; id === run && t < need;) { await wait(100); if (!document.hidden) t += 100; }
       if (id !== run) return;
       setStep(step + 1);
     }

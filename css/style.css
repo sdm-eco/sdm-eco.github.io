@@ -44,7 +44,11 @@ p{margin:0;text-wrap:pretty}
 .skip-link:focus-visible{top:12px}
 
 
+/* '@supports not (color:color-mix(…))' 줄들: color-mix를 모르는 브라우저(사파리 16.1 · 크롬 110 · 파이어폭스 112 이하)용 대체 색.
+   var()가 든 color-mix 배경은 그런 브라우저에서 앞 선언으로 돌아가지 않고 투명이 됨(머리줄 뒤로 본문이 비침 등) → 규칙 바로 뒤에 같은 선택자로 계산한 색을 둠.
+   color-mix 배경을 고치면 바로 아래 대체 줄도 함께 고칠 것 */
 .header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--white) 96%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+@supports not (color:color-mix(in srgb,red,blue)){.header{background:rgba(255,255,255,.96)}}
 .header-inner{display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:88px}
 /* 로고 옆에 제목 두 줄('서대문구' / '분리배출 교육', 구청 요청). 로고는 두 줄 높이에 맞춰 한 덩어리로 보이게 */
 .brand{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
@@ -55,6 +59,7 @@ p{margin:0;text-wrap:pretty}
 nav{display:flex;align-items:center;gap:18px;order:2;margin-left:auto}
 /* 머리 메뉴: 메뉴 3개와 언어 선택을 같은 모양으로 — 연한 초록 트랙 하나에 묶고, 선택된(강조) 항목만 흰 칩으로 살짝 띄움 */
 .nav-links,.lang-switch{display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--fresh-strong) 8%,var(--white))}
+@supports not (color:color-mix(in srgb,red,blue)){.nav-links,.lang-switch{background:#edf4f0}}
 .nav-links a,.lang-switch button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);font-weight:700;white-space:nowrap;transition:background-color .2s,color .2s,box-shadow .2s}
 .nav-links a{padding:0 18px;font-size:16px;text-wrap:balance}
 .nav-links a:hover,.lang-switch button:hover{background:var(--white);color:var(--ink)}
@@ -105,6 +110,7 @@ nav{display:flex;align-items:center;gap:18px;order:2;margin-left:auto}
 /* 분리배출 바로 가기: 4대 아이콘 + 짧은 이름, 누르면 그 품목의 체험 창 */
 .quick-cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:520px;margin:22px 0 0;padding:0;list-style:none}
 .quick-cat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-height:96px;padding:10px 6px;border:1.5px solid color-mix(in srgb,var(--fresh) 22%,transparent);border-radius:18px;background:color-mix(in srgb,var(--white) 78%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 8px 18px -16px color-mix(in srgb,var(--ink) 60%,transparent);color:var(--ink);font-size:15px;font-weight:800;line-height:1.25;text-align:center;text-wrap:balance;transition:transform .15s,box-shadow .2s,background-color .2s,border-color .2s}
+@supports not (color:color-mix(in srgb,red,blue)){.quick-cat{background:rgba(255,255,255,.78)}}
 /* 바탕은 네 칸 모두 같은 흰색 반투명(배너 톤 유지), 카테고리 색은 아이콘에만. 올리거나 누를 때만 그 색이 옅게 비침 */
 .quick-cat:hover,.quick-cat:active{transform:translateY(-2px);background:var(--cat-bg);border-color:color-mix(in srgb,var(--cat) 45%,transparent);box-shadow:0 12px 22px -16px var(--cat)}
 .quick-cat img{width:46px;height:46px;flex:none;object-fit:contain}
@@ -203,6 +209,7 @@ nav{display:flex;align-items:center;gap:18px;order:2;margin-left:auto}
 .learn-steps strong{font-size:18px;line-height:1.4}
 .learn-steps small{font-size:15px;line-height:1.5;color:var(--muted)}
 .learn-meter{height:6px;margin-top:14px;border-radius:999px;background:color-mix(in srgb,var(--fresh) 18%,transparent);overflow:hidden}
+@supports not (color:color-mix(in srgb,red,blue)){.learn-meter{background:rgba(42,157,85,.18)}}
 .learn-meter span{display:block;width:100%;height:100%;background:var(--fresh-strong);transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.16,1,.3,1)}
 .learn-count{margin-top:6px;font-size:14px;font-weight:700;color:var(--fresh-strong)}
 /* 받을 배지('분리배출 준비 완료'): 진행 막대 끝에 처음부터 옅은 색으로 놓아 두고 단계마다 아래에서 색이 차오름 → 3단계를 마치면 색이 다 켜지고 나뭇잎이 한 번 흩날림
@@ -393,6 +400,7 @@ nav{display:flex;align-items:center;gap:18px;order:2;margin-left:auto}
 
 /* overflow:hidden(둥근 모서리로 3D 캔버스를 자르기)는 쓰지 않음: Edge에서 폭을 바꾼 뒤 잘라내는 영역이 예전 크기로 남아 3D가 빈 채로 보이는 문제가 있었음 */
 .card-3d{width:100%;aspect-ratio:16/10;margin-top:4px;border-radius:22px;background:radial-gradient(ellipse 60% 55% at 50% 58%,color-mix(in srgb,var(--white) 75%,transparent),transparent)}
+@supports not (color:color-mix(in srgb,red,blue)){.card-3d{background:radial-gradient(ellipse 60% 55% at 50% 58%,rgba(255,255,255,.75),transparent)}}
 .card-3d .eco-mini{width:100%;height:100%}
 /* 카드 4장의 그림 크기·바닥선 맞춤: 확대값(index.html의 data-eco-zoom)으로 면적을 맞추고,
    일반 쓰레기는 물건이 아래쪽에 몰려 있어 그림만 위로 올림 (반복 장면을 재서 정한 값) */
@@ -408,6 +416,7 @@ nav{display:flex;align-items:center;gap:18px;order:2;margin-left:auto}
 .eco-dialog{width:min(1100px,calc(100% - 32px));max-height:calc(100% - 32px);padding:0;border:0;border-radius:28px;background:transparent;overflow:auto;overscroll-behavior:none}
 html:has(.eco-dialog[open]){overscroll-behavior:none}
 .eco-dialog::backdrop,.video-dialog::backdrop{background:color-mix(in srgb,var(--forest) 72%,transparent);backdrop-filter:blur(3px)}
+@supports not (color:color-mix(in srgb,red,blue)){.eco-dialog::backdrop,.video-dialog::backdrop{background:rgba(11,46,34,.72)}}
 .eco-dialog .eco-lab{margin-top:0}
 /* 창 높이 고정 (PC·태블릿): 창은 화면 세로 가운데에 놓이므로, 내용 길이에 따라 창 높이가 바뀌면 창 전체가 위아래로 움직임
    (동별 배출요일에서 충현동·신촌동의 구역 칸이 생기고 없어질 때, 품목 탭을 바꿀 때). 높이를 정해 두고 남는 자리는 아래 칸이 채움
@@ -420,6 +429,12 @@ html:has(.eco-dialog[open]){overscroll-behavior:none}
 @media(min-width:1201px){
   .eco-dialog .eco-lab{grid-template-rows:auto 1fr}
 }
+/* 품목 버튼 줄이 없는 창(음식물)은 그림이 창 맨 위라, 한 단 배치(701~1200px)에서 효과음 버튼이 닫기 버튼 밑에 깔려 누를 수 없음
+   → 닫기 버튼 왼쪽으로 옮기고, 칭찬 말풍선은 그 앞까지만 */
+@media(min-width:701px) and (max-width:1200px){
+  .eco-dialog .eco-stage:first-child .eco-sound{right:68px}
+  .eco-dialog .eco-stage:first-child .eco-cheer{max-width:calc(100% - 140px)}
+}
 .eco-close{position:absolute;right:14px;top:14px;z-index:2;width:44px;height:44px;border:0;border-radius:50%;background:var(--white);color:var(--ink);font-size:26px;line-height:1;box-shadow:0 4px 14px color-mix(in srgb,var(--forest) 20%,transparent)}
 
 .video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
@@ -427,9 +442,11 @@ html:has(.eco-dialog[open]){overscroll-behavior:none}
 /* 편마다 색 바탕 + 오른쪽 아래 캐릭터(img/video-ep*.webp), 왼쪽 위 편 배지·준비 중 배지, 왼쪽 아래 재생 버튼 */
 .video-frame{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:var(--forest)}
 .ep-1 .video-frame{background:radial-gradient(circle at 88% 0,color-mix(in srgb,var(--white) 38%,transparent),transparent 55%),linear-gradient(135deg,#17683f,#2f9a5e 60%,#4cae74)}
+@supports not (color:color-mix(in srgb,red,blue)){.ep-1 .video-frame{background:radial-gradient(circle at 88% 0,rgba(255,255,255,.38),transparent 55%),linear-gradient(135deg,#17683f,#2f9a5e 60%,#4cae74)}}
 /* 2편은 영상 주황(--video, 학습 띠 '영상' 단계와 같은 색) 계열: 1편 초록과 같은 무게로.
    예전엔 재활용 파랑이었으나 파랑은 '재활용'에만 쓰도록 바꿈(디자인 점검 5번, C안) */
 .ep-2 .video-frame{background:radial-gradient(circle at 88% 0,color-mix(in srgb,var(--white) 38%,transparent),transparent 55%),linear-gradient(135deg,var(--video-ink),var(--video) 60%,#f6a27f)}
+@supports not (color:color-mix(in srgb,red,blue)){.ep-2 .video-frame{background:radial-gradient(circle at 88% 0,rgba(255,255,255,.38),transparent 55%),linear-gradient(135deg,var(--video-ink),var(--video) 60%,#f6a27f)}}
 .video-char{position:absolute;right:7%;bottom:0;height:96%;width:auto}
 /* 표정 바꿈: 칸에 마우스가 오면(영상이 있는 칸은 키보드로 표지를 골라도) 걱정 · 놀람 → 미소. .alt는 같은 자리(오른쪽 끝 기준)에 겹쳐 둔 미소 그림, is-cheer는 main.js setupVideoCheer가 붙임
    크기 · 자리는 그대로 두고 그림만 바꿈(그림 아래가 직선으로 잘려 있어 올리면 칸 바닥과 사이가 뜨고, 키우면 캐릭터가 부풀어 보임)
@@ -442,6 +459,7 @@ html:has(.eco-dialog[open]){overscroll-behavior:none}
 .video-ep,.video-soon{display:inline-block;padding:4px 13px;border-radius:999px;color:var(--white);font-size:14px;font-weight:800;line-height:1.5}
 .video-ep{position:absolute;left:20px;top:20px;z-index:1;border:1.5px solid color-mix(in srgb,var(--white) 80%,transparent)}
 .video-soon{position:absolute;left:20px;top:58px;background:color-mix(in srgb,#000 30%,transparent)}
+@supports not (color:color-mix(in srgb,red,blue)){.video-soon{background:rgba(0,0,0,.3)}}
 .video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 /* 이 사이트 영상: 누르기 전 대표 그림 + 재생 버튼(main.js renderVideos), 누르면 영상 플레이어 */
 .video-frame video{position:absolute;inset:0;z-index:2;width:100%;height:100%;background:#000}
@@ -491,9 +509,15 @@ html:has(.eco-dialog[open]){overscroll-behavior:none}
 /* 재생 중 영상 오른쪽 위의 크기 단추(main.js play · renderVideoTools): 크게 보기 ↔ 기본 보기, 전체 화면
    마우스를 올렸을 때 · 멈췄을 때 · 키보드로 고를 때 보임. 1000px 이하는 칸이 화면 폭에 가까워 숨김(전체 화면은 조작 막대로) */
 .video-tools{position:absolute;top:12px;right:12px;z-index:3;display:flex;gap:6px;opacity:0;transition:opacity .2s}
-.video-frame:hover .video-tools,.video-frame.is-paused .video-tools,.video-tools:has(:focus-visible){opacity:1}
+.video-frame:hover .video-tools,.video-frame.is-paused .video-tools{opacity:1}
+/* :has는 따로: 한 줄에 묶으면 :has를 모르는 브라우저(사파리 15.3 · 파이어폭스 120 이하)가 위 규칙까지 통째로 버려 단추가 끝내 안 보임.
+   그런 브라우저는 초점이 단추에 있는 동안 보이게(:focus-within) */
+.video-tools:has(:focus-visible){opacity:1}
+@supports not selector(:has(a)){.video-tools:focus-within{opacity:1}}
 .video-tools button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border:0;border-radius:999px;background:color-mix(in srgb,var(--night) 74%,transparent);color:var(--white);font:inherit;font-size:13.5px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer}
+@supports not (color:color-mix(in srgb,red,blue)){.video-tools button{background:rgba(6,18,13,.74)}}
 .video-tools button:hover{background:color-mix(in srgb,var(--night) 92%,transparent)}
+@supports not (color:color-mix(in srgb,red,blue)){.video-tools button:hover{background:rgba(6,18,13,.92)}}
 .video-tools button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
 .video-tools svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .video-tools .i-normal,.video-tools .is-big .i-big{display:none}
@@ -544,9 +568,10 @@ html:has(.eco-dialog[open]){overscroll-behavior:none}
 /* 캐릭터 크기는 칸 폭에 맞춰 줄어듦(cqw): 여학생 오른쪽 끝이 칸 안에 들어오도록 높이 ≤ 칸 폭의 64~66%
    원본(사용자 캐릭터 시트)이 작아 크게 늘리면 흐려서 높이 280px 정도로 씀. 큰 원본이 생기면 그림만 바꾸면 됨 */
 .game-chars{position:relative;height:300px;container-type:inline-size}
-.game-chars img{position:absolute;bottom:0;height:min(280px,64cqw);width:auto}
+/* cqw를 모르는 브라우저(사파리 15 · 크롬 104 이하)는 선언을 버려 그림이 원본 크기로 커짐 → 앞에 vw 식을 둠(칸 폭을 화면 폭으로 어림: 넓은 화면 ≈ 48.7vw - 195px) */
+.game-chars img{position:absolute;bottom:0;height:min(280px,calc(31.2vw - 125px));height:min(280px,64cqw);width:auto}
 .game-chars .boy{left:0}
-.game-chars .girl{left:40%;height:min(288px,66cqw)}
+.game-chars .girl{left:40%;height:min(288px,calc(32.1vw - 129px));height:min(288px,66cqw)}
 /* 표정 바꿈: 기준 그림 위에 같은 자리로 겹쳐 둔 .alt 그림을 통째로 바꿔 보여 줌. 크기 · 자리는 그대로, 짧은 페이드는 영상 칸(.video-char)과 같은 방식
    is-cheer = 시작 버튼에 마우스 · 키보드(둘 다 웃음), is-laugh = 등장 장면의 여학생. 클래스는 main.js setupGameChars가 붙임 */
 .game-chars img{transition:opacity .2s linear}
@@ -610,7 +635,9 @@ html.hdr-measure .header-inner>*{flex:none}
 .nav-toggle{display:none}
 html.nav-collapsed nav{position:relative}
 html.nav-collapsed .nav-toggle{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 18px 0 20px;border:0;border-radius:999px;background:color-mix(in srgb,var(--fresh-strong) 8%,var(--white));color:var(--ink-2);font:inherit;font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer;transition:background-color .2s}
+@supports not (color:color-mix(in srgb,red,blue)){html.nav-collapsed .nav-toggle{background:#edf4f0}}
 html.nav-collapsed .nav-toggle:hover,html.nav-collapsed nav.is-open .nav-toggle{background:color-mix(in srgb,var(--fresh-strong) 14%,var(--white))}
+@supports not (color:color-mix(in srgb,red,blue)){html.nav-collapsed .nav-toggle:hover,html.nav-collapsed nav.is-open .nav-toggle{background:#dfece5}}
 html.nav-collapsed .nav-toggle.has-current{color:var(--fresh-strong)}
 .nav-toggle-label{display:inline-block;text-align:left} /* 폭은 main.js sizeToggle이 가장 긴 글자에 맞춰 고정 */
 .nav-caret{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
@@ -651,8 +678,8 @@ html.nav-collapsed .nav-links a[aria-current="location"]{background:var(--mint);
   .game-start svg{width:18px;height:18px}
   /* 캐릭터 칸 높이 = 그림 높이(칸 폭의 60~62%, 칸 폭 ≈ 화면 폭 - 83px): 버튼과 캐릭터 사이가 비지 않게 */
   .game-chars{order:3;height:min(242px,calc((100vw - 83px) * .62));max-width:520px;width:100%;justify-self:center}
-  .game-chars img{height:min(236px,60cqw)}
-  .game-chars .girl{height:min(242px,62cqw)}
+  .game-chars img{height:min(236px,calc((100vw - 83px) * .6));height:min(236px,60cqw)}
+  .game-chars .girl{height:min(242px,calc((100vw - 83px) * .62));height:min(242px,62cqw)}
   /* 캐릭터가 작아져 말풍선이 머리와 겹치지 않게 조금 위 · 바깥으로 */
   .game-say{padding:4px 12px;font-size:15px}
   .say-boy{left:-8px;top:0}
@@ -664,8 +691,8 @@ html.nav-collapsed .nav-links a[aria-current="location"]{background:var(--mint);
   .game-copy{grid-column:1;grid-row:1;padding:36px 0 4px}
   .game-cta{grid-column:1;grid-row:2;align-self:start;padding:14px 0 36px}
   .game-chars{grid-column:2;grid-row:1/3;align-self:end;height:min(270px,36vw);max-width:none}
-  .game-chars img{height:min(262px,62cqw)}
-  .game-chars .girl{height:min(270px,64cqw)}
+  .game-chars img{height:min(262px,calc(29.4vw - 33px));height:min(262px,62cqw)} /* 앞의 vw 식: cqw를 모르는 브라우저용(칸 폭 ≈ 47.5vw - 53px) */
+  .game-chars .girl{height:min(270px,calc(30.4vw - 34px));height:min(270px,64cqw)}
 }
 @media(max-width:700px){
   .wrap{width:calc(100% - 32px)}
@@ -760,11 +787,13 @@ html.nav-collapsed .nav-links a[aria-current="location"]{background:var(--mint);
      품목 버튼 줄은 위로 지나가고 그림만 남음. 붙이려면 .eco-lab의 overflow:hidden(둥근 모서리용, 휴대폰은 모서리 없음)을 풀어야 함
      닫기 버튼(z-index 2)이 그림(z-index 1) 위에 오도록 순서 유지 */
   .eco-dialog .eco-lab{overflow:visible}
-  .eco-dialog .eco-stage{position:sticky;top:0;z-index:1;height:clamp(220px,42svh,360px);min-height:0;box-shadow:0 12px 18px -14px color-mix(in srgb,var(--forest) 45%,transparent)}
+  .eco-dialog .eco-stage{position:sticky;top:0;z-index:1;height:clamp(220px,42vh,360px);height:clamp(220px,42svh,360px);min-height:0;box-shadow:0 12px 18px -14px color-mix(in srgb,var(--forest) 45%,transparent)}
   /* 키보드로 단계 버튼에 초점이 가면 고정된 그림 아래에 보이게 스크롤(그림 높이 + 12px): 없으면 Shift+Tab으로 올라갈 때 버튼이 그림 뒤에 숨음 */
-  .eco-dialog{scroll-padding-top:calc(clamp(220px,42svh,360px) + 12px)}
+  .eco-dialog{scroll-padding-top:calc(clamp(220px,42vh,360px) + 12px);scroll-padding-top:calc(clamp(220px,42svh,360px) + 12px)} /* svh를 모르는 브라우저(사파리 15.3 이하)는 앞의 vh */
   /* 효과음 버튼은 왼쪽 위로: 오른쪽 위는 화면에 고정된 닫기 버튼 자리라 그림이 맨 위에 붙으면 겹쳐 가려짐 */
   .eco-dialog .eco-sound{right:auto;left:14px}
+  /* 칭찬 말풍선은 효과음 버튼 오른쪽에: 같은 자리(왼쪽 위)에 뜨면 버튼을 덮어 누를 수 없음. 오른쪽은 닫기 버튼 앞까지(길면 두 줄) */
+  .eco-dialog .eco-cheer{left:66px;max-width:calc(100% - 132px)}
 }
 @media(max-width:700px) and (max-height:760px){
   .hero-desc-short{display:none}
@@ -782,6 +811,7 @@ html.nav-collapsed .nav-links a[aria-current="location"]{background:var(--mint);
 
 /* 판: 섹션 바탕(--paper)보다 한 단계 짙은 초록 트랙 + 가는 테두리, 안쪽 여백·칸 사이 6px */
 .guide-grid{gap:6px;padding:6px;border-radius:var(--radius);background:color-mix(in srgb,var(--fresh-strong) 9%,var(--paper));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fresh-strong) 10%,transparent)}
+@supports not (color:color-mix(in srgb,red,blue)){.guide-grid{background:#dbede1}}
 
 /* 칸: 흰 칩. 판 둥글기(24px)에서 여백(6px)을 뺀 18px로 모서리를 맞춤, 글은 왼쪽 정렬 */
 .guide-grid .guide-card,.section-split .guide-grid .guide-card{align-items:stretch;padding:8px;border-radius:18px;text-align:left;box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 6%,transparent)}
@@ -789,6 +819,7 @@ html.nav-collapsed .nav-links a[aria-current="location"]{background:var(--mint);
 
 /* 그림 접시: 카테고리 색은 여기(아주 옅은 바탕)에만. 그림은 접시 안쪽 기준으로 그대로 */
 .guide-grid .card-3d{margin-top:0;border-radius:12px;background:radial-gradient(ellipse 60% 55% at 50% 58%,color-mix(in srgb,var(--white) 70%,transparent),transparent),var(--cat-bg);transition:background-color .3s}
+@supports not (color:color-mix(in srgb,red,blue)){.guide-grid .card-3d{background:radial-gradient(ellipse 60% 55% at 50% 58%,rgba(255,255,255,.7),transparent),var(--cat-bg)}}
 
 /* 아이콘: 접시 왼쪽 위에 얹은 작은 흰 원 + 카테고리 색 가는 테두리 (그림을 가리지 않게 작게) */
 .guide-grid .cat-pic{position:absolute;left:16px;top:16px;z-index:1;width:40px;height:40px;margin:0;box-shadow:0 0 0 1.5px var(--cat);transition:box-shadow .3s}
@@ -803,6 +834,7 @@ html.nav-collapsed .nav-links a[aria-current="location"]{background:var(--mint);
 /* 화살표: 글자와 무관한 장식(4개 언어 공통), 선 그림을 currentColor로 칠함 */
 .guide-grid .eco-open::after{content:"";flex:none;width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 8h11M9 3.5 13.5 8 9 12.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 8h11M9 3.5 13.5 8 9 12.5'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .25s}
 .guide-grid .eco-open:hover{background:color-mix(in srgb,var(--fresh-strong) 6%,var(--white));color:var(--fresh-strong)}
+@supports not (color:color-mix(in srgb,red,blue)){.guide-grid .eco-open:hover{background:#f1f7f4}}
 /* 키보드 초점 테두리는 칸 밖으로 튀어나가지 않게 안쪽에 */
 .guide-grid .eco-open:focus-visible{outline-offset:-3px}
 
@@ -819,9 +851,11 @@ html.nav-collapsed .nav-links a[aria-current="location"]{background:var(--mint);
   .guide-grid .guide-card .eco-mini{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
   .guide-grid .guide-card:hover{transform:translateY(-3px);box-shadow:0 0 0 1px color-mix(in srgb,var(--cat) 28%,transparent),0 14px 26px -14px color-mix(in srgb,var(--ink) 40%,transparent)}
   .guide-grid .guide-card:hover .card-3d{transform:none;background-color:color-mix(in srgb,var(--cat-hi) 45%,var(--cat-bg))}
+  @supports not (color:color-mix(in srgb,red,blue)){.guide-grid .guide-card:hover .card-3d{background-color:var(--cat-bg)}}
   .guide-grid .guide-card:hover .eco-mini{transform:scale(1.04)}
   .guide-grid .guide-card:hover .cat-pic{box-shadow:0 0 0 2px var(--cat),0 0 0 5px var(--cat-hi)}
   .guide-grid .guide-card:hover .eco-open{background:color-mix(in srgb,var(--fresh-strong) 6%,var(--white));color:var(--fresh-strong)}
+  @supports not (color:color-mix(in srgb,red,blue)){.guide-grid .guide-card:hover .eco-open{background:#f1f7f4}}
   .guide-grid .guide-card:hover .eco-open::after{transform:translateX(3px)}
 }
 /* 움직임 줄이기: 떠오름·확대·화살표 이동은 빼고 색 변화만 */
@@ -853,14 +887,18 @@ html.nav-collapsed .nav-links a[aria-current="location"]{background:var(--mint);
   .hero-actions{margin-top:10px}
   /* 카드 몸통: 타일과 같은 반투명 흰 바탕 + 1.5px 연초록 테두리 + 반경 18px */
   .hero-actions .btn{position:relative;justify-content:flex-start;gap:0;min-height:72px;padding:8px 46px 8px 88px;border:1.5px solid color-mix(in srgb,var(--fresh) 22%,transparent);border-radius:18px;background:color-mix(in srgb,var(--white) 78%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 8px 18px -16px color-mix(in srgb,var(--ink) 60%,transparent);color:var(--fresh-strong);font-size:17px;line-height:1.3;text-align:left;transition:transform .15s,background-color .2s,border-color .2s}
+  @supports not (color:color-mix(in srgb,red,blue)){.hero-actions .btn{background:rgba(255,255,255,.78)}}
   /* 왼쪽 썸네일: 영상 1편 카드와 같은 초록 바탕 + 캐릭터 얼굴 부분만 */
   .hero-actions .btn::before{content:"";position:absolute;left:7px;top:7px;bottom:7px;width:72px;border-radius:12px;background:url("../img/cta-girl.webp?v=20261114a") right -7px top 3px/auto 150% no-repeat,radial-gradient(circle at 88% 0,color-mix(in srgb,var(--white) 38%,transparent),transparent 60%),linear-gradient(135deg,#17683f,#2f9a5e 60%,#4cae74)}
+  @supports not (color:color-mix(in srgb,red,blue)){.hero-actions .btn::before{background:url("../img/cta-girl.webp?v=20261114a") right -7px top 3px/auto 150% no-repeat,radial-gradient(circle at 88% 0,rgba(255,255,255,.38),transparent 60%),linear-gradient(135deg,#17683f,#2f9a5e 60%,#4cae74)}}
   /* 재생 표시: 기존 삼각형 svg를 썸네일 왼쪽 아래 흰 반투명 원 위에 (영상 카드의 재생 버튼 자리와 같게) */
   .hero-actions .btn .btn-icon{position:absolute;left:13px;bottom:13px;z-index:1;width:26px;height:26px;padding:8px 7px 8px 9px;border-radius:50%;background:color-mix(in srgb,var(--white) 88%,transparent);fill:var(--fresh-strong);box-shadow:0 2px 6px -2px color-mix(in srgb,var(--ink) 50%,transparent)}
+  @supports not (color:color-mix(in srgb,red,blue)){.hero-actions .btn .btn-icon{background:rgba(255,255,255,.88)}}
   /* 맨 오른쪽 이동 화살표 (언어 무관 기호) */
   .hero-actions .btn::after{content:"→";position:absolute;right:17px;top:50%;transform:translateY(-50%);font-size:20px;font-weight:800;line-height:1;color:var(--fresh-strong)}
   /* 휴대폰은 hover가 눌림 뒤에 남으므로 PC의 진한 초록 hover를 덮고, 눌림은 타일처럼 연초록 */
   .hero-actions .btn:hover{background:color-mix(in srgb,var(--white) 78%,transparent);border-color:color-mix(in srgb,var(--fresh) 22%,transparent)}
+  @supports not (color:color-mix(in srgb,red,blue)){.hero-actions .btn:hover{background:rgba(255,255,255,.78)}}
   .hero-actions .btn:active{transform:scale(.985);background:var(--mint);border-color:color-mix(in srgb,var(--fresh) 45%,transparent)}
 }
 
@@ -915,6 +953,7 @@ html.nav-collapsed .nav-links a[aria-current="location"]{background:var(--mint);
 .put-band-item+.put-band-item{padding-left:24px;border-left:1px solid var(--line)}
 .put-band-icon{flex:none;width:44px;height:44px;padding:10px;border-radius:50%;background:var(--mint);fill:none;stroke:var(--fresh-strong);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .put-band-time .put-band-icon{fill:color-mix(in srgb,var(--glow) 35%,transparent)}
+@supports not (color:color-mix(in srgb,red,blue)){.put-band-time .put-band-icon{fill:rgba(242,182,50,.35)}}
 .put-band-item strong{display:block;font-size:19px;font-weight:850;line-height:1.35;letter-spacing:-.4px;color:var(--ink)}
 .put-band-item small{display:block;font-size:14.5px;font-weight:600;line-height:1.45;color:var(--muted)}
 .put-band-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-left:auto;min-height:52px;padding:6px 22px 6px 24px;border:0;border-radius:999px;background:var(--fresh-strong);color:var(--white);font-size:16px;font-weight:800;line-height:1.3;text-align:center;transition:background-color .2s}
@@ -929,6 +968,7 @@ html.nav-collapsed .nav-links a[aria-current="location"]{background:var(--mint);
    글자가 있는 왼쪽 절반은 흰색 그대로(읽기), 투명해지는 쪽은 바로 가기 칸처럼 살짝 흐림. 버튼은 원래 색 그대로 */
 @media(min-width:1001px){
   .put-band-card{background:linear-gradient(90deg,var(--white) 0%,var(--white) 50%,color-mix(in srgb,var(--white) 8%,transparent) 100%);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+  @supports not (color:color-mix(in srgb,red,blue)){.put-band-card{background:linear-gradient(90deg,var(--white) 0%,var(--white) 50%,rgba(255,255,255,.08) 100%)}}
   /* 띠가 배너 안에 들어와 배너가 길어진 만큼 그림 아래 끝을 올림: 그림이 함께 늘어나 학생들 발이 띠 뒤로 내려가 가려지지 않게 (띠 높이 + 아래 여백 정도) */
   .hero-art{bottom:100px}
 }
@@ -968,8 +1008,11 @@ html.nav-collapsed .nav-links a[aria-current="location"]{background:var(--mint);
 @media(min-width:701px){
   .hero-actions{align-items:stretch}
   .hero-actions .btn,.hero-actions .btn-ghost{position:relative;gap:0;min-height:72px;padding:8px 52px 8px 92px;border:1.5px solid color-mix(in srgb,var(--fresh) 22%,transparent);border-radius:18px;background:color-mix(in srgb,var(--white) 82%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 10px 22px -18px color-mix(in srgb,var(--ink) 60%,transparent);color:var(--fresh-strong);transition:transform .2s,background-color .2s,border-color .2s,box-shadow .2s}
+  @supports not (color:color-mix(in srgb,red,blue)){.hero-actions .btn,.hero-actions .btn-ghost{background:rgba(255,255,255,.82)}}
   .hero-actions .btn::before{content:"";position:absolute;left:7px;top:7px;bottom:7px;width:72px;border-radius:12px;background:url("../img/cta-girl.webp?v=20261114a") right -7px top 3px/auto 150% no-repeat,radial-gradient(circle at 88% 0,color-mix(in srgb,var(--white) 38%,transparent),transparent 60%),linear-gradient(135deg,#17683f,#2f9a5e 60%,#4cae74)}
+  @supports not (color:color-mix(in srgb,red,blue)){.hero-actions .btn::before{background:url("../img/cta-girl.webp?v=20261114a") right -7px top 3px/auto 150% no-repeat,radial-gradient(circle at 88% 0,rgba(255,255,255,.38),transparent 60%),linear-gradient(135deg,#17683f,#2f9a5e 60%,#4cae74)}}
   .hero-actions .btn .btn-icon{position:absolute;left:13px;bottom:13px;z-index:1;width:26px;height:26px;padding:8px 7px 8px 9px;border-radius:50%;background:color-mix(in srgb,var(--white) 88%,transparent);fill:var(--fresh-strong);stroke:none;box-shadow:0 2px 6px -2px color-mix(in srgb,var(--ink) 50%,transparent)}
+  @supports not (color:color-mix(in srgb,red,blue)){.hero-actions .btn .btn-icon{background:rgba(255,255,255,.88)}}
   /* 책 아이콘(선 그림)은 같은 흰 원 위에, 선 굵기만 유지 */
   .hero-actions .btn-ghost .btn-icon-line{padding:5px;fill:none;stroke:var(--fresh-strong)}
   .hero-actions .btn::after{content:"→";position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:20px;font-weight:800;line-height:1;transition:transform .2s}
@@ -979,19 +1022,23 @@ html.nav-collapsed .nav-links a[aria-current="location"]{background:var(--mint);
 /* 배출방법 카드 썸네일: 남학생 밝은 미소(img/cta-boy.webp) + 재활용 파랑 바탕 (영상 카드 썸네일과 같은 짜임, 색만 파랑) */
 @media(min-width:701px){
   .hero-actions .btn-ghost::before{background:url("../img/cta-boy.webp?v=20261114e") right -7px top 3px/auto 150% no-repeat,radial-gradient(circle at 88% 0,color-mix(in srgb,var(--white) 38%,transparent),transparent 60%),linear-gradient(135deg,#0b2e22,#1f5a3d 60%,#3d8560)}
+  @supports not (color:color-mix(in srgb,red,blue)){.hero-actions .btn-ghost::before{background:url("../img/cta-boy.webp?v=20261114e") right -7px top 3px/auto 150% no-repeat,radial-gradient(circle at 88% 0,rgba(255,255,255,.38),transparent 60%),linear-gradient(135deg,#0b2e22,#1f5a3d 60%,#3d8560)}}
   /* 강조색은 썸네일 색을 따름: 영상 카드는 초록, 배출방법 카드는 진한 숲색(#14412c).
      예전엔 파랑이었으나 파랑은 '재활용'에만 쓰도록 바꿈(디자인 점검 5번, C안).
      마우스를 올리면 각자 색으로 테두리·바탕이 옅게 물듦 (아래 타일이 카테고리 색으로 물드는 것과 같은 방식) */
   .hero-actions .btn:not(.btn-ghost):hover{border-color:color-mix(in srgb,var(--fresh) 50%,transparent);background:color-mix(in srgb,var(--fresh) 7%,var(--white))}
+  @supports not (color:color-mix(in srgb,red,blue)){.hero-actions .btn:not(.btn-ghost):hover{background:#f0f8f3}}
   .hero-actions .btn-ghost{color:#14412c}
   .hero-actions .btn-ghost .btn-icon-line{stroke:#14412c}
   .hero-actions .btn-ghost:hover{border-color:color-mix(in srgb,#1f5a3d 50%,transparent);background:color-mix(in srgb,#1f5a3d 7%,var(--white));color:#14412c;box-shadow:0 14px 26px -18px color-mix(in srgb,#0b2e22 70%,transparent)}
+  @supports not (color:color-mix(in srgb,red,blue)){.hero-actions .btn-ghost:hover{background:#eff3f1}}
 }
 /* 첫 화면 카드의 작은 아이콘: 영상 칸 재생 버튼과 같은 유리 버튼 재질로 맞춤 (위 두 묶음의 흰 원 규칙을 덮어씀)
    영상 카드: 영상 칸과 같은 그림(play-green.webp)을 그대로 씀 — 세모가 그림에 들어 있어 svg 세모는 투명하게
    배출방법 카드: 같은 모양의 그림이 없어 스타일로 만든 유리 구슬 + 고리(카드 강조색인 짙은 초록), 책 선 그림은 그대로 */
 .hero-actions .btn:not(.btn-ghost) .btn-icon{left:11px;bottom:11px;width:32px;height:32px;padding:0;background:url("../img/play-green.webp?v=20261121a") center/contain no-repeat;fill:transparent;box-shadow:0 3px 8px -3px color-mix(in srgb,#000 45%,transparent)}
 .hero-actions .btn-ghost .btn-icon-line{left:11px;bottom:11px;box-sizing:border-box;width:32px;height:32px;padding:5px;border:3px solid var(--link);background:radial-gradient(circle at 32% 24%,color-mix(in srgb,var(--white) 95%,transparent) 0 9%,transparent 10%),radial-gradient(ellipse 120% 70% at 50% 108%,color-mix(in srgb,#1f5a3d 22%,transparent),transparent 60%),radial-gradient(circle at 50% 42%,var(--white) 0 60%,#eef4f0 100%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--white) 65%,transparent),0 3px 8px -3px color-mix(in srgb,#000 45%,transparent)}
+@supports not (color:color-mix(in srgb,red,blue)){.hero-actions .btn-ghost .btn-icon-line{background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.95) 0 9%,transparent 10%),radial-gradient(ellipse 120% 70% at 50% 108%,rgba(31,90,61,.22),transparent 60%),radial-gradient(circle at 50% 42%,var(--white) 0 60%,#eef4f0 100%)}}
 
 /* ===== 바로가기 타일: 마우스를 올리면 품목마다 다른 동작 (마우스가 있는 기기만, 움직임 줄이기 설정이면 멈춤) =====
    일반 봉투는 매듭을 잡고 대롱대롱, 음식물 통은 콩콩 두 번 뜀, 재활용 통은 꾹 눌렸다 쏙(무언가를 받아먹듯), 대형 의자는 흔들의자처럼 까딱

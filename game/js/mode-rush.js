@@ -230,7 +230,7 @@
         [{ label: G.t("ui.retry"), primary: true, on: () => G.go("rush") }, { label: G.t("ui.home"), on: () => G.go("title") }]);
       G.countTo(ov.querySelector(".res-score span"), S.score, 900);
     }
-    function stop() { clearInterval(S.cd); counting = false; cdHeld = false; running = false; paused = true; cancelAnimationFrame(S.raf); G.music.stop(); G.pitch = 1; document.removeEventListener("visibilitychange", onHide); }
+    function stop() { clearInterval(S.cd); counting = false; cdHeld = false; running = false; paused = true; cancelAnimationFrame(S.raf); G.music.stop(); G.pitch = 1; G.music.fast(false); document.removeEventListener("visibilitychange", onHide); }   // 피버 중에 나가도 다음 판 음악이 빠른 채로 시작하지 않게
     setHud();
     // 시작 안내: 그림으로 된 3단계(끌어다 놓기 → 노란 표시는 먼저 누르기 → 틀리면 스티커, 3장이면 끝)
     //   2단계는 1단계처럼 결과까지: '눌러요' 붙은 페트병(손가락은 병 위) → 찌그러진 페트병. 표시가 아니라 쓰레기를 누른다는 것을 보여 줌
