@@ -998,9 +998,10 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 /* 덜컹임: 벨트 마디를 지날 때마다 살짝 튐(물건마다 박자 --bd). 멈춤 · 결과(.halt)에서는 멈춤 */
 .field.rush .item.on-belt img { animation: rushBob .52s ease-in-out infinite; animation-delay: var(--bd, 0s); }
 @keyframes rushBob { 0%, 100% { translate: 0 0; rotate: 0deg; } 35% { translate: 0 calc(var(--u) * -5); rotate: -1.5deg; } 60% { translate: 0 0; rotate: 1deg; } }
-/* 등장: 위에서 떨어져 벨트에 한 번 튐 */
-.field.rush .item.drop-in { animation: rushDrop .5s cubic-bezier(.3, 1.35, .5, 1) backwards; }
-@keyframes rushDrop { from { translate: 0 calc(var(--u) * -150); opacity: 0; } 45% { opacity: 1; } }
+/* 등장: 위에서 떨어져 벨트에 한 번 튐. 처음엔 천천히, 점점 빨라져 닿고 통 튐(12/2: 0.5초는 너무 빨라 잘 안 보여 1초로) */
+.field.rush .item.drop-in { animation: rushDrop 1s linear backwards; }
+@keyframes rushDrop { 0% { translate: 0 calc(var(--u) * -170); opacity: 0; animation-timing-function: cubic-bezier(.45, 0, .9, .6); } 15% { opacity: 1; }
+  68% { translate: 0 0; animation-timing-function: cubic-bezier(.2, .7, .4, 1); } 82% { translate: 0 calc(var(--u) * -14); animation-timing-function: cubic-bezier(.6, 0, .8, .5); } 100% { translate: 0 0; } }
 /* 반짝 쓰레기: 금빛 테두리 빛 + 둘레에서 반짝이는 별 셋 */
 .field.rush .item.gold img { filter: drop-shadow(0 0 5px #ffe27a) drop-shadow(0 0 16px rgba(255, 190, 30, 1)); }
 .gold-fx { position: absolute; inset: -8%; pointer-events: none; }
@@ -1015,8 +1016,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 /* 놓치기 직전: 부르르 떨고 빨간 빛 */
 .field.rush .item.late img { animation: rushLate .3s ease-in-out infinite; filter: drop-shadow(0 0 6px rgba(228, 70, 50, .95)) drop-shadow(0 0 14px rgba(228, 70, 50, .55)); }
 @keyframes rushLate { 0%, 100% { rotate: -4deg; } 50% { rotate: 4deg; } }
-/* 놓침: 벨트 끝에서 굴러떨어짐 */
-.field.rush .item.fall { pointer-events: none; animation: rushFall .62s cubic-bezier(.45, 0, .8, .6) forwards; }
+/* 놓침: 벨트 끝에서 굴러떨어짐(0.62초 → 1초로 천천히) */
+.field.rush .item.fall { pointer-events: none; animation: rushFall 1s cubic-bezier(.45, 0, .8, .6) forwards; }
 .field.rush .item.fall .tag, .field.rush .item.fall .badge { display: none; }
 @keyframes rushFall { 0% { translate: 0 0; rotate: 0deg; } 25% { translate: 8% -10%; rotate: 14deg; } 100% { translate: 40% 170%; rotate: 80deg; opacity: 0; } }
 .field.rush.halt .item img, .field.rush.halt .gold-fx i, .field.rush.halt .gold-fx::before { animation-play-state: paused; }

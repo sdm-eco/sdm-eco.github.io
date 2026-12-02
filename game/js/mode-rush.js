@@ -189,7 +189,7 @@
         st.el.classList.toggle("late", st.x > 80);   // 놓치기 직전: 부르르 떨고 빨간 빛(css .late)
         if (st.x > 98) {
           // 놓침: 벨트 끝에서 굴러떨어지며 '툭'(전에는 화면 밖으로 나가 그냥 사라짐)
-          st.gone = true; st.el.classList.remove("late"); st.el.classList.add("fall"); setTimeout(() => st.el.remove(), 650); G.sfx("drop");
+          st.gone = true; st.el.classList.remove("late"); st.el.classList.add("fall"); setTimeout(() => st.el.remove(), 1050); G.sfx("drop");
           S.combo = 0; setFever(false);
           S.review.push({ id: st.id, why: G.t("rush.miss") + " — " + G.t("why." + st.id) });
           G.float(field, field.clientWidth - 70, beltTop() - 10, G.t("rush.miss"), true);
