@@ -97,11 +97,19 @@
     }
     function spawn() {
       const id = pick(), it = ITEMS[id], P = innerHeight > innerWidth;
-      const w = Math.max(Math.round(Math.max(it.w || 120, 96) * (P ? 1.45 : 1.3)), Math.ceil(52 / G.unit(field)));   // 누르는 곳 44px 이상
-      const st = { id, x: -8, prepped: !(id in TAP), el: G.itemEl(id, { tag: true, w }) };
+      // 세로 화면은 놀이판 위쪽이 비고 쓰레기가 작아(우유팩 그림 폭 45px쯤) 1.45 → 1.75배로 키움(12/2). 누르는 곳은 44px 이상
+      const w = Math.max(Math.round(Math.max(it.w || 120, 96) * (P ? 1.75 : 1.3)), Math.ceil(52 / G.unit(field)));
+      // 반짝 쓰레기(12/2): 시작 6초 뒤부터 가끔(9%), 벨트에 하나씩만. 맞히면 점수 3배 · 시간 +3초
+      const gold = S.elapsed > 6 && !S.list.some((s) => s.gold && !s.gone) && Math.random() < 0.09;
+      // x: 화면 왼쪽 끝 안에서 위에서 툭 떨어져 벨트에 올라옴(전에는 화면 밖 -8%에서 미끄러져 들어옴)
+      const st = { id, x: 1, gold, prepped: !(id in TAP), el: G.itemEl(id, { tag: true, w }) };
       st.el.style.left = st.x + "%"; st.el.style.top = "calc(100% - var(--u) * 74)";   // 발이 벨트 위에 오게
       G.ground(st.el);
       if (!st.prepped) st.el.appendChild(G.h(tapBadge()));
+      // 벨트 위 덜컹임(박자는 물건마다 다르게) · 떨어지며 등장 · 반짝 표시. 움직임은 css(.on-belt · .drop-in · .gold)
+      st.el.classList.add("on-belt"); st.el.style.setProperty("--bd", (-Math.random() * 0.6).toFixed(2) + "s");
+      if (gold) { st.el.classList.add("gold"); st.el.appendChild(G.h(`<span class="gold-fx" aria-hidden="true"><i></i><i></i><i></i></span>`)); }
+      if (!G.REDUCED) { st.el.classList.add("drop-in"); st.el.addEventListener("animationend", () => st.el.classList.remove("drop-in"), { once: true }); }
       field.appendChild(st.el); S.list.push(st);
       G.draggable({ el: st.el, kind: "item", can: () => !paused && !st.gone, onDrop: (t, from) => drop(st, t, from), onTap: () => tapPrep(st) });
     }
@@ -123,10 +131,11 @@
         G.flyTo(from || st.el.getBoundingClientRect(), st.el.querySelector("img").src, target, DEST[did].color);
         st.el.classList.add("gone"); setTimeout(() => st.el.remove(), 300);
         S.combo++; S.ok++; S.best = Math.max(S.best, S.combo);
-        const pts = (100 + Math.min(S.combo, 20) * 10) * (S.fever ? 2 : 1);
+        const pts = (100 + Math.min(S.combo, 20) * 10) * (S.fever ? 2 : 1) * (st.gold ? 3 : 1);
         S.score += pts; G.countTo(v("score"), S.score, 450); G.flash(v("score").parentElement, "bump");
         G.float(field, fx, beltTop() - 10, "+" + pts);
-        G.sfx(S.combo % 5 === 0 ? "combo" : "ok"); G.bookAdd(st.id);
+        G.sfx(S.combo % 5 === 0 || st.gold ? "combo" : "ok"); G.bookAdd(st.id);
+        if (st.gold) { S.time += 3; G.float(field, fx, beltTop() - 52, G.t("rush.bonus")); }
         if (S.combo >= FEVER_AT) setFever(true);
         showCombo();
         if (S.combo % 10 === 0) G.talk(field, "girl-laugh", `<b>${S.combo} ${G.t("ui.combo")}!</b> ${G.t("ui.great")}`, { ms: 1600 });
@@ -173,12 +182,15 @@
       if (dusk !== S.dusk) { S.dusk = dusk; sky(Math.max(0, (k - .2) / .8), Math.max(0, Math.min(1, (.35 - k) / .15))); }
       const speed = (100 / (9.5 - 4.5 * k)) * (S.fever ? 1.15 : 1);    // 화면을 건너는 데 9.5초 → 5초
       S.spawnIn -= dt;
-      if (S.spawnIn <= 0 && S.list.filter((s) => !s.gone).length < 5) { spawn(); S.spawnIn = 1.8 - 0.9 * k; }
+      if (S.spawnIn <= 0 && S.list.filter((s) => !s.gone).length < 5) { spawn(); S.spawnIn = (1.8 - 0.9 * k) * (innerHeight > innerWidth ? 1.5 : 1); }   // 세로: 쓰레기가 커진 만큼 간격을 넓혀 겹치지 않게(한 번에 보이는 개수는 조금 줄어듦)
       S.list.forEach(function (st) {
         if (st.gone || st.el.classList.contains("dragging") || st.el.classList.contains("selected")) return;
         st.x += speed * dt; st.el.style.left = st.x + "%";
-        if (st.x > 106) {
-          st.gone = true; st.el.remove(); S.combo = 0; setFever(false);
+        st.el.classList.toggle("late", st.x > 80);   // 놓치기 직전: 부르르 떨고 빨간 빛(css .late)
+        if (st.x > 98) {
+          // 놓침: 벨트 끝에서 굴러떨어지며 '툭'(전에는 화면 밖으로 나가 그냥 사라짐)
+          st.gone = true; st.el.classList.remove("late"); st.el.classList.add("fall"); setTimeout(() => st.el.remove(), 650); G.sfx("drop");
+          S.combo = 0; setFever(false);
           S.review.push({ id: st.id, why: G.t("rush.miss") + " — " + G.t("why." + st.id) });
           G.float(field, field.clientWidth - 70, beltTop() - 10, G.t("rush.miss"), true);
           setHud();
@@ -237,7 +249,8 @@
     G.panel(`${G.ttl("clock", G.t("mode.rush"))}<ol class="how3">
       <li><span class="pic"><img src="${G.img(ITEMS.banana.img)}" alt=""><i class="arw"></i><img class="bin" src="${G.img(DEST.food.img)}" alt=""></span><span class="tx">${G.t("rush.how1")}</span></li>
       <li><span class="pic"><span class="pv-item"><img src="${G.img(ITEMS.pet.img)}" alt="">${tapBadge()}<span class="tap-hand" aria-hidden="true">${G.ICON.hand}</span></span><i class="arw"></i><img src="${G.img(TAP.pet)}" alt=""></span><span class="tx">${G.t("rush.how2")}</span></li>
-      <li><span class="pic stk"><i></i><i></i><i></i></span><span class="tx">${G.t("rush.how3")}</span></li></ol>`,
+      <li><span class="pic stk"><i></i><i></i><i></i></span><span class="tx">${G.t("rush.how3")}</span></li></ol>
+      <p class="how-gold"><span class="gold-dot" aria-hidden="true"></span>${G.t("rush.goldHow")}</p>`,
       [{ label: G.t("ui.start"), primary: true, on: begin }]);
     return { stop, hold: pauseNow };
   };

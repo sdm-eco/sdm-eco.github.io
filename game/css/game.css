@@ -883,6 +883,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
   .field { margin: 0 8px; border-radius: 14px; }
   .dests { padding: 4px 8px 6px; gap: 6px; }
   .dest { min-width: 60px; padding: 2px 4px; gap: 2px; --figh: max(46px, calc(var(--u)*100)); }
+  .rush-dests .dest { --figh: max(62px, calc(var(--u)*130)); }   /* 러시 수거함: 끌어다 놓을 자리가 작아(그림 43×54px) 1.3배로(12/2) */
   .dest .cap { font-size: .72em; padding: .1em .55em; }
   .tools { gap: 5px; }
   .tool { width: 60px; padding: 4px 2px; gap: 2px; border-radius: 12px; }
@@ -992,3 +993,33 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
   @media (max-width: 760px), (orientation: portrait) { .pz-face { transform: translateX(-50%); } }
   @media (orientation: landscape) and (max-height: 520px) { .pz-face { transform: none; } }
 }
+
+/* ---------- 러시: 벨트 위 쓰레기의 움직임 · 반짝 쓰레기(12/2, mode-rush.js spawn · loop) ---------- */
+/* 덜컹임: 벨트 마디를 지날 때마다 살짝 튐(물건마다 박자 --bd). 멈춤 · 결과(.halt)에서는 멈춤 */
+.field.rush .item.on-belt img { animation: rushBob .52s ease-in-out infinite; animation-delay: var(--bd, 0s); }
+@keyframes rushBob { 0%, 100% { translate: 0 0; rotate: 0deg; } 35% { translate: 0 calc(var(--u) * -5); rotate: -1.5deg; } 60% { translate: 0 0; rotate: 1deg; } }
+/* 등장: 위에서 떨어져 벨트에 한 번 튐 */
+.field.rush .item.drop-in { animation: rushDrop .5s cubic-bezier(.3, 1.35, .5, 1) backwards; }
+@keyframes rushDrop { from { translate: 0 calc(var(--u) * -150); opacity: 0; } 45% { opacity: 1; } }
+/* 반짝 쓰레기: 금빛 테두리 빛 + 둘레에서 반짝이는 별 셋 */
+.field.rush .item.gold img { filter: drop-shadow(0 0 5px #ffe27a) drop-shadow(0 0 16px rgba(255, 190, 30, 1)); }
+.gold-fx { position: absolute; inset: -8%; pointer-events: none; }
+.gold-fx::before { content: ""; position: absolute; inset: 8%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 220, 90, .55), rgba(255, 220, 90, 0)); animation: goldHalo 1.1s ease-in-out infinite; }
+@keyframes goldHalo { 50% { opacity: .45; scale: .9; } }
+.gold-fx i { position: absolute; width: 24%; aspect-ratio: 1; background: #ffd34d; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  filter: drop-shadow(0 0 3px #fff); animation: goldTwinkle 1.1s ease-in-out infinite; }
+.gold-fx i:nth-child(1) { left: 4%; top: 6%; }
+.gold-fx i:nth-child(2) { right: 2%; top: 30%; width: 18%; animation-delay: -.4s; }
+.gold-fx i:nth-child(3) { left: 18%; bottom: 22%; width: 15%; animation-delay: -.75s; }
+@keyframes goldTwinkle { 0%, 100% { scale: .3; opacity: .2; } 50% { scale: 1; opacity: 1; } }
+/* 놓치기 직전: 부르르 떨고 빨간 빛 */
+.field.rush .item.late img { animation: rushLate .3s ease-in-out infinite; filter: drop-shadow(0 0 6px rgba(228, 70, 50, .95)) drop-shadow(0 0 14px rgba(228, 70, 50, .55)); }
+@keyframes rushLate { 0%, 100% { rotate: -4deg; } 50% { rotate: 4deg; } }
+/* 놓침: 벨트 끝에서 굴러떨어짐 */
+.field.rush .item.fall { pointer-events: none; animation: rushFall .62s cubic-bezier(.45, 0, .8, .6) forwards; }
+.field.rush .item.fall .tag, .field.rush .item.fall .badge { display: none; }
+@keyframes rushFall { 0% { translate: 0 0; rotate: 0deg; } 25% { translate: 8% -10%; rotate: 14deg; } 100% { translate: 40% 170%; rotate: 80deg; opacity: 0; } }
+.field.rush.halt .item img, .field.rush.halt .gold-fx i, .field.rush.halt .gold-fx::before { animation-play-state: paused; }
+/* 시작 안내의 반짝 쓰레기 한 줄 */
+.how-gold { display: flex; align-items: center; justify-content: center; gap: .45em; margin: .7em 0 0; font-weight: 800; color: var(--ink); word-break: keep-all; text-align: left; }
+.how-gold .gold-dot { flex: none; width: 1.2em; height: 1.2em; background: #f2b632; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); filter: drop-shadow(0 0 2px #ffe27a); }
