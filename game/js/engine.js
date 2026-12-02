@@ -174,7 +174,23 @@
   })();
 
   // ---------- 도감 ----------
-  G.bookAdd = function (id) { if (ITEMS[id] && ITEMS[id].dest && !store.book[id]) { store.book[id] = 1; G.save(); } };
+  // 도감에 넣음. 처음 모은 품목이면 true(새내기 일주일이 '새 품목' 알림을 띄움, G.bookPop)
+  G.bookAdd = function (id) { if (ITEMS[id] && ITEMS[id].dest && !store.book[id]) { store.book[id] = 1; G.save(); return true; } return false; };
+  // 도감 새 품목 알림: from(수거함 자리) 위에 '도감에 새 품목!' 카드가 떴다가 위쪽 도감 단추로 날아감.
+  //   도감 단추가 안 보이는 화면(세로 화면은 머리 막대에서 빠짐)은 그 자리에서 떠올랐다 사라짐
+  G.bookPop = function (id, from) {
+    if (!ITEMS[id] || !from || !from.width) return;
+    const btn = G.app.querySelector('.hud [data-a="book"]'), b = btn ? btn.getBoundingClientRect() : null, fly = !!(b && b.width);
+    const card = G.h(`<div class="book-pop" aria-hidden="true"><img src="${G.img(ITEMS[id].img)}" alt=""><span>${G.esc(G.t("ui.bookNew"))} <b>+1</b></span></div>`);
+    const x0 = from.left + from.width / 2, y0 = Math.max(60, from.top - 6);
+    card.style.left = x0 + "px"; card.style.top = y0 + "px";
+    G.ghostLayer.appendChild(card); G.sfx("step");
+    if (G.REDUCED) { setTimeout(() => card.remove(), 1500); return; }
+    const pop = [{ transform: "translateY(14px) scale(.6)", opacity: 0 }, { transform: "translateY(0) scale(1)", opacity: 1, offset: .2 }, { transform: "translateY(0) scale(1)", opacity: 1, offset: .62 }];
+    const kf = fly ? pop.concat([{ transform: `translate(${(b.left + b.width / 2 - x0).toFixed(0)}px, ${(b.top + b.height / 2 - y0 + card.offsetHeight / 2).toFixed(0)}px) scale(.25)`, opacity: .5 }])
+      : pop.concat([{ transform: "translateY(-26px) scale(1)", opacity: 0 }]);
+    card.animate(kf, { duration: 1600, easing: "ease-in-out" }).onfinish = function () { card.remove(); if (fly && btn.isConnected) G.flash(btn, "got"); };
+  };
   // 러시 · 새내기 일주일에서 맞힐 수 있는 품목만 (유리병 · 건전지는 두 놀이에 나오지 않아 도감에서 뺌)
   G.BOOK_ORDER = ["banana", "tangerine", "leftover", "bone", "pit", "egg", "shell", "pineapple", "tissue", "receipt", "chopsticks", "toothbrush",
     "pet", "can", "carton", "brokenglass", "butane", "pills", "syrup", "clothes", "blanket", "chair", "fridge", "fan"];
@@ -439,6 +455,20 @@
     }
     const a = el.animate(kf, { duration: 430, easing: "linear" });
     a.onfinish = function () { const here = el.isConnected; el.remove(); if (here) land(); };
+  };
+  // 틀렸을 때: 놓은 자리(from)에서 수거함에 부딪혀 '퉁' 튕겨 나와 원래 자리로 돌아온 뒤 흔들림(전에는 제자리에서 흔들리기만 함)
+  G.bounceBack = function (from, el) {
+    const im = el.querySelector("img"), r = el.getBoundingClientRect();
+    if (G.REDUCED || !im || !from || !from.width || !r.width) { G.flash(el, "shake"); return; }
+    const sz = Math.min(r.width, r.height, 180), sx = from.left + from.width / 2, sy = from.top + from.height / 2;
+    const dx = r.left + r.width / 2 - sx, dy = r.top + r.height / 2 - sy, lift = Math.min(120, 40 + Math.abs(dx) * .25);
+    const g = G.h(`<img class="fly" src="${im.src}" alt="">`);
+    Object.assign(g.style, { left: sx - sz / 2 + "px", top: sy - sz / 2 + "px", width: sz + "px", height: sz + "px" });
+    G.ghostLayer.appendChild(g); el.style.visibility = "hidden";
+    const kf = [{ transform: "translate(0,0) scale(1.06)" }, { transform: "translate(0,10px) scale(1.1,.85)", offset: .1 }];   // 수거함에 부딪혀 찌그러짐
+    for (let i = 1; i <= 10; i++) { const t = i / 10; kf.push({ transform: `translate(${(dx * t).toFixed(1)}px, ${(dy * t - lift * 4 * t * (1 - t)).toFixed(1)}px) rotate(${(t * 30 * (dx < 0 ? -1 : 1)).toFixed(0)}deg)`, offset: .1 + .9 * t }); }
+    kf[kf.length - 1].transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(0deg)`;
+    g.animate(kf, { duration: 650, easing: "linear" }).onfinish = function () { g.remove(); el.style.visibility = ""; if (el.isConnected) G.flash(el, "shake"); };
   };
   G.burst = function (target, color) {
     if (G.REDUCED) return;
@@ -830,14 +860,15 @@
       const did = target.dataset.dest, it = ITEMS[st.id];
       if (G.fits(st.id, did) && st.step >= st.need) {
         G.flyTo(from || st.el.getBoundingClientRect(), st.el.querySelector("img").src, target, DEST[did].color);
-        st.gone = true; st.el.classList.add("gone"); G.sfx("ok"); G.bookAdd(st.id);
+        st.gone = true; st.el.classList.add("gone"); G.sfx("ok");
+        if (G.bookAdd(st.id)) setTimeout(function () { if (target.isConnected) G.bookPop(st.id, target.getBoundingClientRect()); }, 480);   // 날아 들어간 뒤
         G.talk(field, Math.random() < .5 ? "girl-laugh" : "boy", `<b>${G.t("ui.great")}</b> ${G.esc(G.t("why." + st.id))}`, { ms: 3200 });
         if (opt.onCorrect) opt.onCorrect(st.id);
         ctx.left--;
         if (ctx.left <= 0 && !ctx.done) { ctx.done = true; setTimeout(() => { ctx.dead = true; opt.onDone(ctx.mistakes); }, 1200); }
         return;
       }
-      ctx.mistakes++; G.sfx("no"); G.flash(target, "no"); G.flash(st.el, "shake");
+      ctx.mistakes++; G.sfx("no"); G.flash(target, "no"); G.bounceBack(from || target.getBoundingClientRect(), st.el);
       let reason;
       if (G.fits(st.id, did)) reason = G.t("ui.needPrep", { step: G.t("tool." + it.prep[st.step]) });
       else reason = G.t("why." + st.id);

@@ -445,8 +445,10 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 .room-light[data-time="evening"] .eve { opacity: 1; }
 
 /* 물건: 하나씩 위에서 떨어져 자리 잡음(--di = 순서) → 그 뒤 발 밑을 축으로 아주 살짝 흔들림 */
-.field.scene .item.drop { animation: itemDrop .55s cubic-bezier(.3, 1.4, .5, 1) backwards; animation-delay: calc(.15s + var(--di, 0) * .09s); }
-@keyframes itemDrop { from { translate: 0 -70px; opacity: 0; } 60% { opacity: 1; } }
+.field.scene .item.drop { animation: itemDrop 1s linear backwards; animation-delay: calc(.15s + var(--di, 0) * .14s); }
+/* 떨어지기(새내기 일주일 · 러시 공통): 높은 곳에서 천천히 출발해 점점 빨라지고, 닿은 뒤 한 번 통 튐(12/2: 0.55초는 너무 빨라 1초로) */
+@keyframes itemDrop { 0% { translate: 0 calc(var(--u) * -170); opacity: 0; animation-timing-function: cubic-bezier(.45, 0, .9, .6); } 15% { opacity: 1; }
+  68% { translate: 0 0; animation-timing-function: cubic-bezier(.2, .7, .4, 1); } 82% { translate: 0 calc(var(--u) * -14); animation-timing-function: cubic-bezier(.6, 0, .8, .5); } 100% { translate: 0 0; } }
 .field.scene .item.grounded img { transform-origin: 50% calc(var(--fb, .95) * 100%); animation: itemSway 4.6s ease-in-out infinite; animation-delay: calc(var(--di, 0) * -.83s); }
 @keyframes itemSway { 0%, 100% { rotate: -1.2deg; } 50% { rotate: 1.2deg; } }
 
@@ -998,10 +1000,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 /* 덜컹임: 벨트 마디를 지날 때마다 살짝 튐(물건마다 박자 --bd). 멈춤 · 결과(.halt)에서는 멈춤 */
 .field.rush .item.on-belt img { animation: rushBob .52s ease-in-out infinite; animation-delay: var(--bd, 0s); }
 @keyframes rushBob { 0%, 100% { translate: 0 0; rotate: 0deg; } 35% { translate: 0 calc(var(--u) * -5); rotate: -1.5deg; } 60% { translate: 0 0; rotate: 1deg; } }
-/* 등장: 위에서 떨어져 벨트에 한 번 튐. 처음엔 천천히, 점점 빨라져 닿고 통 튐(12/2: 0.5초는 너무 빨라 잘 안 보여 1초로) */
-.field.rush .item.drop-in { animation: rushDrop 1s linear backwards; }
-@keyframes rushDrop { 0% { translate: 0 calc(var(--u) * -170); opacity: 0; animation-timing-function: cubic-bezier(.45, 0, .9, .6); } 15% { opacity: 1; }
-  68% { translate: 0 0; animation-timing-function: cubic-bezier(.2, .7, .4, 1); } 82% { translate: 0 calc(var(--u) * -14); animation-timing-function: cubic-bezier(.6, 0, .8, .5); } 100% { translate: 0 0; } }
+/* 등장: 위에서 떨어져 벨트에 한 번 튐(새내기 일주일과 같은 itemDrop) */
+.field.rush .item.drop-in { animation: itemDrop 1s linear backwards; }
 /* 반짝 쓰레기: 금빛 테두리 빛 + 둘레에서 반짝이는 별 셋 */
 .field.rush .item.gold img { filter: drop-shadow(0 0 5px #ffe27a) drop-shadow(0 0 16px rgba(255, 190, 30, 1)); }
 .gold-fx { position: absolute; inset: -8%; pointer-events: none; }
@@ -1024,3 +1024,33 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 /* 시작 안내의 반짝 쓰레기 한 줄 */
 .how-gold { display: flex; align-items: center; justify-content: center; gap: .45em; margin: .7em 0 0; font-weight: 800; color: var(--ink); word-break: keep-all; text-align: left; }
 .how-gold .gold-dot { flex: none; width: 1.2em; height: 1.2em; background: #f2b632; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); filter: drop-shadow(0 0 2px #ffe27a); }
+
+/* ---------- 새내기 일주일: 보상 · 실수 연출(12/2, mode-story.js · engine.js G.bookPop · G.bounceBack) ---------- */
+/* 하루 끝 · 인증서 별: 하나씩 차례로 '쾅' 찍힘 */
+.stars-big.stamp svg { animation: starStamp .5s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+.stars-big.stamp svg:nth-child(1) { animation-delay: .35s; }
+.stars-big.stamp svg:nth-child(2) { animation-delay: .75s; }
+.stars-big.stamp svg:nth-child(3) { animation-delay: 1.15s; }
+@keyframes starStamp { from { scale: 2.6; rotate: -25deg; opacity: 0; } 55% { opacity: 1; } }
+/* 도감 새 품목: 수거함 위에 작은 카드가 뜨고 위쪽 도감 단추로 날아감(세로 화면은 그 자리에서 떠올랐다 사라짐) */
+.book-pop { position: absolute; display: flex; align-items: center; gap: 6px; padding: 4px 11px 4px 4px; border-radius: 14px; translate: -50% -100%; white-space: nowrap;
+  background: #fff; box-shadow: 0 6px 16px rgba(11, 46, 34, .25), inset 0 0 0 2px var(--glow); font-weight: 900; font-size: 14px; color: var(--forest); }
+.book-pop img { width: 34px; height: 34px; object-fit: contain; }
+.book-pop b { color: #b07a00; }
+.icon-btn.got { animation: pop .5s var(--ease); box-shadow: 0 0 0 3px var(--glow); }
+/* 연속 정답 칭찬: 놀이판 위쪽 가운데에 띠가 통 튀어나오고 꽃가루가 떨어짐 */
+.streak { position: absolute; left: 50%; top: 18%; z-index: 6; translate: -50% 0; padding: .35em 1.1em; border-radius: 99px; background: var(--glow); color: #3d2f00;
+  font-weight: 900; font-size: 1.15em; white-space: nowrap; box-shadow: 0 0 0 3px #fff, 0 8px 18px rgba(11, 46, 34, .25); pointer-events: none; animation: streakIn 1.8s var(--ease) forwards; }
+@keyframes streakIn { 0% { scale: .3; opacity: 0; } 15% { scale: 1.12; opacity: 1; } 25% { scale: 1; } 80% { opacity: 1; } 100% { opacity: 0; translate: -50% -12px; } }
+.confetti { position: absolute; width: 8px; height: 12px; border-radius: 2px; pointer-events: none; }
+/* 6일째: 미수거 스티커가 날아와 '찰싹'(봉투의 작은 스티커 → 위쪽 안내 스티커 순서) */
+.prop.slap-in .fix-sticker { animation: stickerSlap .45s cubic-bezier(.3, 1.5, .5, 1) 1.1s backwards; }
+.miss-sticker.slap-in { animation: stickerSlap .5s cubic-bezier(.3, 1.5, .5, 1) 1.6s backwards; }
+@keyframes stickerSlap { from { scale: 3; opacity: 0; } 50% { opacity: 1; } }
+/* 날짜 고르기: 방금 마친 날에 완료 도장이 '쾅' */
+.week li.stamp .dot { animation: dayStamp .55s cubic-bezier(.3, 1.6, .5, 1) .35s backwards; }
+@keyframes dayStamp { from { scale: 2.4; rotate: -30deg; opacity: 0; } 55% { opacity: 1; } }
+.week li.stamp .st svg { animation: starStamp .4s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+.week li.stamp .st svg:nth-child(1) { animation-delay: .8s; }
+.week li.stamp .st svg:nth-child(2) { animation-delay: 1s; }
+.week li.stamp .st svg:nth-child(3) { animation-delay: 1.2s; }

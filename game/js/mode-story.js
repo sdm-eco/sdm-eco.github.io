@@ -62,11 +62,34 @@
       const ban = G.h(`<div class="day-banner" aria-hidden="true"><b>${G.esc(D.quiz ? G.t("story.quiz") : G.t("story.day", { n: D.n }))}</b>${D.quiz ? "" : `<span>${G.esc(G.t("d" + D.n + ".t"))}</span>`}</div>`);
       field.appendChild(ban); ban.addEventListener("animationend", () => ban.remove());
     }
-    let mistakes = 0, si = 0;
-    if (D.sticker) field.appendChild(G.h(`<div class="miss-sticker"><b>${G.t("d6.s")}</b>${G.t("d6.sp")}</div>`));
+    let mistakes = 0, si = 0, streak = 0;
+    G.justDone = null;   // 날짜 고르기의 '방금 마친 날' 도장은 하루를 마친 바로 뒤에만
+    // 6일째: 미수거 스티커가 날아와 '찰싹' 붙음(봉투 → 안내 스티커, css .slap-in). 시작 띠가 지나가는 동안
+    if (D.sticker) {
+      field.appendChild(G.h(`<div class="miss-sticker${G.REDUCED ? "" : " slap-in"}"><b>${G.t("d6.s")}</b>${G.t("d6.sp")}</div>`));
+      if (!G.REDUCED) [1250, 1800].forEach((ms) => setTimeout(() => { if (alive) G.sfx("slap"); }, ms));
+    }
     next();
     return { stop() { alive = false; held = null; } };
 
+    // 연속 정답 칭찬: 3 · 6 · 9 …개를 연달아 맞히면 '3개 연속 정답!' 띠 + 꽃가루(점수 없이 칭찬만). 틀리면 처음부터 셈
+    function right() {
+      streak++;
+      if (streak < 3 || streak % 3) return;
+      field.querySelectorAll(".streak").forEach((e) => e.remove());
+      const b = G.h(`<div class="streak" aria-hidden="true">${G.esc(G.t("story.streak", { n: streak }))}</div>`);
+      field.appendChild(b); setTimeout(() => b.remove(), 1900); G.sfx("combo");
+      if (G.REDUCED) return;
+      const f = field.getBoundingClientRect(), COL = ["#ffd34d", "#2a9d55", "#5cb3ff", "#ff8fa3", "#ffffff"];
+      for (let i = 0; i < 26; i++) {
+        const c = G.h(`<i class="confetti"></i>`); c.style.background = COL[i % COL.length];
+        c.style.left = f.left + f.width * (0.2 + Math.random() * 0.6) + "px"; c.style.top = f.top + f.height * 0.16 + "px";
+        G.ghostLayer.appendChild(c);
+        const dx = (Math.random() - .5) * f.width * .5, dy = f.height * (.35 + Math.random() * .3);
+        c.animate([{ transform: "translate(0,0) rotate(0deg)", opacity: 1 }, { transform: `translate(${dx.toFixed(0)}px, ${dy.toFixed(0)}px) rotate(${(Math.random() * 720 - 360).toFixed(0)}deg)`, opacity: 0 }],
+          { duration: 1200 + Math.random() * 600, delay: Math.random() * 150, easing: "cubic-bezier(.2,.6,.4,1)" }).onfinish = () => c.remove();
+      }
+    }
     function hideTalk() { const tk = field.querySelector(".talk"); if (tk) { clearTimeout(tk._t); tk.classList.add("hide"); } }
     function next() {
       if (si >= D.steps.length) return finish();
@@ -76,7 +99,8 @@
       else if (s.board) {
         G.prompt(field, G.t(s.board.prompt));
         G.board({ field, dests: fr.dests, items: s.board.items, destIds: G.shuffle(s.board.dests), tools: s.board.tools ? G.shuffle(s.board.tools) : null,
-          ground: GROUND[D.bg], srcOf: (id) => s.board.src && s.board.src[id], onDone: later((m) => { mistakes += m; next(); }) });
+          ground: GROUND[D.bg], srcOf: (id) => s.board.src && s.board.src[id], onDone: later((m) => { mistakes += m; next(); }),
+          onCorrect: () => right(), onWrong: () => { streak = 0; } });
       }
       else if (s.choice) choice(s.choice, next);
       // 규칙 카드: 앞 장면 말풍선("좋아요!" 등)이 카드 뒤에 남지 않게 먼저 닫음
@@ -89,6 +113,7 @@
       const p = G.itemEl("bagmixed", { w: 150 });
       p.className = "prop"; ["role", "tabindex", "aria-label"].forEach((a) => p.removeAttribute(a)); p.setAttribute("aria-hidden", "true");
       p.appendChild(G.h(`<span class="fix-sticker">${G.esc(G.t("d6.s"))}</span>`));
+      if (!G.REDUCED && si === 1) p.classList.add("slap-in");   // 첫 대화에서만 스티커가 날아와 붙음
       field.appendChild(p); G.ground(p);
       const place = function () {
         if (!p.isConnected) return;
@@ -145,8 +170,8 @@
       function pick(t) {
         const cd = c.cards[+t.dataset.i]; if (!cd || finished) return;
         justPicked = true; setTimeout(() => { justPicked = false; }, 0);
-        if (cd.ok) { finished = true; G.flash(t, "ok"); G.sfx("ok"); tok.classList.add("gone"); G.talk(field, "girl-laugh", `<b>${G.t("ui.great")}</b>`, { ms: 1800 }); setTimeout(later(done), 1200); }
-        else { mistakes++; G.flash(t, "no"); G.sfx("no"); G.talk(field, "boy-stop", G.esc(G.t(cd.why)), { stop: true, ms: 4000 }); }
+        if (cd.ok) { finished = true; G.flash(t, "ok"); G.sfx("ok"); tok.classList.add("gone"); right(); G.talk(field, "girl-laugh", `<b>${G.t("ui.great")}</b>`, { ms: 1800 }); setTimeout(later(done), 1200); }
+        else { mistakes++; streak = 0; G.flash(t, "no"); G.sfx("no"); G.talk(field, "boy-stop", G.esc(G.t(cd.why)), { stop: true, ms: 4000 }); }
       }
     }
     // O/X 퀴즈: 문장 카드를 O 또는 X로
@@ -178,6 +203,7 @@
         const said = t.dataset.v === "1";
         over = true;
         const ok = said === truth;
+        if (ok) right(); else streak = 0;
         if (ok) { G.flash(t, "ok"); G.burst(t, said ? "#2a9d55" : "#e46a57"); G.sfx("ok"); G.talk(field, "girl-laugh", `<b>${G.t("ui.great")}</b>`, { ms: 1400 }); }
         else { mistakes++; G.flash(t, "no"); G.sfx("no"); G.talk(field, "boy-stop", G.esc(G.t("q.again")), { stop: true, ms: 2400 }); }
         // 답하면 문제 카드를 바로 '정답 O/X + 풀이'로 바꿈(전에는 답한 뒤에도 같은 문제가 2초쯤 그대로 남아 있었음)
@@ -223,6 +249,9 @@
       hideTalk();
       const s = starsFor(mistakes);
       G.store.story[D.n] = Math.max(G.store.story[D.n] || 0, s); G.save(); G.sfx("win");
+      G.justDone = D.n;   // 날짜 고르기를 열면 이 날 칸에 완료 도장(weekPanel)
+      // 별이 하나씩 '쾅'(css .stars-big.stamp, 0.35 · 0.75 · 1.15초): 받은 별마다 소리
+      if (!G.REDUCED) for (let i = 0; i < s; i++) setTimeout(() => G.sfx("step"), 380 + i * 400);
       const last = dayIndex === DAYS.length - 1;
       if (last) {
         // 인증서: 학생이 캡처해서 보여 주고 싶은 '증서' — 캐릭터 둘 · 별 · 모은 별 · 날짜
@@ -233,7 +262,7 @@
           <img class="logo" src="${G.img("brand/title.webp")}" alt="서대문구 분리배출 교육">
           <h3>${G.t("story.cert")}</h3><p class="cert-p">${G.t("story.certP")}</p>
           <div class="cert-row"><img class="ch" src="${G.img("char/girl-laugh.webp")}" alt="">
-            <div class="seal"><span class="medal">${G.RECYCLE_SVG("#2a9d55")}</span><div class="stars-big">${G.stars(s)}</div></div>
+            <div class="seal"><span class="medal">${G.RECYCLE_SVG("#2a9d55")}</span><div class="stars-big stamp">${G.stars(s)}</div></div>
             <img class="ch" src="${G.img("char/boy-smile.webp")}" alt=""></div>
           <div class="cert-meta"><span>${G.ICON.star}${G.t("story.certStars", { n: total, t: DAYS.length * 3 })}</span><span>${G.esc(date)}</span></div>
           <div class="cert-by"><img src="${G.img("brand/logo.png")}" alt="">${G.t("story.certBy")}</div></div></div>
@@ -243,7 +272,7 @@
       }
       // 하루 끝: 별 + 캐릭터 표정 · 한마디
       G.panel(`${G.ttl("cal", G.esc(title))}<div class="day-end"><span class="res-face"><img src="${G.face(s === 3 ? "girl-laugh" : s === 2 ? "boy" : "girl")}" alt=""></span>
-        <div><div class="stars-big">${G.stars(s)}</div><p class="res-say">${G.t("story.s" + s)}</p></div></div>`,
+        <div><div class="stars-big stamp">${G.stars(s)}</div><p class="res-say">${G.t("story.s" + s)}</p></div></div>`,
         [{ label: G.t("ui.next"), primary: true, on: () => G.go("story", dayIndex + 1) }, { label: G.t("ui.retry"), on: () => G.go("story", dayIndex) },
           { label: G.t("story.pick"), on: () => G.go("story") }, { label: G.t("ui.home"), on: () => G.go("title") }]);
     }
@@ -257,7 +286,8 @@
     const nextI = DAYS.findIndex((D) => !G.store.story[D.n]);
     const nodes = DAYS.map(function (D, i) {
       const s = G.store.story[D.n] || 0;
-      const cls = [s ? "done" : "", i === nextI ? "next" : "", D.quiz ? "quiz" : "", i === cur ? "cur" : ""].join(" ").trim();
+      const stamp = s && D.n === G.justDone && !G.REDUCED;   // 방금 마친 날: 완료 도장이 '쾅'(css .week li.stamp)
+      const cls = [s ? "done" : "", i === nextI ? "next" : "", D.quiz ? "quiz" : "", i === cur ? "cur" : "", stamp ? "stamp" : ""].join(" ").trim();
       const tag = i === cur ? `<em class="next-tag now-tag">${G.t("story.now")}</em>` : i === nextI ? `<em class="next-tag">${G.t("story.next")}</em>` : "";
       return `<li class="${cls}"><button class="day" data-i="${i}"${i === cur ? ' aria-current="step"' : ""}><span class="dot">${s ? G.ICON.check : D.quiz ? "Q" : D.n}</span>
         <span class="txt"><span class="n">${D.quiz ? G.t("story.quiz") : G.t("story.day", { n: D.n })}</span>${D.quiz ? "" : `<b>${G.esc(G.t("d" + D.n + ".t"))}</b>`}<span class="st">${G.stars(s)}</span></span>
@@ -268,6 +298,8 @@
     const goLabel = goD ? G.t("story.go", { d: goD.quiz ? G.t("story.quiz") : G.t("story.day", { n: goD.n }) }) : G.t("ui.retry");
     const btns = inDay ? [{ label: G.t("ui.close"), primary: true, on: onClose }, { label: G.t("ui.home"), on: () => G.go("title") }]
       : [{ label: goLabel, primary: true, on: () => G.go("story", Math.max(nextI, 0)) }, { label: G.t("ui.home"), on: () => G.go("title") }];
+    if (G.justDone && !G.REDUCED) setTimeout(() => G.sfx("slap"), 380);
+    G.justDone = null;
     const ov = G.panel(`${G.ttl("cal", G.t("mode.story"))}<p class="lead">${G.t("story.how")}${inDay ? "" : (G.lang === "zh" ? "" : " ") + G.t("story.any")}</p><ol class="week">${nodes}</ol>`, btns);
     ov.querySelectorAll(".day").forEach((b) => b.addEventListener("click", () => { G.sfx("tap"); G.go("story", +b.dataset.i); }));
     const nb = inDay ? null : ov.querySelector("li.next .day"); if (nb) nb.focus({ preventScroll: true });
