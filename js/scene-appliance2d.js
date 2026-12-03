@@ -2,7 +2,6 @@
 // 서대문구 폐금속자원 배출 안내: 냉장고·에어컨·세탁기·TV 등 대형폐가전(또는 소형 5개 이상)은 폐가전 무상방문수거 예약(☎1599-0903),
 // 작은 가전 4개까지는 신고 없이 동 주민센터 · 공동주택 단지 안의 작은 폐가전 수거함에 넣음(구청 2026-12 의견. 예전: 무상 신고 → 접수증 부착)
 // 그림: img/scene/appliance/*.webp (냉장고·전기 주전자·선풍기·헤어드라이기·작은 폐가전 수거함). 휴대폰·손수레·트럭은 그림이 없어 도형으로 그림
-// 단계 값은 3D 장면(scene-appliance.js)과 같아 효과음 순간도 같게 맞춤
 // 휴대폰·손가락 그리기는 대형 폐기물 장면(scene-bulky2d.js)의 것을 같이 씀
 import { clamp01, smooth, easeInOut, backOut, lerp, bounceDrop, wobble } from "./eco3d-util.js?v=20261114b";
 import { sfx, hit } from "./eco3d-sound.js?v=20261129a";
@@ -355,7 +354,7 @@ function wheel(ctx, x, y, r, a) {
   ctx.restore();
 }
 
-// 효과음 (3D 장면과 같은 순간)
+// 효과음
 function sounds(v) {
   if (hit(v, "book", 0.05)) sfx.play("pop");          // 휴대폰 퐁 등장
   if (hit(v, "book", 0.53)) sfx.play("tap");          // 화면 톡

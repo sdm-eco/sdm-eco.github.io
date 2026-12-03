@@ -1,4 +1,4 @@
-// 게임 문구 4개 언어 — 중국어 · 영어 · 베트남어는 초안 번역(원어민 검수 필요, 홈페이지와 같은 방침)
+// 게임 문구 4개 언어 — 중국어 · 영어는 검수 · 검토 반영(12/03), 베트남어는 다듬은 상태로 검수 예정(홈페이지와 같은 방침)
 // 배출 기준은 「분리배출 컨셉자료_시놉시스」와 홈페이지 배출방법 안내를 따름
 window.I18N = {
 ko: {
@@ -131,7 +131,7 @@ en: {
   "dest.general": "Pay-as-you-throw bag", "dest.food": "Food waste bag", "dest.pet": "Clear PET bottles", "dest.plastic": "Plastics", "dest.can": "Cans", "dest.carton": "Paper cartons",
   "dest.glass": "Glass bottles", "dest.sack": "Non-burnable waste sack", "dest.medicine": "Medicine bin", "dest.battery": "Battery bin",
   "dest.clothes": "Clothing bin", "dest.bulky": "Bulky waste report", "dest.appliance": "Free appliance pickup", "dest.ebin": "Small & medium appliance bin",
-  "plate.sack": "Non-\nburnable", "plate.medicine": "Medicine", "plate.clothes": "Clothes", "plate.plastic": "Plastics", "plate.ebin": "Small &\nmedium", "plate.sticker": "Sticker",
+  "plate.sack": "Non-\nburnable", "plate.medicine": "Medicine", "plate.clothes": "Clothes", "plate.plastic": "Plastics", "plate.ebin": "Small\nappliances", "plate.sticker": "Sticker",
   "tool.empty": "Empty", "tool.rinse": "Rinse", "tool.label": "Peel label", "tool.crush": "Crush", "tool.cap": "Close cap",
   "tool.flatten": "Open flat", "tool.wrap": "Wrap in paper", "tool.gas": "Release gas outside",
   "tool.punch": "Punch a hole", "tool.report": "Attach sticker",
