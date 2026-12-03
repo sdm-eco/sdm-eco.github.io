@@ -193,7 +193,7 @@
   };
   // 러시 · 새내기 일주일에서 맞힐 수 있는 품목만 (유리병 · 건전지는 두 놀이에 나오지 않아 도감에서 뺌)
   G.BOOK_ORDER = ["banana", "tangerine", "leftover", "bone", "pit", "egg", "shell", "pineapple", "tissue", "receipt", "chopsticks", "toothbrush",
-    "pet", "can", "carton", "brokenglass", "butane", "pills", "syrup", "clothes", "blanket", "chair", "fridge", "fan"];
+    "pet", "colorpet", "can", "carton", "brokenglass", "butane", "pills", "syrup", "clothes", "blanket", "chair", "fridge", "fan"];
   // 도감(11/28 정리): 분류(일반 · 음식물 · 재활용 · 대형·특수, 맞는 곳의 분류)별 묶음 + 묶음마다 모은 수
   //   칸: 같은 크기의 그림 자리(그림은 칸 안에 맞춤) · 이름(최대 두 줄) · 버리는 곳은 한 곳씩 작은 표시로
   //   아직 못 모은 칸: 같은 모양의 연한 그림자 실루엣 + ?

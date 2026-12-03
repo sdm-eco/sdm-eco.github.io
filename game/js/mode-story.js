@@ -15,7 +15,7 @@
       { rule: "d2.r" }] },
     { n: 3, bg: "bg/room.webp", steps: [
       { talk: [["girl", "d3.l1"], ["boy", "d3.l2"]] },
-      { board: { prompt: "d3.p", items: ["pet", "carton", "can"], dests: ["pet", "can", "carton", "general"], tools: ["empty", "rinse", "label", "crush", "cap", "flatten"] } },
+      { board: { prompt: "d3.p", items: ["pet", "colorpet", "carton", "can"], dests: ["pet", "plastic", "can", "carton", "general"], tools: ["empty", "rinse", "label", "crush", "cap", "flatten"] } },
       { rule: "d3.r" }] },
     { n: 4, bg: "bg/room.webp", steps: [
       { talk: [["boy-surprise", "d4.l1"], ["girl", "d4.l2"]] },

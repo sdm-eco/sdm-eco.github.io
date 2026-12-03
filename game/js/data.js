@@ -13,6 +13,8 @@
     can:       { img: "item/can/bin.webp", grp: "recycle", color: "#3fa9e0", mark: "can", plate: [140, 141, 162, 86, 365, 440] },
     carton:    { img: "item/carton/bin.webp", grp: "recycle", color: "#f5bf3a", mark: "carton", plate: [139, 140, 161, 86, 361, 440] },
     glass:     { img: "item/glass/bin.webp", grp: "recycle", color: "#6fae58", mark: "glass", plate: [140, 140, 159, 86, 361, 440] },
+    // 플라스틱 수거함: 홈페이지 플라스틱 장면과 같은 그림(페트병 수거함의 색만 보라로). 색 있는 페트병은 투명 페트병이 아니라 여기로
+    plastic:   { img: "item/new/plasticbin.webp", grp: "recycle", color: "#7b68c8", text: "plate.plastic", plate: [140, 139, 162, 87, 362, 440] },
     sack:      { img: "item/new/ppsack.webp", grp: "special", color: "#9ba7ad", text: "plate.sack", plate: [80, 170, 190, 110, 343, 440] },
     medicine:  { img: "item/medicine/bin.webp", grp: "special", color: "#3c8a4a", text: "plate.medicine", plate: [113, 198, 146, 78, 300, 480] },
     battery:   { img: "item/battery/bin.webp", grp: "special", color: "#e0558f" },
@@ -41,6 +43,8 @@
     // 페트병: 뚜껑은 마지막 '뚜껑 닫기'에서만 생김 (찌그러뜨린 뒤 = 뚜껑 없는 crushed-open, 뚜껑 닫은 뒤 = crushed)
     pet:         { img: "item/pet/bottle-full.webp", dest: "pet", prep: ["empty", "label", "crush", "cap"], w: 130,
                    states: ["item/pet/bottle-full.webp", "item/pet/bottle-empty.webp", "item/pet/bottle-bare.webp", "item/pet/crushed-open.webp", "item/pet/crushed.webp"] },
+    // 색 있는 페트병: 투명 페트병과 달리 플라스틱으로(분리의 정석 '플라스틱류': 비우고 헹군 뒤 배출). 손질 그림은 따로 없음
+    colorpet:    { img: "item/new/colorpet.webp", dest: "plastic", prep: ["empty", "rinse"], w: 104 },
     can:         { img: "item/can/can.webp", dest: "can", prep: ["empty", "rinse", "crush"], w: 100,
                    states: ["item/can/can.webp", "item/can/can.webp", "item/can/can.webp", "item/can/crushed.webp"] },
     carton:      { img: "item/carton/carton.webp", dest: "carton", prep: ["empty", "rinse", "flatten"], w: 112,
