@@ -18,6 +18,8 @@
     battery:   { img: "item/battery/bin.webp", grp: "special", color: "#e0558f" },
     clothes:   { img: "item/new/clothesbin.webp", grp: "special", color: "#4f9a6a", text: "plate.clothes", plate: [101, 179, 130, 89, 271, 440] },
     bulky:     { img: "cat/bulky.webp", grp: "special", color: "#c25a5a", sticker: true },
+    // 폐가전 수거함(중소형 폐가전 이동식 수거함, 구청 의견): 선풍기 같은 작은 가전을 넣는 곳. 그림은 실제 수거함처럼 X자 틀 + 하늘색 판
+    ebin:      { img: "item/new/ebin.webp", grp: "special", color: "#4aa8e0", text: "plate.ebin", plate: [41, 192, 206, 76, 353, 440] },
     appliance: { phone: true, grp: "special", color: "#e0558f" }
   };
 
@@ -54,7 +56,7 @@
     blanket:     { img: "item/new/blanket.webp", dest: "bulky", prep: ["report"], w: 170 },
     chair:       { img: "item/bulky/chair.webp", dest: "bulky", prep: ["report"], w: 165 },
     fridge:      { img: "item/appliance/fridge.webp", dest: "appliance", w: 215 },
-    fan:         { img: "item/appliance/fan.webp", dest: "appliance", w: 125 },
+    fan:         { img: "item/appliance/fan.webp", dest: "ebin", w: 125 },   // 작은 가전은 폐가전 수거함으로(구청 의견)
     // 이야기 전용
     trash:       { img: "item/general/tissue.webp", dest: "general", w: 130, name: "item.trash" },
     bagfull:     { img: BAG("general"), dest: null, w: 150, name: "item.bagfull" },

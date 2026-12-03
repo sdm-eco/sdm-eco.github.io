@@ -23,7 +23,7 @@
       { rule: "d4.r" }] },
     { n: 5, bg: "bg/alley.webp", steps: [
       { talk: [["boy", "d5.l1"], ["girl", "d5.l2"]] },
-      { board: { prompt: "d5.p", items: ["clothes", "blanket", "chair", "fridge", "fan"], dests: ["clothes", "bulky", "appliance", "general"], tools: ["report"] } },
+      { board: { prompt: "d5.p", items: ["clothes", "blanket", "chair", "fridge", "fan"], dests: ["clothes", "bulky", "appliance", "ebin", "general"], tools: ["report"] } },
       { rule: "d5.r" }] },
     { n: 6, bg: "bg/alley.webp", sticker: true, steps: [
       { talk: [["girl-worry", "d6.l1"], ["boy", "d6.l2"]] },
