@@ -33,7 +33,7 @@ và A không biết <c.hl>túi rác của</c>
 
 8
 00:00:33.850 --> 00:00:38.300
-<c.note>[Trên màn hình] Rác thông thường: túi tiêu chuẩn có phí</c>
+<c.note>[Trên màn hình] Rác thông thường: túi rác có phí</c>
 <c.note>Rác thực phẩm: túi rác thực phẩm</c>
 
 9
@@ -63,7 +63,7 @@ Hãy nhớ kiểm tra <c.hl>quy định</c>
 
 14
 00:00:57.600 --> 00:01:04.250
-<c.note>[Trên màn hình] Mức phạt: không dùng túi tiêu chuẩn 200.000 won</c>
+<c.note>[Trên màn hình] Mức phạt: không dùng túi rác có phí 200.000 won</c>
 <c.note>Sai giờ, ngày, địa điểm 100.000 won · Bỏ lẫn lộn 100.000 won</c>
 
 15
@@ -82,7 +82,7 @@ hãy xem lý do trên <c.hl>nhãn</c>
 
 18
 00:01:15.250 --> 00:01:17.750
-rồi bỏ lại vào <c.hl>ngày đổ rác tiếp theo</c>.
+rồi mang ra lại vào <c.hl>ngày đổ rác tiếp theo</c>.
 
 19
 00:01:22.300 --> 00:01:23.600
@@ -90,8 +90,8 @@ rồi bỏ lại vào <c.hl>ngày đổ rác tiếp theo</c>.
 
 20
 00:01:23.700 --> 00:01:27.120
-Chỉ cần quét <c.hl>mã QR</c> ở cửa ký
-túc xá hoặc nơi tập kết rác
+Chỉ cần quét <c.hl>mã QR</c> ở cửa
+ký túc xá hoặc nơi tập kết rác
 
 21
 00:01:27.160 --> 00:01:28.600
@@ -130,7 +130,7 @@ Chung cư và ký túc xá: tại
 29
 00:02:02.900 --> 00:02:06.600
 <c.note>[Trên màn hình] Chung cư, ký túc xá:</c>
-<c.note>nhớ hỏi người quản lý tòa nhà</c>
+<c.note>nhớ hỏi ban quản lý</c>
 
 30
 00:02:07.150 --> 00:02:09.000
@@ -139,7 +139,7 @@ Thứ hai: <c.hl>giờ đổ rác</c>!
 31
 00:02:09.230 --> 00:02:13.450
 Hãy đổ rác vào ngày quy định,
-<c.hl>từ 6 giờ đến 11 giờ tối</c>.
+<c.hl>từ 6 giờ tối đến 11 giờ đêm</c>.
 
 32
 00:02:14.100 --> 00:02:16.700
@@ -178,7 +178,7 @@ phân loại, <c.hl>không trộn lẫn</c>.
 40
 00:02:44.500 --> 00:02:49.900
 Đổ rác ban ngày thì <c.hl>X (không được)</c>!
-<c.note>[Trên màn hình] ✕ Đổ rác từ 6 giờ tối đến 11 giờ đêm</c>
+<c.note>[Trên màn hình] Ban ngày ✕ — chỉ từ 6 giờ tối đến 11 giờ đêm</c>
 
 41
 00:02:50.500 --> 00:02:52.500
