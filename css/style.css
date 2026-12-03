@@ -611,7 +611,6 @@ html:has(.eco-dialog[open]){overscroll-behavior:none}
 .footer p{margin-top:6px;font-size:16px;color:var(--muted)}
 .footer-meta{text-align:right}
 .footer-meta p{margin-top:0;font-size:15px}
-.draft-note{color:var(--fresh-strong)!important;font-weight:700}
 
 /* 머리 부분 두 줄(메뉴를 아래 줄로): 화면 폭이 아니라 '한 줄에 다 들어가는지'로 정함 (main.js setupHeaderFit이 html.hdr-stacked를 붙임)
    필요한 폭이 언어마다 달라서(한·중 약 1030px, 영 약 1170px, 베트남어 약 1270px) 폭 하나로 자르면 들어가는데도 내려가거나 넘침
@@ -907,7 +906,7 @@ html.nav-collapsed .nav-links a[aria-current="location"]{background:var(--mint);
 }
 
 /* ===== 꼬리말: 위 .footer 규칙을 덮어씀 (추천안 B) ===== */
-/* B안 · 짙은 숲색 꼬리말: 페이지를 어두운 띠로 단단히 마무리, 초안 표시는 라임 알약 배지 */
+/* B안 · 짙은 숲색 꼬리말: 페이지를 어두운 띠로 단단히 마무리, 판 표시는 라임 알약 배지 */
 .footer{position:relative;margin-top:84px;padding:44px 0 48px;border-top:0;background:var(--forest);color:var(--on-dark)}
 /* 꼬리말 위 가장자리: 첫 화면의 풍경(먼 산 · 언덕 · 나무 · 독립문)을 실루엣으로 얹어 페이지를 같은 풍경으로 닫음
    그림 높이 72px만큼 위 구역과 띄움(margin-top). 좁은 화면에서는 가운데(독립문 둘레)만 보임. 그림의 맨 앞 땅 색 = --forest */
@@ -920,11 +919,10 @@ html.nav-collapsed .nav-links a[aria-current="location"]{background:var(--mint);
 .footer strong{font-size:18px;color:var(--on-dark);line-height:1.4}
 .footer p{margin-top:4px;color:#bcd0c3}
 
-/* 오른쪽: 초안 배지 + 안내문 */
+/* 오른쪽: 판 배지 */
 .footer-meta{display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:50%;text-align:right}
 .footer-meta p:first-child{display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 12px;border:1px solid var(--lime);border-radius:999px;background:rgba(212,242,154,.1);color:var(--lime);font-size:14px;font-weight:700;line-height:1.5}
 .footer-meta p:first-child::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime)}
-.draft-note{color:#dce8df!important;font-weight:600}
 
 /* 가운데(오른쪽 배지 앞): 휴대폰으로 열기 QR — 흰 둥근 칸 위 QR + 제목·설명. 부서명 칸이 남는 폭을 차지해 QR이 배지 옆으로 붙음 */
 .footer-inner>div:first-child{margin-right:auto}
