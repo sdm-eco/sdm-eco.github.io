@@ -1,50 +1,50 @@
 // 폐가전 장면 — 그림(2D)
 // 서대문구 폐금속자원 배출 안내: 냉장고·에어컨·세탁기·TV 등 대형폐가전(또는 소형 5개 이상)은 폐가전 무상방문수거 예약(☎1599-0903),
-// 소형폐가전 5개 미만은 구청 홈페이지 "대형폐기물 신고"에서 무상 신고 → 접수증 부착 후 건물 밖 배출
-// 그림: img/scene/appliance/*.webp (냉장고·전기 주전자·선풍기·헤어드라이기). 휴대폰·접수증·손수레·트럭은 그림이 없어 도형으로 그림
+// 작은 가전 4개까지는 신고 없이 동 주민센터 · 공동주택 단지 안의 작은 폐가전 수거함에 넣음(구청 2026-12 의견. 예전: 무상 신고 → 접수증 부착)
+// 그림: img/scene/appliance/*.webp (냉장고·전기 주전자·선풍기·헤어드라이기·작은 폐가전 수거함). 휴대폰·손수레·트럭은 그림이 없어 도형으로 그림
 // 단계 값은 3D 장면(scene-appliance.js)과 같아 효과음 순간도 같게 맞춤
-// 휴대폰·접수증·손가락 그리기는 대형 폐기물 장면(scene-bulky2d.js)의 것을 같이 씀
+// 휴대폰·손가락 그리기는 대형 폐기물 장면(scene-bulky2d.js)의 것을 같이 씀
 import { clamp01, smooth, easeInOut, backOut, lerp, bounceDrop, wobble } from "./eco3d-util.js?v=20261114b";
 import { sfx, hit } from "./eco3d-sound.js?v=20261129a";
 import { put, shadow as shade, fitText } from "./eco2d-util.js?v=20261116c";
-import { rr, PHONE, drawPhone, screenTop, doneScreen, tapFinger, drawPermit } from "./scene-bulky2d.js?v=20261129a";
+import { rr, PHONE, drawPhone, screenTop, doneScreen, tapFinger } from "./scene-bulky2d.js?v=20261129a";
 
 const D = "img/scene/appliance/";
 const TAU = Math.PI * 2;
-// 그림 조각 원래 크기, tag = 주전자 몸통 앞 가운데(접수증이 붙는 자리, 그림 안 좌표)
+// 그림 조각 원래 크기
 const FRIDGE = { w: 179, h: 337 };
-const KETTLE = { w: 220, h: 260, tag: { x: 92, y: 126 } };
+const KETTLE = { w: 220, h: 260 };
 const FAN = { w: 203, h: 320 };
 const DRYER = { w: 190, h: 170 };
+const BIN = { w: 353, h: 440, mouth: 70 };   // 작은 폐가전 수거함. mouth: 그림 위에서 자루 입구(앞판 윗선)까지
 
 // 장면 배치 (설계 크기 820×760 기준, eco2d.js)
 const GY = 700;                 // 바닥선
 const KF = 460 / FRIDGE.h;      // 냉장고 크기 배율 (냉장고 높이 460)
 const FX = 250;                 // 냉장고 자리
 const PX = 630, PY = 380;       // 휴대폰 가운데
-const PX3 = 700, P3K = 0.85;    // 3단계 휴대폰: 선풍기와 겹치지 않게 오른쪽에 조금 작게
 const TRUCK_X = 470;            // 트럭 서는 자리(가운데) — 냉장고 바로 뒤(멀리)에 섬
 const TGY = GY - 30;            // 트럭 바닥선: 조금 뒤(멀리) 세워 냉장고가 작아지며 실리게 함
 const BED = { x: -70, y: -100 };  // 트럭 가운데에서 짐칸 바닥 가운데까지
 const DOLLY_STOP = 320;         // 손수레가 짐칸 뒤끝에 서는 자리
 const KK = 0.96, KN = 1;        // 주전자·선풍기 배율
-const KET_X = 290, FAN_X = 520; // 작은 가전 자리
+const KET_X = 290, FAN_X = 490; // 작은 가전 자리
+const BIN_X = 692, KB = 300 / BIN.h;   // 수거함 자리 · 배율(높이 300)
 // 헤어드라이기: 주전자 왼쪽 조금 앞(바닥선 아래로 14) — 오른쪽은 3단계 휴대폰 자리라 왼쪽에 둠
 const DRY_X = 110, DRY_GY = GY + 14, KD = 0.9;
-const TAG = { w: 104, h: 69 };  // 주전자에 붙은 접수증 크기
 const CALL_BTN_Y = -PHONE.h / 2 + PHONE.sy + 236;  // 전화 화면 통화 버튼: 휴대폰 가운데에서 아래로
 
 export default {
   kind: "2d",
-  // book 1 = 무상방문수거 예약, pickup 1 = 냉장고를 실어 감, small 1 = 작은 가전에 접수증을 붙임
+  // book 1 = 무상방문수거 예약, pickup 1 = 냉장고를 실어 감, small 1 = 작은 가전을 수거함에 넣음
   states: [
     { book: 0, pickup: 0, small: 0 },
     { book: 1, pickup: 0, small: 0 },
     { book: 1, pickup: 1, small: 0 },
     { book: 1, pickup: 1, small: 1 }
   ],
-  moves: [null, [["book", 2.4]], [["pickup", 3.0]], [["small", 2.8]]],
-  images: { fridge: D + "fridge.webp", kettle: D + "kettle.webp", fan: D + "fan.webp", dryer: D + "dryer.webp?v=20261115b" },
+  moves: [null, [["book", 2.4]], [["pickup", 3.0]], [["small", 4.2]]],
+  images: { fridge: D + "fridge.webp", kettle: D + "kettle.webp", fan: D + "fan.webp", dryer: D + "dryer.webp?v=20261115b", bin: D + "bin.webp" },
   draw: draw
 };
 
@@ -55,7 +55,7 @@ function draw(ctx, v, s) {
 
   // ── 2단계 트럭: 오른쪽에서 들어와 서고, 3단계가 시작되면 냉장고를 싣고 오른쪽으로 떠남 ──
   const tin = clamp01((pp - 0.04) / 0.24);
-  const tout = clamp01(sp / 0.14);  // 떨어지는 선풍기와 겹치지 않게 빨리 떠남
+  const tout = clamp01(sp / 0.1);   // 떨어지는 선풍기와 겹치지 않게 빨리 떠남
   // 떠나는 거리 1500: 가로로 긴 장면 칸(창 폭 701~1200px, 설계 x 1570쯤까지 보임)에서도 화면 밖으로 다 나감. 다 떠나면(tout 1) 그리지 않음
   const tx = lerp(1150 + s.side, TRUCK_X, 1 - Math.pow(1 - tin, 3)) + 1500 * tout * tout;   // 들어올 때도 화면 밖에서 출발(s.side, eco2d.js)
   const truckOn = pp > 0.04 && tout < 1;
@@ -127,58 +127,52 @@ function draw(ctx, v, s) {
   }
   if (truckOn && loaded) truckFront(ctx, tx, TGY);
 
-  // ── 3단계: 작은 가전(주전자·선풍기·헤어드라이기)이 위에서 차례로 떨어져 통통 내려앉음 ──
+  // ── 3단계: 작은 가전(주전자·선풍기·헤어드라이기)이 위에서 차례로 떨어져 내려앉음 → 작은 폐가전 수거함이 들어옴 → 하나씩 수거함 안으로 ──
   if (sp > 0) {
-    const kt = clamp01(sp / 0.3), nt = clamp01((sp - 0.06) / 0.3), dt = clamp01((sp - 0.12) / 0.3);
-    const kLand = kt > 0.58 && kt < 0.8 ? Math.sin(Math.PI * (kt - 0.58) / 0.22) : 0;
-    const nLand = nt > 0.58 && nt < 0.8 ? Math.sin(Math.PI * (nt - 0.58) / 0.22) : 0;
-    const dLand = dt > 0.58 && dt < 0.8 ? Math.sin(Math.PI * (dt - 0.58) / 0.22) : 0;
-    const slap = clamp01((sp - 0.85) / 0.1);
-    const jolt = wobble(clamp01((sp - 0.85) / 0.15), 2);
-    // 선풍기
-    if (nt > 0) {
-      const ny = bounceDrop(nt) * 380, sy = 1 - nLand * 0.12;
-      shade(ctx, FAN_X, GY, FAN.w * KN * 1.1 * (1 - ny / 600), smooth(0, 0.1, nt));
-      put(ctx, img.fan, FAN_X, GY - ny, FAN.w * KN, FAN.h * KN, { sx: 1 / Math.sqrt(sy), sy: sy, alpha: smooth(0, 0.08, nt) });
+    const land = function (t) { return t > 0.58 && t < 0.8 ? Math.sin(Math.PI * (t - 0.58) / 0.22) : 0; };
+    // 수거함: 0.3~0.46 오른쪽 화면 밖에서 들어오고(s.side, eco2d.js), 물건이 들어갈 때마다 출렁
+    const HOPS = [[0.5, 0.63], [0.62, 0.75], [0.74, 0.88]];   // 헤어드라이기 · 주전자 · 선풍기가 뛰어드는 때
+    const binIn = easeInOut(smooth(0.3, 0.46, sp));
+    const bx = lerp(1180 + s.side, BIN_X, binIn);
+    const bw = BIN.w * KB, bh = BIN.h * KB;
+    let squash = 0;
+    for (let i = 0; i < HOPS.length; i++) squash += wobble(clamp01((sp - HOPS[i][1]) / 0.1), 2);
+    const bsy = 1 - squash * 0.05;
+    const mouthY = GY - (BIN.h - BIN.mouth) * KB * bsy;   // 자루 입구(앞판 윗선): 이 아래로 내려간 부분은 앞판에 가려짐
+    if (sp > 0.3) {
+      shade(ctx, bx, GY, bw * 1.05, binIn);
+      put(ctx, img.bin, bx, GY, bw, bh, { sy: bsy });
     }
-    // 주전자 (접수증이 붙으면 같이 움직임)
-    const ky = bounceDrop(kt) * 380, ksy = 1 - kLand * 0.12 - jolt * 0.04;
-    const kw = KETTLE.w * KK, kh = KETTLE.h * KK;
-    shade(ctx, KET_X, GY, kw * 1.1 * (1 - ky / 600), smooth(0, 0.1, kt));
-    ctx.save();
-    ctx.globalAlpha = smooth(0, 0.08, kt);
-    ctx.translate(KET_X, GY - ky);
-    ctx.rotate(jolt * 0.05);
-    ctx.scale(1 / Math.sqrt(ksy), ksy);
-    ctx.drawImage(img.kettle, -kw / 2, -kh, kw, kh);
-    if (sp >= 0.85) {
-      drawPermit(ctx, -kw / 2 + KETTLE.tag.x * KK, -kh + KETTLE.tag.y * KK, TAG.w, TAG.h, "item.appliance",
-        { rot: 0.05 + wobble(slap, 2) * 0.12, sx: 1 + 0.15 * Math.sin(slap * Math.PI), sy: 1 - 0.1 * Math.sin(slap * Math.PI) });
-    }
-    ctx.restore();
-    // 헤어드라이기 (주전자보다 조금 앞이라 나중에 그림)
-    if (dt > 0) {
-      const dy = bounceDrop(dt) * 380, dsy = 1 - dLand * 0.12;
-      shade(ctx, DRY_X, DRY_GY, DRYER.w * KD * 1.05 * (1 - dy / 600), smooth(0, 0.1, dt));
-      put(ctx, img.dryer, DRY_X, DRY_GY - dy, DRYER.w * KD, DRYER.h * KD, { sx: 1 / Math.sqrt(dsy), sy: dsy, alpha: smooth(0, 0.08, dt) });
-    }
+    // 작은 가전 하나: 떨어져 내려앉았다가(t), 제 차례(hop)에 포물선을 그리며 수거함 입구로 들어감
+    const small = function (im, w, h, hx, hgy, t, hop) {
+      const u = clamp01((sp - hop[0]) / (hop[1] - hop[0]));
+      if (t <= 0 || u >= 1) return;
+      if (u <= 0) {
+        const dy = bounceDrop(t) * 380, sy = 1 - land(t) * 0.12;
+        shade(ctx, hx, hgy, w * 1.1 * (1 - dy / 600), smooth(0, 0.1, t));
+        put(ctx, im, hx, hgy - dy, w, h, { sx: 1 / Math.sqrt(sy), sy: sy, alpha: smooth(0, 0.08, t) });
+        return;
+      }
+      const e = easeInOut(u), sc = lerp(1, 0.5, smooth(0, 0.7, u));
+      const endY = mouthY + h * sc * 0.8;                 // 끝: 거의 다 입구 아래로 들어간 자리(물건 아랫선)
+      const peak = GY - bh - 60;                          // 가장 높이 뜬 자리
+      const x = lerp(hx, bx - 6, e);
+      const y = lerp(hgy, endY, e) - 4 * u * (1 - u) * (lerp(hgy, endY, 0.5) - peak);
+      shade(ctx, hx, hgy, w * 1.1, 1 - smooth(0, 0.25, u));
+      ctx.save();
+      if (u > 0.5) { ctx.beginPath(); ctx.rect(-800, -800, 3200, mouthY + 800); ctx.clip(); }
+      put(ctx, im, x, y, w * sc, h * sc, { rot: Math.sin(Math.PI * u) * 0.3 });
+      ctx.restore();
+    };
+    small(img.fan, FAN.w * KN, FAN.h * KN, FAN_X, GY, clamp01((sp - 0.04) / 0.2), HOPS[2]);
+    small(img.kettle, KETTLE.w * KK, KETTLE.h * KK, KET_X, GY, clamp01(sp / 0.2), HOPS[1]);
+    small(img.dryer, DRYER.w * KD, DRYER.h * KD, DRY_X, DRY_GY, clamp01((sp - 0.08) / 0.2), HOPS[0]);   // 헤어드라이기는 조금 앞이라 나중에 그림
   }
 
-  // ── 휴대폰 ──
-  // 1단계: 위에서 톡 나타나 → 손가락으로 통화 버튼 톡 → 예약 완료 체크. 2단계 시작에 위로 사라짐
-  // 3단계: 다시 나타나(인터넷 신고 완료 화면) 접수증을 내보내고, 주전자에 붙으면 위로 사라짐
+  // ── 휴대폰(1단계) ──
+  // 위에서 톡 나타나 → 손가락으로 통화 버튼 톡 → 예약 완료 체크. 2단계 시작에 위로 사라짐
   const bp = v.book;
-  const tagHome = [KET_X - KETTLE.w * KK / 2 + KETTLE.tag.x * KK, GY - KETTLE.h * KK + KETTLE.tag.y * KK];
-  if (sp > 0) {
-    const show = backOut(clamp01((sp - 0.2) / 0.16));
-    const away = Math.pow(clamp01((sp - 0.86) / 0.14), 2);
-    if (sp > 0.36 && sp < 0.42) flyingTag(ctx, sp, tagHome);
-    if (show > 0.001 && away < 1) {
-      shade(ctx, PX3, GY, 170 * show * (1 - away), 0.55);
-      drawPhone(ctx, PX3, PY - (1 - smooth(0.2, 0.36, sp)) * 60 - away * 50, P3K * show * (1 - away), 0, function (c, w, h) { doneScreen(c, w, h, 1); }, 1 - away);
-    }
-    if (sp >= 0.42 && sp < 0.85) flyingTag(ctx, sp, tagHome);
-  } else if (bp > 0) {
+  if (sp <= 0 && bp > 0) {
     const away = Math.pow(clamp01(pp / 0.12), 2);
     if (away < 1) {
       const pk = backOut(clamp01(bp / 0.3)) * (1 - away);
@@ -193,16 +187,6 @@ function draw(ctx, v, s) {
       tapFinger(ctx, PX, py + CALL_BTN_Y * pk, bp);
     }
   }
-}
-
-// 날아가는 접수증: 휴대폰 윗변에서 쏙 나옴(0.36~0.42) → 흔들리며 포물선으로 주전자까지(0.42~0.85)
-function flyingTag(ctx, sp, home) {
-  const out = easeInOut(smooth(0.36, 0.42, sp));
-  const fly = easeInOut(clamp01((sp - 0.42) / 0.43));
-  const x = lerp(PX3, home[0], fly);
-  const y = lerp(PY - PHONE.h * P3K / 2 + 26 - out * 60, home[1], fly) - 4 * fly * (1 - fly) * 170;
-  const k = lerp(0.7, 1, fly);
-  drawPermit(ctx, x, y, TAG.w * k, TAG.h * k, "item.appliance", { rot: 0.05 * fly + Math.sin(fly * Math.PI * 2) * 0.35 });
 }
 
 // 전화 화면: 작은 냉장고 그림, 1599-0903, 초록 통화 버튼(press = 눌린 정도)
@@ -379,7 +363,8 @@ function sounds(v) {
   if (hit(v, "pickup", 0.01)) sfx.play("roll", 0.75); // 손수레 들어옴
   if (hit(v, "pickup", 0.42)) sfx.play("tap");        // 냉장고가 기울어 실림
   if (hit(v, "pickup", 0.5)) sfx.play("roll", 1.5);   // 실어 나감
-  if (hit(v, "small", 0.18) || hit(v, "small", 0.24) || hit(v, "small", 0.3)) sfx.play("tap"); // 주전자·선풍기·드라이기 톡톡톡
-  if (hit(v, "small", 0.85)) sfx.play("stick");       // 접수증 착
+  if (hit(v, "small", 0.12) || hit(v, "small", 0.16) || hit(v, "small", 0.2)) sfx.play("tap"); // 주전자·선풍기·드라이기 톡톡톡
+  if (hit(v, "small", 0.31)) sfx.play("roll", 0.8);    // 수거함 들어옴
+  if (hit(v, "small", 0.63) || hit(v, "small", 0.75) || hit(v, "small", 0.88)) sfx.play("thud"); // 수거함에 쏙
   if (hit(v, "small", 0.95)) sfx.play("chime");       // 끝 띵동
 }

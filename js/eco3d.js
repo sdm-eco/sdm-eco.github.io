@@ -15,7 +15,9 @@ import medicine from "./scene-medicine2d.js?v=20261129a";
 import battery from "./scene-battery2d.js?v=20261129a";
 import glass from "./scene-glass2d.js?v=20261130a";
 import paper from "./scene-paper2d.js?v=20261129a";
-import appliance from "./scene-appliance2d.js?v=20261130a";
+import appliance from "./scene-appliance2d.js?v=20261203a";
+import plastic from "./scene-plastic2d.js?v=20261203a";
+import styro from "./scene-styro2d.js?v=20261203a";
 import confuse from "./scene-confuse2d.js?v=20261130a";
 import { create2DView } from "./eco2d.js?v=20261130b";
 import { sfx } from "./eco3d-sound.js?v=20261129a";
@@ -23,7 +25,7 @@ import { sfx } from "./eco3d-sound.js?v=20261129a";
 // 품목별 장면 (scene-*2d.js, eco2d.js 형식)
 const SCENES = {
   pet: pet, food: food, general: general, bulky: bulky, can: can, vinyl: vinyl, carton: carton, medicine: medicine, battery: battery,
-  glass: glass, paper: paper, appliance: appliance, confuse: confuse
+  glass: glass, paper: paper, appliance: appliance, confuse: confuse, plastic: plastic, styro: styro
 };
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 

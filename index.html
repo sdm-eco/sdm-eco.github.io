@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" integrity="sha384-uR1wgObmx89ZQ4VVXHdzjbDJZ1PvBK01K+E3GebmaBKdZ87qRJvBWPoPbzWeEd5T" crossorigin="anonymous">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard-std@1.3.9/dist/web/variable/pretendardvariable-std-dynamic-subset.css" integrity="sha384-5IBh7S8Oxkrzh/DiG0wr4k8P/pveAMuAc4p5+MngFt0UdX+0TtqTaExSFpZL1NfK" crossorigin="anonymous">
 <!-- ?v= : 배포 뒤 브라우저가 예전 CSS·JS를 쓰지 않게 하는 표시. 이 파일들을 고치면 값을 올릴 것 -->
-<link rel="stylesheet" href="css/style.css?v=20261130a">
+<link rel="stylesheet" href="css/style.css?v=20261203a">
 </head>
 <body>
 <a class="skip-link" href="#main" data-i18n="skip">본문 바로가기</a>
@@ -249,7 +249,7 @@
 <dialog class="eco-dialog cat-recycle" id="pet-dialog" aria-labelledby="pet-dialog-title">
   <button type="button" class="eco-close" data-eco-close data-i18n-attr="aria-label:common.close" aria-label="닫기">×</button>
   <div class="eco-lab" data-eco-lab="pet">
-    <div class="eco-items" role="group" data-i18n-attr="aria-label:lab.items" aria-label="품목 고르기"><button type="button" data-eco-item="pet" aria-pressed="true"><span data-i18n="item.pet">투명 페트병</span></button><button type="button" data-eco-item="can" aria-pressed="false"><span data-i18n="item.can">캔</span></button><button type="button" data-eco-item="glass" aria-pressed="false"><span data-i18n="item.glass">유리병</span></button><button type="button" data-eco-item="paper" aria-pressed="false"><span data-i18n="item.paper">종이류</span></button><button type="button" data-eco-item="carton" aria-pressed="false"><span data-i18n="item.carton">종이팩</span></button><button type="button" data-eco-item="vinyl" aria-pressed="false"><span data-i18n="item.vinyl">비닐</span></button></div>
+    <div class="eco-items" role="group" data-i18n-attr="aria-label:lab.items" aria-label="품목 고르기"><button type="button" data-eco-item="pet" aria-pressed="true"><span data-i18n="item.pet">투명 페트병</span></button><button type="button" data-eco-item="plastic" aria-pressed="false"><span data-i18n="item.plastic">플라스틱</span></button><button type="button" data-eco-item="can" aria-pressed="false"><span data-i18n="item.can">캔</span></button><button type="button" data-eco-item="glass" aria-pressed="false"><span data-i18n="item.glass">유리병</span></button><button type="button" data-eco-item="paper" aria-pressed="false"><span data-i18n="item.paper">종이류</span></button><button type="button" data-eco-item="carton" aria-pressed="false"><span data-i18n="item.carton">종이팩</span></button><button type="button" data-eco-item="vinyl" aria-pressed="false"><span data-i18n="item.vinyl">비닐</span></button><button type="button" data-eco-item="styro" aria-pressed="false"><span data-i18n="item.styro">스티로폼</span></button></div>
     <div class="eco-stage">
       <canvas class="eco-canvas" aria-hidden="true"></canvas>
       <button type="button" class="eco-sound" data-eco-sound aria-pressed="false" data-i18n-attr="aria-label:lab.sound" aria-label="효과음"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button>
@@ -273,10 +273,11 @@
         <button type="button" class="action-link" data-eco-next><span data-i18n="lab.next">다음 단계</span></button>
         <button type="button" class="eco-reset" data-eco-reset data-i18n="lab.reset">처음부터</button>
       </div>
+      <p class="eco-more"><a href="https://xn--oy2b29bd3a601b.kr/" target="_blank" rel="noopener" data-i18n="more.bunri">다른 품목의 분리배출 방법 찾아보기 — 분리의 정석(분리배출.kr)</a></p>
     </div>
   </div>
   <div class="eco-lab" data-eco-lab="can" hidden>
-    <div class="eco-items" role="group" data-i18n-attr="aria-label:lab.items" aria-label="품목 고르기"><button type="button" data-eco-item="pet" aria-pressed="false"><span data-i18n="item.pet">투명 페트병</span></button><button type="button" data-eco-item="can" aria-pressed="true"><span data-i18n="item.can">캔</span></button><button type="button" data-eco-item="glass" aria-pressed="false"><span data-i18n="item.glass">유리병</span></button><button type="button" data-eco-item="paper" aria-pressed="false"><span data-i18n="item.paper">종이류</span></button><button type="button" data-eco-item="carton" aria-pressed="false"><span data-i18n="item.carton">종이팩</span></button><button type="button" data-eco-item="vinyl" aria-pressed="false"><span data-i18n="item.vinyl">비닐</span></button></div>
+    <div class="eco-items" role="group" data-i18n-attr="aria-label:lab.items" aria-label="품목 고르기"><button type="button" data-eco-item="pet" aria-pressed="false"><span data-i18n="item.pet">투명 페트병</span></button><button type="button" data-eco-item="plastic" aria-pressed="false"><span data-i18n="item.plastic">플라스틱</span></button><button type="button" data-eco-item="can" aria-pressed="true"><span data-i18n="item.can">캔</span></button><button type="button" data-eco-item="glass" aria-pressed="false"><span data-i18n="item.glass">유리병</span></button><button type="button" data-eco-item="paper" aria-pressed="false"><span data-i18n="item.paper">종이류</span></button><button type="button" data-eco-item="carton" aria-pressed="false"><span data-i18n="item.carton">종이팩</span></button><button type="button" data-eco-item="vinyl" aria-pressed="false"><span data-i18n="item.vinyl">비닐</span></button><button type="button" data-eco-item="styro" aria-pressed="false"><span data-i18n="item.styro">스티로폼</span></button></div>
     <div class="eco-stage">
       <canvas class="eco-canvas" aria-hidden="true"></canvas>
       <button type="button" class="eco-sound" data-eco-sound aria-pressed="false" data-i18n-attr="aria-label:lab.sound" aria-label="효과음"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button>
@@ -299,10 +300,11 @@
         <button type="button" class="action-link" data-eco-next><span data-i18n="lab.next">다음 단계</span></button>
         <button type="button" class="eco-reset" data-eco-reset data-i18n="lab.reset">처음부터</button>
       </div>
+      <p class="eco-more"><a href="https://xn--oy2b29bd3a601b.kr/" target="_blank" rel="noopener" data-i18n="more.bunri">다른 품목의 분리배출 방법 찾아보기 — 분리의 정석(분리배출.kr)</a></p>
     </div>
   </div>
   <div class="eco-lab" data-eco-lab="vinyl" hidden>
-    <div class="eco-items" role="group" data-i18n-attr="aria-label:lab.items" aria-label="품목 고르기"><button type="button" data-eco-item="pet" aria-pressed="false"><span data-i18n="item.pet">투명 페트병</span></button><button type="button" data-eco-item="can" aria-pressed="false"><span data-i18n="item.can">캔</span></button><button type="button" data-eco-item="glass" aria-pressed="false"><span data-i18n="item.glass">유리병</span></button><button type="button" data-eco-item="paper" aria-pressed="false"><span data-i18n="item.paper">종이류</span></button><button type="button" data-eco-item="carton" aria-pressed="false"><span data-i18n="item.carton">종이팩</span></button><button type="button" data-eco-item="vinyl" aria-pressed="true"><span data-i18n="item.vinyl">비닐</span></button></div>
+    <div class="eco-items" role="group" data-i18n-attr="aria-label:lab.items" aria-label="품목 고르기"><button type="button" data-eco-item="pet" aria-pressed="false"><span data-i18n="item.pet">투명 페트병</span></button><button type="button" data-eco-item="plastic" aria-pressed="false"><span data-i18n="item.plastic">플라스틱</span></button><button type="button" data-eco-item="can" aria-pressed="false"><span data-i18n="item.can">캔</span></button><button type="button" data-eco-item="glass" aria-pressed="false"><span data-i18n="item.glass">유리병</span></button><button type="button" data-eco-item="paper" aria-pressed="false"><span data-i18n="item.paper">종이류</span></button><button type="button" data-eco-item="carton" aria-pressed="false"><span data-i18n="item.carton">종이팩</span></button><button type="button" data-eco-item="vinyl" aria-pressed="true"><span data-i18n="item.vinyl">비닐</span></button><button type="button" data-eco-item="styro" aria-pressed="false"><span data-i18n="item.styro">스티로폼</span></button></div>
     <div class="eco-stage">
       <canvas class="eco-canvas" aria-hidden="true"></canvas>
       <button type="button" class="eco-sound" data-eco-sound aria-pressed="false" data-i18n-attr="aria-label:lab.sound" aria-label="효과음"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button>
@@ -324,10 +326,11 @@
         <button type="button" class="action-link" data-eco-next><span data-i18n="lab.next">다음 단계</span></button>
         <button type="button" class="eco-reset" data-eco-reset data-i18n="lab.reset">처음부터</button>
       </div>
+      <p class="eco-more"><a href="https://xn--oy2b29bd3a601b.kr/" target="_blank" rel="noopener" data-i18n="more.bunri">다른 품목의 분리배출 방법 찾아보기 — 분리의 정석(분리배출.kr)</a></p>
     </div>
   </div>
   <div class="eco-lab" data-eco-lab="carton" hidden>
-    <div class="eco-items" role="group" data-i18n-attr="aria-label:lab.items" aria-label="품목 고르기"><button type="button" data-eco-item="pet" aria-pressed="false"><span data-i18n="item.pet">투명 페트병</span></button><button type="button" data-eco-item="can" aria-pressed="false"><span data-i18n="item.can">캔</span></button><button type="button" data-eco-item="glass" aria-pressed="false"><span data-i18n="item.glass">유리병</span></button><button type="button" data-eco-item="paper" aria-pressed="false"><span data-i18n="item.paper">종이류</span></button><button type="button" data-eco-item="carton" aria-pressed="true"><span data-i18n="item.carton">종이팩</span></button><button type="button" data-eco-item="vinyl" aria-pressed="false"><span data-i18n="item.vinyl">비닐</span></button></div>
+    <div class="eco-items" role="group" data-i18n-attr="aria-label:lab.items" aria-label="품목 고르기"><button type="button" data-eco-item="pet" aria-pressed="false"><span data-i18n="item.pet">투명 페트병</span></button><button type="button" data-eco-item="plastic" aria-pressed="false"><span data-i18n="item.plastic">플라스틱</span></button><button type="button" data-eco-item="can" aria-pressed="false"><span data-i18n="item.can">캔</span></button><button type="button" data-eco-item="glass" aria-pressed="false"><span data-i18n="item.glass">유리병</span></button><button type="button" data-eco-item="paper" aria-pressed="false"><span data-i18n="item.paper">종이류</span></button><button type="button" data-eco-item="carton" aria-pressed="true"><span data-i18n="item.carton">종이팩</span></button><button type="button" data-eco-item="vinyl" aria-pressed="false"><span data-i18n="item.vinyl">비닐</span></button><button type="button" data-eco-item="styro" aria-pressed="false"><span data-i18n="item.styro">스티로폼</span></button></div>
     <div class="eco-stage">
       <canvas class="eco-canvas" aria-hidden="true"></canvas>
       <button type="button" class="eco-sound" data-eco-sound aria-pressed="false" data-i18n-attr="aria-label:lab.sound" aria-label="효과음"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button>
@@ -350,10 +353,11 @@
         <button type="button" class="action-link" data-eco-next><span data-i18n="lab.next">다음 단계</span></button>
         <button type="button" class="eco-reset" data-eco-reset data-i18n="lab.reset">처음부터</button>
       </div>
+      <p class="eco-more"><a href="https://xn--oy2b29bd3a601b.kr/" target="_blank" rel="noopener" data-i18n="more.bunri">다른 품목의 분리배출 방법 찾아보기 — 분리의 정석(분리배출.kr)</a></p>
     </div>
   </div>
   <div class="eco-lab" data-eco-lab="glass" hidden>
-    <div class="eco-items" role="group" data-i18n-attr="aria-label:lab.items" aria-label="품목 고르기"><button type="button" data-eco-item="pet" aria-pressed="false"><span data-i18n="item.pet">투명 페트병</span></button><button type="button" data-eco-item="can" aria-pressed="false"><span data-i18n="item.can">캔</span></button><button type="button" data-eco-item="glass" aria-pressed="true"><span data-i18n="item.glass">유리병</span></button><button type="button" data-eco-item="paper" aria-pressed="false"><span data-i18n="item.paper">종이류</span></button><button type="button" data-eco-item="carton" aria-pressed="false"><span data-i18n="item.carton">종이팩</span></button><button type="button" data-eco-item="vinyl" aria-pressed="false"><span data-i18n="item.vinyl">비닐</span></button></div>
+    <div class="eco-items" role="group" data-i18n-attr="aria-label:lab.items" aria-label="품목 고르기"><button type="button" data-eco-item="pet" aria-pressed="false"><span data-i18n="item.pet">투명 페트병</span></button><button type="button" data-eco-item="plastic" aria-pressed="false"><span data-i18n="item.plastic">플라스틱</span></button><button type="button" data-eco-item="can" aria-pressed="false"><span data-i18n="item.can">캔</span></button><button type="button" data-eco-item="glass" aria-pressed="true"><span data-i18n="item.glass">유리병</span></button><button type="button" data-eco-item="paper" aria-pressed="false"><span data-i18n="item.paper">종이류</span></button><button type="button" data-eco-item="carton" aria-pressed="false"><span data-i18n="item.carton">종이팩</span></button><button type="button" data-eco-item="vinyl" aria-pressed="false"><span data-i18n="item.vinyl">비닐</span></button><button type="button" data-eco-item="styro" aria-pressed="false"><span data-i18n="item.styro">스티로폼</span></button></div>
     <div class="eco-stage">
       <canvas class="eco-canvas" aria-hidden="true"></canvas>
       <button type="button" class="eco-sound" data-eco-sound aria-pressed="false" data-i18n-attr="aria-label:lab.sound" aria-label="효과음"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button>
@@ -376,10 +380,11 @@
         <button type="button" class="action-link" data-eco-next><span data-i18n="lab.next">다음 단계</span></button>
         <button type="button" class="eco-reset" data-eco-reset data-i18n="lab.reset">처음부터</button>
       </div>
+      <p class="eco-more"><a href="https://xn--oy2b29bd3a601b.kr/" target="_blank" rel="noopener" data-i18n="more.bunri">다른 품목의 분리배출 방법 찾아보기 — 분리의 정석(분리배출.kr)</a></p>
     </div>
   </div>
   <div class="eco-lab" data-eco-lab="paper" hidden>
-    <div class="eco-items" role="group" data-i18n-attr="aria-label:lab.items" aria-label="품목 고르기"><button type="button" data-eco-item="pet" aria-pressed="false"><span data-i18n="item.pet">투명 페트병</span></button><button type="button" data-eco-item="can" aria-pressed="false"><span data-i18n="item.can">캔</span></button><button type="button" data-eco-item="glass" aria-pressed="false"><span data-i18n="item.glass">유리병</span></button><button type="button" data-eco-item="paper" aria-pressed="true"><span data-i18n="item.paper">종이류</span></button><button type="button" data-eco-item="carton" aria-pressed="false"><span data-i18n="item.carton">종이팩</span></button><button type="button" data-eco-item="vinyl" aria-pressed="false"><span data-i18n="item.vinyl">비닐</span></button></div>
+    <div class="eco-items" role="group" data-i18n-attr="aria-label:lab.items" aria-label="품목 고르기"><button type="button" data-eco-item="pet" aria-pressed="false"><span data-i18n="item.pet">투명 페트병</span></button><button type="button" data-eco-item="plastic" aria-pressed="false"><span data-i18n="item.plastic">플라스틱</span></button><button type="button" data-eco-item="can" aria-pressed="false"><span data-i18n="item.can">캔</span></button><button type="button" data-eco-item="glass" aria-pressed="false"><span data-i18n="item.glass">유리병</span></button><button type="button" data-eco-item="paper" aria-pressed="true"><span data-i18n="item.paper">종이류</span></button><button type="button" data-eco-item="carton" aria-pressed="false"><span data-i18n="item.carton">종이팩</span></button><button type="button" data-eco-item="vinyl" aria-pressed="false"><span data-i18n="item.vinyl">비닐</span></button><button type="button" data-eco-item="styro" aria-pressed="false"><span data-i18n="item.styro">스티로폼</span></button></div>
     <div class="eco-stage">
       <canvas class="eco-canvas" aria-hidden="true"></canvas>
       <button type="button" class="eco-sound" data-eco-sound aria-pressed="false" data-i18n-attr="aria-label:lab.sound" aria-label="효과음"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button>
@@ -401,6 +406,60 @@
         <button type="button" class="action-link" data-eco-next><span data-i18n="lab.next">다음 단계</span></button>
         <button type="button" class="eco-reset" data-eco-reset data-i18n="lab.reset">처음부터</button>
       </div>
+      <p class="eco-more"><a href="https://xn--oy2b29bd3a601b.kr/" target="_blank" rel="noopener" data-i18n="more.bunri">다른 품목의 분리배출 방법 찾아보기 — 분리의 정석(분리배출.kr)</a></p>
+    </div>
+  </div>
+  <div class="eco-lab" data-eco-lab="plastic" hidden>
+    <div class="eco-items" role="group" data-i18n-attr="aria-label:lab.items" aria-label="품목 고르기"><button type="button" data-eco-item="pet" aria-pressed="false"><span data-i18n="item.pet">투명 페트병</span></button><button type="button" data-eco-item="plastic" aria-pressed="true"><span data-i18n="item.plastic">플라스틱</span></button><button type="button" data-eco-item="can" aria-pressed="false"><span data-i18n="item.can">캔</span></button><button type="button" data-eco-item="glass" aria-pressed="false"><span data-i18n="item.glass">유리병</span></button><button type="button" data-eco-item="paper" aria-pressed="false"><span data-i18n="item.paper">종이류</span></button><button type="button" data-eco-item="carton" aria-pressed="false"><span data-i18n="item.carton">종이팩</span></button><button type="button" data-eco-item="vinyl" aria-pressed="false"><span data-i18n="item.vinyl">비닐</span></button><button type="button" data-eco-item="styro" aria-pressed="false"><span data-i18n="item.styro">스티로폼</span></button></div>
+    <div class="eco-stage">
+      <canvas class="eco-canvas" aria-hidden="true"></canvas>
+      <button type="button" class="eco-sound" data-eco-sound aria-pressed="false" data-i18n-attr="aria-label:lab.sound" aria-label="효과음"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+      <p class="eco-fallback" data-i18n="lab.fallback">이 기기에서는 그림을 표시할 수 없어요. 단계 설명을 참고해 주세요.</p>
+      <p class="eco-cheer" role="status" hidden><span class="eco-cheer-face" aria-hidden="true"></span><span data-i18n="lab.done">끝까지 봤어요! 이대로 버리면 돼요</span></p>
+    </div>
+    <div class="eco-panel">
+      <span class="cat-pic" aria-hidden="true"><img src="img/cat-recycle.webp" alt="" width="192" height="192"></span>
+      <h3 id="plastic-dialog-title" data-i18n="plastic.title">플라스틱, 이렇게 버려요</h3>
+      <p class="eco-lead" data-i18n="lab.lead">단계를 누르면 그림으로 순서를 보여 줘요.</p>
+      <ol class="eco-steps">
+        <li><button type="button" data-step="1"><span class="eco-num">1</span><span><strong data-i18n="plastic.s1.title">내용물 비우고 헹구기</strong><small data-i18n="plastic.s1.desc">내용물을 비우고 물로 깨끗이 헹궈요. 치약 용기처럼 헹굴 수 없으면 내용물만 비워요.</small></span></button></li>
+        <li><button type="button" data-step="2"><span class="eco-num">2</span><span><strong data-i18n="plastic.s2.title">이물질·부속품 떼기</strong><small data-i18n="plastic.s2.desc">붙어 있는 이물질과 펌프처럼 재질이 다른 부속품을 떼어 내요.</small></span></button></li>
+        <li><button type="button" data-step="3"><span class="eco-num">3</span><span><strong data-i18n="plastic.s3.title">플라스틱 수거함에 넣기</strong><small data-i18n="plastic.s3.desc">PET·PP·PE·PS 같은 재질은 구분하지 않고 플라스틱 수거함에 넣어요.</small></span></button></li>
+        <li><button type="button" data-step="4"><span class="eco-num">4</span><span><strong data-i18n="plastic.s4.title">색 있는 페트병도 플라스틱으로</strong><small data-i18n="plastic.s4.desc">색이 있는 페트병은 투명 페트병 수거함이 아니라 플라스틱 수거함에 넣어요.</small></span></button></li>
+      </ol>
+      <p class="eco-note eco-check" data-check="꼭 확인하세요" data-i18n-attr="data-check:note.check" data-i18n="plastic.note">따로 모으는 것은 생수·음료가 담겼던 투명 페트병뿐이에요. 색이 있는 페트병과 식품 용기·컵 같은 페트 용기는 플라스틱이에요. 펌프·멜라민 그릇·일회용 면도기·CD는 일반 쓰레기예요.</p>
+      <div class="eco-actions">
+        <button type="button" class="eco-auto" data-eco-auto data-state="paused"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.5l8.5 5.5L5 13.5z"/></svg><span class="l-pause" data-i18n="lab.pause">일시정지</span><span class="l-play" data-i18n="lab.play">자동 재생</span></button>
+        <button type="button" class="action-link" data-eco-next><span data-i18n="lab.next">다음 단계</span></button>
+        <button type="button" class="eco-reset" data-eco-reset data-i18n="lab.reset">처음부터</button>
+      </div>
+      <p class="eco-more"><a href="https://xn--oy2b29bd3a601b.kr/" target="_blank" rel="noopener" data-i18n="more.bunri">다른 품목의 분리배출 방법 찾아보기 — 분리의 정석(분리배출.kr)</a></p>
+    </div>
+  </div>
+  <div class="eco-lab" data-eco-lab="styro" hidden>
+    <div class="eco-items" role="group" data-i18n-attr="aria-label:lab.items" aria-label="품목 고르기"><button type="button" data-eco-item="pet" aria-pressed="false"><span data-i18n="item.pet">투명 페트병</span></button><button type="button" data-eco-item="plastic" aria-pressed="false"><span data-i18n="item.plastic">플라스틱</span></button><button type="button" data-eco-item="can" aria-pressed="false"><span data-i18n="item.can">캔</span></button><button type="button" data-eco-item="glass" aria-pressed="false"><span data-i18n="item.glass">유리병</span></button><button type="button" data-eco-item="paper" aria-pressed="false"><span data-i18n="item.paper">종이류</span></button><button type="button" data-eco-item="carton" aria-pressed="false"><span data-i18n="item.carton">종이팩</span></button><button type="button" data-eco-item="vinyl" aria-pressed="false"><span data-i18n="item.vinyl">비닐</span></button><button type="button" data-eco-item="styro" aria-pressed="true"><span data-i18n="item.styro">스티로폼</span></button></div>
+    <div class="eco-stage">
+      <canvas class="eco-canvas" aria-hidden="true"></canvas>
+      <button type="button" class="eco-sound" data-eco-sound aria-pressed="false" data-i18n-attr="aria-label:lab.sound" aria-label="효과음"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+      <p class="eco-fallback" data-i18n="lab.fallback">이 기기에서는 그림을 표시할 수 없어요. 단계 설명을 참고해 주세요.</p>
+      <p class="eco-cheer" role="status" hidden><span class="eco-cheer-face" aria-hidden="true"></span><span data-i18n="lab.done">끝까지 봤어요! 이대로 버리면 돼요</span></p>
+    </div>
+    <div class="eco-panel">
+      <span class="cat-pic" aria-hidden="true"><img src="img/cat-recycle.webp" alt="" width="192" height="192"></span>
+      <h3 id="styro-dialog-title" data-i18n="styro.title">스티로폼, 이렇게 버려요</h3>
+      <p class="eco-lead" data-i18n="lab.lead">단계를 누르면 그림으로 순서를 보여 줘요.</p>
+      <ol class="eco-steps">
+        <li><button type="button" data-step="1"><span class="eco-num">1</span><span><strong data-i18n="styro.s1.title">테이프·상표 떼기</strong><small data-i18n="styro.s1.desc">테이프와 택배 운송장, 상표처럼 스티로폼이 아닌 것은 모두 떼어 내요.</small></span></button></li>
+        <li><button type="button" data-step="2"><span class="eco-num">2</span><span><strong data-i18n="styro.s2.title">색깔 구분 없이 모으기</strong><small data-i18n="styro.s2.desc">흰색이든 색이 있든 구분하지 않고 스티로폼끼리 모아요.</small></span></button></li>
+        <li><button type="button" data-step="3"><span class="eco-num">3</span><span><strong data-i18n="styro.s3.title">스티로폼끼리 내놓기</strong><small data-i18n="styro.s3.desc">다른 재활용품과 섞지 않고 스티로폼끼리 내놓아요.</small></span></button></li>
+      </ol>
+      <p class="eco-note eco-check" data-check="꼭 확인하세요" data-i18n-attr="data-check:note.check" data-i18n="styro.note">TV·컴퓨터 같은 전자제품을 살 때 나온 스티로폼은 되도록 산 곳에 돌려줘요. 건축용 단열재는 전문 처리업체에 맡기거나 대형폐기물로 버려요.</p>
+      <div class="eco-actions">
+        <button type="button" class="eco-auto" data-eco-auto data-state="paused"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.5l8.5 5.5L5 13.5z"/></svg><span class="l-pause" data-i18n="lab.pause">일시정지</span><span class="l-play" data-i18n="lab.play">자동 재생</span></button>
+        <button type="button" class="action-link" data-eco-next><span data-i18n="lab.next">다음 단계</span></button>
+        <button type="button" class="eco-reset" data-eco-reset data-i18n="lab.reset">처음부터</button>
+      </div>
+      <p class="eco-more"><a href="https://xn--oy2b29bd3a601b.kr/" target="_blank" rel="noopener" data-i18n="more.bunri">다른 품목의 분리배출 방법 찾아보기 — 분리의 정석(분리배출.kr)</a></p>
     </div>
   </div>
 </dialog>
@@ -528,11 +587,10 @@
       <h3 id="bulky-dialog-title" data-i18n="bulky.title">대형·특수폐기물, 이렇게 버려요</h3>
       <p class="eco-lead" data-i18n="lab.lead">단계를 누르면 그림으로 순서를 보여 줘요.</p>
       <ol class="eco-steps">
-        <li><button type="button" data-step="1"><span class="eco-num">1</span><span><strong data-i18n="bulky.s1.title">배출 신고하고 수수료 내기</strong><small data-i18n="bulky.s1.desc">동 주민센터를 방문하거나 구청 홈페이지 ‘대형폐기물 신고’에서 신고하고 수수료를 내요.</small></span></button></li>
-        <li><button type="button" data-step="2"><span class="eco-num">2</span><span><strong data-i18n="bulky.s2.title">신고필증 붙이기</strong><small data-i18n="bulky.s2.desc">신고필증을 출력해 버릴 물건에 잘 보이게 붙여요.</small></span></button></li>
+        <li><button type="button" data-step="1"><span class="eco-num">1</span><span><strong data-i18n="bulky.s1.title">배출 신고하고 수수료 내기</strong><small data-i18n="bulky.s1.desc">구청 홈페이지 ‘대형폐기물 신고’ 또는 동별 대행업체에 전화 신청한 뒤 수수료를 내요.</small></span></button></li>
+        <li><button type="button" data-step="2"><span class="eco-num">2</span><span><strong data-i18n="bulky.s2.title">신고필증 붙이기</strong><small data-i18n="bulky.s2.desc">신고필증을 출력해 버릴 물건에 잘 보이게 붙여요. ※ 프린터가 없으면 접수번호를 적어서 폐기물에 붙여 주세요.</small></span></button></li>
         <li><button type="button" data-step="3"><span class="eco-num">3</span><span><strong data-i18n="bulky.s3.title">정한 날 집 앞에 내놓기</strong><small data-i18n="bulky.s3.desc">신고한 배출일에 내 집(점포) 앞에 내놓아요.</small></span></button></li>
       </ol>
-      <p class="eco-note eco-check" data-check="꼭 확인하세요" data-i18n-attr="data-check:note.check" data-i18n="bulky.note">작은 가전 4개까지는 무료로 신고할 수 있고, 큰 가전은 ‘폐가전’에서 무료 방문수거를 예약해요.</p>
       <div class="eco-actions">
         <button type="button" class="eco-auto" data-eco-auto data-state="paused"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.5l8.5 5.5L5 13.5z"/></svg><span class="l-pause" data-i18n="lab.pause">일시정지</span><span class="l-play" data-i18n="lab.play">자동 재생</span></button>
         <button type="button" class="action-link" data-eco-next><span data-i18n="lab.next">다음 단계</span></button>
@@ -578,10 +636,11 @@
       <h3 id="battery-dialog-title" data-i18n="battery.title">폐건전지·폐형광등, 이렇게 버려요</h3>
       <p class="eco-lead" data-i18n="lab.lead">단계를 누르면 그림으로 순서를 보여 줘요.</p>
       <ol class="eco-steps">
-        <li><button type="button" data-step="1"><span class="eco-num">1</span><span><strong data-i18n="battery.s1.title">다 쓴 건전지 빼서 모으기</strong><small data-i18n="battery.s1.desc">기기에서 건전지를 빼서 따로 모아요.</small></span></button></li>
+        <li><button type="button" data-step="1"><span class="eco-num">1</span><span><strong data-i18n="battery.s1.title">다 쓴 건전지 빼서 모으기</strong><small data-i18n="battery.s1.desc">기기에서 건전지를 빼서 따로 모아요. 충전식 배터리가 내장된 제품은 방전시킨 후, 분리하지 않고 그대로 배출해요.</small></span></button></li>
         <li><button type="button" data-step="2"><span class="eco-num">2</span><span><strong data-i18n="battery.s2.title">형광등은 깨지지 않게</strong><small data-i18n="battery.s2.desc">다 쓴 형광등은 깨지지 않게 그대로 모아요.</small></span></button></li>
-        <li><button type="button" data-step="3"><span class="eco-num">3</span><span><strong data-i18n="battery.s3.title">전용 수거함에 넣기</strong><small data-i18n="battery.s3.desc">아파트는 단지 안 수거함, 주택은 주민센터나 골목에 있는 수거함에 넣어요.</small></span></button></li>
+        <li><button type="button" data-step="3"><span class="eco-num">3</span><span><strong data-i18n="battery.s3.title">전용 수거함에 넣기</strong><small data-i18n="battery.s3.desc">아파트는 단지 안 수거함, 주택은 주민센터나 골목에 있는 수거함에 넣어요. ※ 종량제 봉투 혼합 배출 금지!</small></span></button></li>
       </ol>
+      <p class="eco-note eco-check" data-check="꼭 확인하세요" data-i18n-attr="data-check:note.check" data-i18n="battery.note">보조배터리(휴대폰 등)처럼 전자 단자가 노출되고 부풀어 오른 경우, 단자 부분을 절연 테이프로 감고 전지 전체를 랩으로 감아 수분과 산소가 들어가지 않게 한 뒤 배출해요.</p>
       <div class="eco-actions">
         <button type="button" class="eco-auto" data-eco-auto data-state="paused"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.5l8.5 5.5L5 13.5z"/></svg><span class="l-pause" data-i18n="lab.pause">일시정지</span><span class="l-play" data-i18n="lab.play">자동 재생</span></button>
         <button type="button" class="action-link" data-eco-next><span data-i18n="lab.next">다음 단계</span></button>
@@ -602,11 +661,11 @@
       <h3 id="appliance-dialog-title" data-i18n="appliance.title">폐가전, 이렇게 버려요</h3>
       <p class="eco-lead" data-i18n="lab.lead">단계를 누르면 그림으로 순서를 보여 줘요.</p>
       <ol class="eco-steps">
-        <li><button type="button" data-step="1"><span class="eco-num">1</span><span><strong data-i18n="appliance.s1.title">큰 가전은 무료 방문수거 예약</strong><small data-i18n="appliance.s1.desc">냉장고·세탁기·에어컨·TV 같은 큰 가전이나 작은 가전 5개 이상은 폐가전 무상방문수거를 예약해요(☎1599-0903).</small></span></button></li>
+        <li><button type="button" data-step="1"><span class="eco-num">1</span><span><strong data-i18n="appliance.s1.title">큰 가전은 무료 방문수거 예약</strong><small data-i18n="appliance.s1.desc">냉장고·세탁기·에어컨·31인치 이상 TV 같은 큰 가전이나 작은 가전 5개 이상은 폐가전 무상방문수거를 예약해요(☎1599-0903).</small></span></button></li>
         <li><button type="button" data-step="2"><span class="eco-num">2</span><span><strong data-i18n="appliance.s2.title">약속한 날 무료로 수거</strong><small data-i18n="appliance.s2.desc">예약한 날 집으로 와서 무료로 가져가요.</small></span></button></li>
-        <li><button type="button" data-step="3"><span class="eco-num">3</span><span><strong data-i18n="appliance.s3.title">작은 가전 4개까지는 신고 후 배출</strong><small data-i18n="appliance.s3.desc">구청 홈페이지 ‘대형폐기물 신고’에서 무료로 신고하고, 접수증을 붙여 건물 밖에 내놓아요.</small></span></button></li>
+        <li><button type="button" data-step="3"><span class="eco-num">3</span><span><strong data-i18n="appliance.s3.title">작은 가전 4개까지는 작은 폐가전 수거함에</strong><small data-i18n="appliance.s3.desc">별도의 신고 절차 없이 동 주민센터나 공동주택(아파트) 단지 안에 설치된 작은 폐가전 수거함 안에 넣어요. (수거함 밖에 내놓으면 수거되지 않아요.)</small></span></button></li>
       </ol>
-      <p class="eco-note eco-check" data-check="꼭 확인하세요" data-i18n-attr="data-check:note.check" data-i18n="appliance.note">작은 가전에는 컴퓨터·노트북·휴대폰(충전기)·전자레인지·선풍기·밥솥·헤어드라이어 등이 있어요.</p>
+      <p class="eco-note eco-check" data-check="꼭 확인하세요" data-i18n-attr="data-check:note.check" data-i18n="appliance.note">작은 가전에는 컴퓨터·선풍기·밥솥·공기청정기·31인치 미만 TV·6인용 미만 식기세척기 등이 있어요. (전자레인지·전기오븐·정수기·탈수기는 대형 가전에 포함돼요.)</p>
       <div class="eco-actions">
         <button type="button" class="eco-auto" data-eco-auto data-state="paused"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.5l8.5 5.5L5 13.5z"/></svg><span class="l-pause" data-i18n="lab.pause">일시정지</span><span class="l-play" data-i18n="lab.play">자동 재생</span></button>
         <button type="button" class="action-link" data-eco-next><span data-i18n="lab.next">다음 단계</span></button>
@@ -661,8 +720,8 @@
 <button type="button" class="to-top" data-i18n-attr="aria-label:top.label" aria-label="맨 위로" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 
 <script src="js/config.js?v=20261128b"></script>
-<script src="js/i18n.js?v=20261202a"></script>
+<script src="js/i18n.js?v=20261203a"></script>
 <script src="js/main.js?v=20261130b"></script>
-<script type="module" src="js/eco3d.js?v=20261130c"></script>
+<script type="module" src="js/eco3d.js?v=20261203a"></script>
 </body>
 </html>
