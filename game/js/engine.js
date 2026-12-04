@@ -261,6 +261,7 @@
       <button class="icon-btn" data-a="book" aria-label="${G.t("ui.book")}">${G.ICON.book}</button>
       <button class="icon-btn" data-a="sound" aria-pressed="${G.soundOn}" aria-label="${G.t("ui.sound")}">${G.ICON.sound}</button>
       <button class="icon-btn" data-a="home" aria-label="${G.t("ui.home")}">${G.ICON.home}</button></header>`);
+    if (el.querySelector(".chips").children.length > 1) el.classList.add("chips-row");   // 표시가 둘 이상(러시): 세로 화면에서 표시 줄을 따로 둠(css)
     el.addEventListener("click", function (e) {
       const b = e.target.closest("[data-a]"); if (!b) return;
       const a = b.dataset.a;
@@ -320,7 +321,9 @@
   // 화면 읽기 프로그램에 읽어 줄 말: 말풍선 · 안내문 · 퀴즈 문제와 풀이만 보이지 않는 칸(#live, index.html)에 넣음.
   //   전에는 #app 전체가 aria-live라 러시의 남은 시간(1초마다) · 떠오르는 점수 · 카운트다운까지 바뀔 때마다 읽었음
   const liveEl = document.getElementById("live");
-  G.announce = function (text) { if (liveEl) liveEl.textContent = text; };
+  //   같은 말이 연달아 오면 글자가 바뀌지 않아 다시 읽히지 않으므로, 칸을 비웠다가 다음 프레임에 넣음
+  let liveT = 0;
+  G.announce = function (text) { if (!liveEl) return; cancelAnimationFrame(liveT); liveEl.textContent = ""; liveT = requestAnimationFrame(function () { liveEl.textContent = text; }); };
   G.talk = function (field, who, html, opt) {
     opt = opt || {};
     let el = field.querySelector(".talk");

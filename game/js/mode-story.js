@@ -95,6 +95,7 @@
       if (si >= D.steps.length) return finish();
       const s = D.steps[si++];
       fr.dests.innerHTML = ""; field.querySelectorAll(".item, .prop, .tools, .tool-hint, .cards, .statement, .prompt").forEach((e) => e.remove());
+      field.classList.remove("has-prop");
       if (s.talk) { if (D.sticker) bagProp(); dialog(s.talk, next); }
       else if (s.board) {
         G.prompt(field, G.t(s.board.prompt));
@@ -114,7 +115,7 @@
       p.className = "prop"; ["role", "tabindex", "aria-label"].forEach((a) => p.removeAttribute(a)); p.setAttribute("aria-hidden", "true");
       p.appendChild(G.h(`<span class="fix-sticker">${G.esc(G.t("d6.s"))}</span>`));
       if (!G.REDUCED && si === 1) p.classList.add("slap-in");   // 첫 대화에서만 스티커가 날아와 붙음
-      field.appendChild(p); G.ground(p);
+      field.appendChild(p); G.ground(p); field.classList.add("has-prop");   // 바닥에 봉투가 있는 동안: 큰 말풍선이 봉투를 가리지 않게(css .has-prop)
       const place = function () {
         if (!p.isConnected) return;
         const P = field.clientHeight >= field.clientWidth, tk = field.querySelector(".talk:not(.hide)");
@@ -251,7 +252,7 @@
       G.store.story[D.n] = Math.max(G.store.story[D.n] || 0, s); G.save(); G.sfx("win");
       G.justDone = D.n;   // 날짜 고르기를 열면 이 날 칸에 완료 도장(weekPanel)
       // 별이 하나씩 '쾅'(css .stars-big.stamp, 0.35 · 0.75 · 1.15초): 받은 별마다 소리
-      if (!G.REDUCED) for (let i = 0; i < s; i++) setTimeout(() => G.sfx("step"), 380 + i * 400);
+      if (!G.REDUCED) for (let i = 0; i < s; i++) setTimeout(() => { if (alive) G.sfx("step"); }, 380 + i * 400);   // 그 사이 다른 화면으로 갔으면 소리 내지 않음
       const last = dayIndex === DAYS.length - 1;
       if (last) {
         // 인증서: 학생이 캡처해서 보여 주고 싶은 '증서' — 캐릭터 둘 · 별 · 모은 별 · 날짜
@@ -298,9 +299,10 @@
     const goLabel = goD ? G.t("story.go", { d: goD.quiz ? G.t("story.quiz") : G.t("story.day", { n: goD.n }) }) : G.t("ui.retry");
     const btns = inDay ? [{ label: G.t("ui.close"), primary: true, on: onClose }, { label: G.t("ui.home"), on: () => G.go("title") }]
       : [{ label: goLabel, primary: true, on: () => G.go("story", Math.max(nextI, 0)) }, { label: G.t("ui.home"), on: () => G.go("title") }];
-    if (G.justDone && !G.REDUCED) setTimeout(() => G.sfx("slap"), 380);
+    const stampSfx = !!G.justDone && !G.REDUCED;
     G.justDone = null;
     const ov = G.panel(`${G.ttl("cal", G.t("mode.story"))}<p class="lead">${G.t("story.how")}${inDay ? "" : (G.lang === "zh" ? "" : " ") + G.t("story.any")}</p><ol class="week">${nodes}</ol>`, btns);
+    if (stampSfx) setTimeout(() => { if (ov.isConnected) G.sfx("slap"); }, 380);   // 도장 소리: 그 사이 창이 닫혔으면(다른 날로 감) 내지 않음
     ov.querySelectorAll(".day").forEach((b) => b.addEventListener("click", () => { G.sfx("tap"); G.go("story", +b.dataset.i); }));
     const nb = inDay ? null : ov.querySelector("li.next .day"); if (nb) nb.focus({ preventScroll: true });
     return ov;

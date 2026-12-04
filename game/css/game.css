@@ -859,7 +859,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
   .cards { flex-wrap: nowrap; gap: 6px; padding: 0 8px; }
   .card-drop { width: auto; flex: 1 1 0; min-width: 0; min-height: max(96px, calc(var(--u)*170)); padding: 10px 4px; font-size: .9em; }
   .card-drop.ox { flex: 0 1 40%; }
-  .hud:has(.chips > :nth-child(2)) .chips { order: 9; flex-basis: 100%; justify-content: center; }
+  .hud.chips-row .chips { order: 9; flex-basis: 100%; justify-content: center; }
   .dest .fig > img { width: 100%; height: 100%; object-fit: contain; }
   .dest .cap { white-space: normal; text-align: center; font-size: .7em; padding: .2em .45em; line-height: 1.2; }
   .dest .cap::before { display: none; }
@@ -945,7 +945,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
   .field.scene .talk:not(.mini):not(.slim) .face { width: calc(var(--u)*270); height: calc(var(--u)*350); border-radius: 0; overflow: visible; background: none; box-shadow: none; }
   .field.scene .talk:not(.mini):not(.slim) .face img { object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; animation-name: pvBreath; animation-duration: 3s; filter: drop-shadow(0 8px 14px rgba(11, 46, 34, .28)); }
   .field.scene .talk:not(.mini):not(.slim) .say { margin: 0 0 calc(var(--u)*170) calc(var(--u)*-14); padding: .85em 1.2em; font-size: 1.14em; border-radius: 22px 22px 22px 6px; }
-  .field.scene:has(> .prop) .talk:not(.mini):not(.slim) { max-width: 60%; }   /* 6일째: 오른쪽 바닥의 미수거 봉투(72%)를 말풍선이 가리지 않게 */
+  .field.scene.has-prop .talk:not(.mini):not(.slim) { max-width: 60%; }   /* 6일째: 오른쪽 바닥의 미수거 봉투(72%)를 말풍선이 가리지 않게 */
 }
 /* 방: 2일째 아침(서늘한 빛 · 창가에만 옅은 햇살) · 3일째 한낮(밝고 흰 빛 · 파란 창밖) · 4일째 저녁(위 규칙) */
 .room-light[data-time="morning"] .wtint { background: linear-gradient(180deg, rgba(120, 180, 255, .6), rgba(255, 225, 200, .35)); }

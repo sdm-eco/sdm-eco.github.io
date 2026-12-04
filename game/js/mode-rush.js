@@ -40,11 +40,10 @@
       if (ending) return;
       const tip = S.review.length ? S.review[S.review.length - 1].id : POOL[Math.floor(Math.random() * POOL.length)][0];
       const stk = Array.from({ length: MAX_STICKERS }, (_, i) => `<i class="${i < S.stickers ? "on" : ""}"></i>`).join("");
-      const num = (n) => n.toLocaleString(G.lang === "zh" ? "zh-CN" : G.lang);
       G.panel(`<img class="pz-face" src="${G.face("girl-laugh")}" alt="">
         ${G.ttl("pause", G.t("ui.paused"))}
         <div class="pz-stats">
-          <div><span class="ic">${G.ICON.star}</span><span class="k">${G.t("ui.score")}</span><b>${num(S.score)}</b></div>
+          <div><span class="ic">${G.ICON.star}</span><span class="k">${G.t("ui.score")}</span><b>${S.score}</b></div>
           <div><span class="ic">${G.ICON.bolt}</span><span class="k">${G.t("ui.combo")}</span><b>${S.combo}</b></div>
           <div><span class="ic t">${G.ICON.clock}</span><span class="k">${G.t("ui.time")}</span><b>${Math.max(0, Math.ceil(S.time))}<small>${G.t("ui.sec")}</small></b></div>
           <div><span class="stickers" aria-hidden="true">${stk}</span><span class="k">${G.t("ui.stickers")}</span><b>${S.stickers}<small>/${MAX_STICKERS}</small></b></div>
