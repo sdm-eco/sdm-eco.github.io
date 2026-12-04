@@ -13,7 +13,7 @@ window.SITE_CONFIG = {
     //   자막은 영상 속 글자와 같은 모양으로 영상 위에 그림(main.js drawSubs). 파일의 <c.hl>은 연두색 핵심어, <c.note>는 화면 글자 설명
     // 소리는 완성본의 70%로 줄여 넣음(-3.1dB, 예전 파일과 같게). 파일을 바꾸면 ?v= 값을 올릴 것(브라우저가 예전 파일을 쓰지 않게)
     { src: "media/ep1.mp4?v=20261128b", poster: "",
-      captions: { ko: "media/ep1.ko.vtt?v=20261126a", zh: "media/ep1.zh.vtt?v=20261203b", en: "media/ep1.en.vtt?v=20261203d", vi: "media/ep1.vi.vtt?v=20261203e" } },
+      captions: { ko: "media/ep1.ko.vtt?v=20261126a", zh: "media/ep1.zh.vtt?v=20261203b", en: "media/ep1.en.vtt?v=20261204a", vi: "media/ep1.vi.vtt?v=20261203e" } },
     // 2편 실전편(12/03 v20 — 새 봉투 디자인 · 페트병은 뚜껑 없이 찌그러뜨린 뒤 뚜껑 닫기 · 효과음 정리 · 0:19 여학생이 든 손을 바른 왼손으로 · 0:05 방 장면의 동그라미 → 화살표
     //   · 구청 11/27 · 11/28 의견: 캔류 수거함 하늘색 · 소형 가전 다섯 가지 · 끝 화면 '제작 | 문의' 한 줄 · 깨진 유리 음성 '…감싼 후 일반 종량제봉투나 불연성 특수규격 마대 봉투에'
     //   · 구청 12월 의견(2:18 ~ 2:25 폐가전): 전자레인지(대형 가전) → 공기청정기 · '5개 미만은 주민센터 또는 아파트 단지 내 설치된 중·소형폐가전 수거함'): 720p · 3분 12초 · 29MB. 화면 글자는 한국어
@@ -21,7 +21,7 @@ window.SITE_CONFIG = {
     //   중국어 · 영어는 검수 · 검토 반영(12/03), 베트남어는 다듬은 상태로 검수 예정. 검수본이 오면 VTT를 고치고 ?v= 값을 올릴 것
     //   소리는 1편과 같게 완성본의 70%(-3.1dB, -19.3 LUFS). 한국어 자막은 v19와 같아 그대로(?v=20261128b)
     { src: "media/ep2.mp4?v=20261203a", poster: "",
-      captions: { ko: "media/ep2.ko.vtt?v=20261128b", zh: "media/ep2.zh.vtt?v=20261203b", en: "media/ep2.en.vtt?v=20261203d", vi: "media/ep2.vi.vtt?v=20261203e" } }
+      captions: { ko: "media/ep2.ko.vtt?v=20261128b", zh: "media/ep2.zh.vtt?v=20261203b", en: "media/ep2.en.vtt?v=20261204a", vi: "media/ep2.vi.vtt?v=20261203e" } }
   ],
   game: {
     // 게임 주소: 이 사이트 안의 game/ 폴더(분리배출 러시 · 서대문 새내기 일주일 두 가지)
