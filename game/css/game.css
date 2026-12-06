@@ -837,12 +837,13 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 @keyframes rise { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, -60px); } }
 @keyframes pulse { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
-/* 동작 줄이기: 끝이 '사라짐'인 알림(시작 카운트다운 · 떠오르는 점수 · 콤보 숫자)은 위 규칙(0.01ms)대로면 뜨자마자 사라져 아예 안 보임
+/* 동작 줄이기: 끝이 '사라짐'인 알림(시작 카운트다운 · 떠오르는 점수 · 콤보 숫자 · 연속 정답 띠)은 위 규칙(0.01ms)대로면 뜨자마자 사라져 아예 안 보임
    → 움직임 없이 제시간만큼 보였다가 사라지게(선택자가 더 구체적이라 위 규칙을 이김). 점수는 rise가 하던 가운데 맞춤을 직접 */
 @media (prefers-reduced-motion: reduce) {
   .countdown b { animation: calmShow .7s linear both !important; }
   .float { transform: translate(-50%, 0); animation: calmShow .9s linear forwards !important; }
   .combo-pop.on { animation: calmShow .95s linear both !important; }
+  .streak { animation: calmShow 1.8s linear forwards !important; }
 }
 @keyframes calmShow { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
 @media (orientation: portrait) {

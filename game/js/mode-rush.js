@@ -134,7 +134,7 @@
       if (G.fits(st.id, did) && st.prepped) {
         st.gone = true;
         G.flyTo(from || st.el.getBoundingClientRect(), st.el.querySelector("img").src, target, DEST[did].color);
-        st.el.classList.add("gone"); setTimeout(() => st.el.remove(), 300);
+        st.el.classList.remove("drop-in"); st.el.classList.add("gone"); setTimeout(() => st.el.remove(), 300);   // 등장 움직임(.drop-in)이 남아 있으면 사라짐을 덮음
         S.combo++; S.ok++; S.best = Math.max(S.best, S.combo);
         const pts = (100 + Math.min(S.combo, 20) * 10) * (S.fever ? 2 : 1) * (st.gold ? 3 : 1);
         S.score += pts; G.countTo(v("score"), S.score, 450); G.flash(v("score").parentElement, "bump");
@@ -158,7 +158,7 @@
     }
     function eject(st) {
       st.gone = true; G.clearSelected();
-      st.el.classList.add("eject"); setTimeout(() => st.el.remove(), 700);
+      st.el.classList.remove("drop-in"); st.el.classList.add("eject"); setTimeout(() => st.el.remove(), 700);   // .drop-in이 남아 있으면 튕겨 나가는 움직임을 덮음
     }
     // 미수거 스티커가 화면에 '찰싹' 붙었다가 머리 막대의 스티커 칸으로 날아감
     function slap() {

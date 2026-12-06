@@ -9,7 +9,7 @@
 // 3D와 달리 Three.js·WebGL이 필요 없어 빨리 뜨고, 드래그 회전은 없음
 import { marksReady } from "./eco2d-util.js?v=20261116c";
 const W = 820, H = 760; // 설계 크기: 장면은 이 안에 그리고, 화면 칸에 맞춰 비율을 지켜 줄이거나 늘림 (아래쪽 맞춤)
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const motion = matchMedia("(prefers-reduced-motion: reduce)"); // 방문 중에 설정을 바꿔도 따르도록 그때그때 읽음
 
 function loadImages(map) {
   const out = {};
@@ -45,7 +45,7 @@ export async function create2DView(stage, canvas, def, opts) {
     shown = n;
   }
   function goTo(n, instant) {
-    if (instant || reduced || n < shown) { snap(n); return; }
+    if (instant || motion.matches || n < shown) { snap(n); return; }
     // 여러 단계를 건너뛰면(예: 1단계에서 3단계를 누름) 바로 앞 단계(2단계) 모습으로 곧장 바꾸고 마지막 단계(2→3) 움직임만 보여 줌
     //   (구청 요청: 예전에는 1→2, 2→3 움직임을 차례로 모두 보여 줌). 한 단계씩 넘어가면(자동 진행·다음 단계 버튼) 지금처럼 이어서 움직임
     if (n > shown + 1) snap(n - 1);
@@ -130,6 +130,9 @@ export async function create2DView(stage, canvas, def, opts) {
   // 언어를 바꾸면(i18n.js가 <html lang>을 바꿈) 장면 속 글자도 새 언어로
   const langWatch = new MutationObserver(function () { if (!running) redraw(); });
   langWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  // 움직이는 중에 움직임 줄이기를 켜면 남은 움직임을 버리고 그 단계의 완성 모습으로
+  function calm() { if (motion.matches && (active || queue.length)) { snap(shown); if (!running) redraw(); } }
+  motion.addEventListener("change", calm);
   resize();
 
   return {
@@ -139,6 +142,7 @@ export async function create2DView(stage, canvas, def, opts) {
       sizer.disconnect();
       watcher.disconnect();
       langWatch.disconnect();
+      motion.removeEventListener("change", calm);
       document.removeEventListener("visibilitychange", start);
     },
     busy: function () {

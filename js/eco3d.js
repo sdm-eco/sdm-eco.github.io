@@ -19,7 +19,7 @@ import appliance from "./scene-appliance2d.js?v=20261203a";
 import plastic from "./scene-plastic2d.js?v=20261203a";
 import styro from "./scene-styro2d.js?v=20261203a";
 import confuse from "./scene-confuse2d.js?v=20261130a";
-import { create2DView } from "./eco2d.js?v=20261130b";
+import { create2DView } from "./eco2d.js?v=20261206b";
 import { sfx } from "./eco3d-sound.js?v=20261129a";
 
 // 품목별 장면 (scene-*2d.js, eco2d.js 형식)
