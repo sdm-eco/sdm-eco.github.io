@@ -278,7 +278,8 @@
   function setupBlink() {
     var imgs = document.querySelectorAll("img[data-blink]");
     if (!imgs.length || !("IntersectionObserver" in window)) return;
-    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // 움직임 줄이기: 방문 중에 켜고 꺼도 따름(전에는 처음에 한 번만 확인)
+    var calm = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
     imgs.forEach(function (img) {
       var open = img.getAttribute("src");
       var frames = img.dataset.blink.split(" ");
@@ -298,9 +299,9 @@
       }
       function schedule() {
         clearTimeout(timer);
-        if (!ready || !visible || document.hidden) return;
+        if (!ready || !visible || document.hidden || calm.matches) return;
         timer = setTimeout(function () {
-          if (!visible || document.hidden) return;
+          if (!visible || document.hidden || calm.matches) return;
           blinkOnce(function () {
             if (Math.random() < 0.2) setTimeout(function () { blinkOnce(schedule); }, 140);
             else schedule();
@@ -312,6 +313,7 @@
         if (visible) { preload(); schedule(); } else { clearTimeout(timer); set(open); }
       }, { rootMargin: "200px" }).observe(img);
       document.addEventListener("visibilitychange", schedule);
+      if (calm.addEventListener) calm.addEventListener("change", schedule);
     });
   }
 

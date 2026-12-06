@@ -32,7 +32,13 @@
       if (ending) return;
       if (counting && p) { clearInterval(S.cd); counting = false; cdHeld = true; const c = field.querySelector(".countdown"); if (c) c.remove(); return; }
       if (cdHeld && !p) { cdHeld = false; begin(); return; }
-      if (running) { paused = p; field.classList.toggle("halt", p); if (!p) S.last = performance.now(); if (p) G.music.stop(true); else G.music.resume(); }
+      if (running) {
+        paused = p; field.classList.toggle("halt", p);
+        // 멈춘 동안에는 프레임을 돌리지 않고, 계속할 때 한 번만 다시 예약
+        cancelAnimationFrame(S.raf);
+        if (!p) { S.last = performance.now(); S.raf = requestAnimationFrame(loop); }
+        if (p) G.music.stop(true); else G.music.resume();
+      }
     }
     // 멈춤 창(11/28, ChatGPT 시안): '잠깐 멈춤' · 지금 상태 4칸(점수 · 콤보 · 남은 시간 · 미수거 스티커) · 캐릭터 팁 · 계속하기 크게
     //   팁: 이번 판에 틀린 품목이 있으면 마지막으로 틀린 것, 없으면 러시에 나오는 품목 하나의 버리는 법(why.*)
@@ -171,9 +177,9 @@
       }, 760);
     }
     function loop(now) {
+      if (paused) return;   // 멈춤: 다음 프레임을 예약하지 않음(onPause가 계속할 때 다시 예약)
       S.raf = requestAnimationFrame(loop);
-      if (paused) { S.last = now; return; }
-      const dt = Math.min(0.05, (now - S.last) / 1000); S.last = now;
+      const dt = Math.max(0, Math.min(0.05, (now - S.last) / 1000)); S.last = now;
       S.time -= dt; S.elapsed += dt;
       const k = Math.min(1, S.elapsed / TIME);
       const dusk = Math.round(k * 100) / 100;                              // 배경 하늘: 1%씩 바뀔 때만 갱신

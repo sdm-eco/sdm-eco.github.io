@@ -7,10 +7,12 @@
   // ---------- 저장(이 기기에만, 개인정보 없음) ----------
   const KEY = "sdm-hero-v1";
   let store = {};
-  try { store = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { store = {}; }
+  // 저장값이 망가져 객체가 아닌 값(true · 문자열 · 배열)이면 빈 객체로: 그대로 쓰면 store.story가 없어 새내기 일주일 날짜 고르기에서 빈 화면이 됨
+  const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+  try { store = obj(JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { store = {}; }
   G.save = function () { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
   G.store = store;
-  store.book = store.book || {}; store.story = store.story || {};
+  store.book = obj(store.book); store.story = obj(store.story);
 
   // ---------- 언어 ----------
   const qs = new URLSearchParams(location.search);
@@ -644,7 +646,8 @@
     const el = src.el;
     let start = null, ghost = null, hot = null, offX = 0, offY = 0, pid = null;
     el.addEventListener("pointerdown", function (e) {
-      if (e.button > 0 || (src.can && !src.can())) return;
+      // start: 이미 다른 손가락으로 잡고 있으면 무시(두 번째 손가락이 pid를 덮어써 첫 손가락을 떼도 끌던 그림이 남았음)
+      if (start || e.button > 0 || (src.can && !src.can())) return;
       start = { x: e.clientX, y: e.clientY }; pid = e.pointerId;
       try { el.setPointerCapture(pid); } catch (err) {}
     });
@@ -687,7 +690,13 @@
       G.app.querySelectorAll(".drop-target").forEach((t) => { if (accepts(t, src.kind) && t !== el) t.classList.add("sel-target"); });
     }
     el.addEventListener("pointerup", end);
-    el.addEventListener("pointercancel", function () { G.app.classList.remove("drag-item"); if (ghost) { ghost.remove(); ghost = null; el.classList.remove("dragging"); } if (hot) hot.classList.remove("hot", "tool-hot"); start = null; hot = null; });
+    // 끌기가 끊김(취소 · 붙잡기 풀림): 놓기 없이 정리. 정상으로 뗐을 때는 end가 먼저 start를 비워 아무 일도 하지 않음
+    function cancel(e) {
+      if (!start || e.pointerId !== pid) return;
+      G.app.classList.remove("drag-item"); if (ghost) { ghost.remove(); ghost = null; el.classList.remove("dragging"); } if (hot) hot.classList.remove("hot", "tool-hot"); start = null; hot = null;
+    }
+    el.addEventListener("pointercancel", cancel);
+    el.addEventListener("lostpointercapture", cancel);
     el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(); } });
   };
   // 받는 곳: 고른 품목이 있을 때 누르면 놓기

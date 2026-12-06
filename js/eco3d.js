@@ -27,7 +27,15 @@ const SCENES = {
   pet: pet, food: food, general: general, bulky: bulky, can: can, vinyl: vinyl, carton: carton, medicine: medicine, battery: battery,
   glass: glass, paper: paper, appliance: appliance, confuse: confuse, plastic: plastic, styro: styro
 };
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// 움직임 줄이기 설정: 페이지를 열어 둔 채 바꿔도 따르도록 그때그때 읽음(전에는 처음 값만 기억해, 방문 중에 켜도 자동 진행 · 카드 미리보기가 계속됐음)
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+// 움직임 줄이기가 꺼질 때까지 기다림(꺼져 있으면 바로)
+function motionOk() {
+  if (!motion.matches) return Promise.resolve();
+  return new Promise(function (resolve) {
+    motion.addEventListener("change", function on() { if (!motion.matches) { motion.removeEventListener("change", on); resolve(); } });
+  });
+}
 
 document.querySelectorAll("[data-eco-lab]").forEach(initLab);
 document.querySelectorAll("[data-eco-loop]").forEach(initLoop);
@@ -121,7 +129,7 @@ function initLab(lab) {
     btn.addEventListener("click", function () { setPlaying(false); setStep(Number(btn.dataset.step)); });
   });
   next.addEventListener("click", function () { setPlaying(false); setStep(Math.min(step + 1, last)); });
-  reset.addEventListener("click", function () { setStep(0); setPlaying(!reduced); });
+  reset.addEventListener("click", function () { setStep(0); setPlaying(!motion.matches); });
   // 장면 불러오기·반납: 지금 보이는 품목만 그리고, 안 보이게 되면(창을 닫거나 다른 품목) 그리기를 멈춤
   function load() {
     if (view || cancelMount) return;
@@ -139,11 +147,13 @@ function initLab(lab) {
     stage.classList.remove("is-ready");
   }
   if (auto) {
-    auto.hidden = reduced;
+    auto.hidden = motion.matches;
     auto.addEventListener("click", function () { setPlaying(auto.dataset.state !== "playing"); });
+    // 보는 중에 움직임 줄이기를 켜면 자동 진행을 멈추고 단추를 숨김(끄면 단추만 다시 보임)
+    motion.addEventListener("change", function () { auto.hidden = motion.matches; if (motion.matches) setPlaying(false); });
   }
   // 열 때마다(품목을 바꿔 보일 때도) 1단계부터 자동 진행
-  function start() { load(); setStep(0); setPlaying(!reduced); }
+  function start() { load(); setStep(0); setPlaying(!motion.matches); }
   function stop() { setPlaying(false); unload(); }
   lab.addEventListener("eco:start", start);
   lab.addEventListener("eco:stop", stop);
@@ -218,17 +228,22 @@ function initLoop(stage) {
     marks.forEach(function (m) { m.classList.toggle("is-on", Number(m.dataset.ecoMark) === n); });
   }
   // 단계 움직임이 끝나기를 기다림: 보이는 동안은 0.1초마다 확인. 미리보기가 화면 밖이거나 탭이 가려져 있으면 장면이 멈춰 busy()가 끝나지 않으므로
-  //   그동안은 1초마다만 확인(예전에는 화면 밖에서도 카드 4개가 초당 40번쯤 타이머를 깨움). 한계: 다시 보일 때 다음 단계가 최대 1초 늦게 이어짐
-  let seen = true;
-  new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; }).observe(stage);
-  async function settle(view) { while (view.busy()) await wait(seen && !document.hidden ? 100 : 1000); }
+  //   그동안은 타이머 없이 다시 보일 때까지 기다림(전에는 1초마다 깨어나 확인했음)
+  let seen = true, wake = null;
+  function poke() { if (wake && seen && !document.hidden) { const w = wake; wake = null; w(); } }
+  new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; poke(); }).observe(stage);
+  document.addEventListener("visibilitychange", poke);
+  function shown() { return seen && !document.hidden ? Promise.resolve() : new Promise(function (r) { wake = r; }); }
+  async function settle(view) { while (view.busy()) { await shown(); await wait(100); } }
 
   mount(stage, canvas, def, { interactive: false, zoom: Number(stage.dataset.ecoZoom) || 1 }, async function (view) {
     view.goTo(0, true);
-    if (reduced) return;
+    await motionOk();
     await wait(1200);
     for (;;) {
       for (let s = 1; s < def.states.length; s++) {
+        // 움직임 줄이기가 켜지면 처음 모습으로 멈춰 두고, 꺼지면 처음부터 다시
+        if (motion.matches) { view.goTo(0, true); mark(0); await motionOk(); s = 1; }
         mark(s);
         view.goTo(s);
         await settle(view);
