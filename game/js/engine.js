@@ -742,7 +742,7 @@
       // 준비할 단계: '준비' 글자 + 단계 수만큼 점(한 단계 끝날 때마다 하나씩 채움)
       if (st.need && opt.tools) el.appendChild(G.h(`<span class="badge prep" title="${G.esc(G.t("ui.prep"))} ${st.need}"><em>${G.esc(G.t("ui.prep"))}</em>${"<i></i>".repeat(st.need)}</span>`));
       field.appendChild(el); st.el = el; ctx.els.push(st);
-      if (opt.ground != null) G.ground(el);
+      if (opt.ground != null) { G.ground(el); G.footOf(el.querySelector("img").src, () => setTimeout(layout, 0)); }   // 물건 폭을 잰 뒤 다시 놓음(groundLayout)
       G.draggable({ el: el, kind: "item", onDrop: (target, from) => dropItem(st, target, from), can: () => !ctx.done });
       G.dropTarget(el);
       if (opt.decorate) opt.decorate(st);
@@ -799,11 +799,17 @@
       const gY = G.groundY(field, opt.ground);
       const feetBot = bottom - tagH - 6, feetTop = Math.min(Math.max(gY + 8, top + 40), feetBot - 20);
       const maxW = Math.max.apply(null, all.map((s) => s.w0)) * u;
+      // 칸 폭은 그림 상자가 아니라 그림 속 실제 물건 폭(투명 여백을 뺀 곳, footOf)에 맞춤: 페트병처럼 좁은 물건은 상자의 40%쯤만 차지해
+      //   상자를 칸에 맞추면 좁은 휴대폰(한 줄 4칸)에서 물건이 아주 작게 보였음. 상자끼리는 칸의 1.3배까지만 겹치게 함(물건 가운데를 누르면 그 물건만 잡히게)
+      const fracOf = (st) => { const im = st.el.querySelector("img"), r = im && FOOT[im.src]; return r ? r.r - r.l : 0.8; };
+      const maxC = Math.max.apply(null, all.map((st) => st.w0 * fracOf(st))) * u;
+      const bh = tray ? 20 : 0;   // '준비' 딱지는 물건 위에 올려 붙임(.badge-up, 물건 윗부분을 가리지 않게) → 그 높이만큼 위를 비움
+      const feet1 = feetTop + (feetBot - feetTop) * 0.6;   // 한 줄일 때 발 자리
       let best = null; const cand = [];
       // 한 줄에 둘 이상(한 줄로 세로로 쌓으면 서로 겹쳐 보임), 줄 사이가 좁으면 품목을 줄여 앞뒤 줄이 크게 겹치지 않게
       for (let c = Math.min(2, n); c <= n; c++) {
         const r = Math.ceil(n / c), cw = (right - left) / c, gap = r > 1 ? (feetBot - feetTop) / (r - 1) : 0;
-        const s = Math.min(cw * 0.86, (feetTop - top) / 0.95, r > 1 ? gap * 1.4 : Infinity, maxW * 1.5);
+        const s = Math.min(cw * 0.86 * maxW / maxC, cw * 1.3, ((r > 1 ? feetTop : feet1) - top - bh) / 0.95, r > 1 ? gap * 1.4 : Infinity, maxW * 1.5);
         cand.push({ s, c, r, cw, gap });
       }
       // 크기가 비슷하면(가장 큰 것의 80% 이상) 줄 수가 적은 쪽: 앞줄 물건이 뒷줄 물건과 이름표를 가리지 않게
@@ -815,9 +821,9 @@
         const depth = r > 1 ? 0.86 + 0.14 * ri / (r - 1) : 1;
         const wk = Math.max(st.w0 * k * depth, 46 / u); st.el.style.setProperty("--w", wk.toFixed(1));
         const x = left + best.cw * (ci + 0.5 + (c - inRow) / 2) + st.j[0] * best.cw * 0.05;
-        const y = r > 1 ? feetTop + best.gap * ri : feetTop + (feetBot - feetTop) * 0.6;
+        const y = r > 1 ? feetTop + best.gap * ri : feet1;
         st.el.style.left = (x / f.width * 100).toFixed(2) + "%"; st.el.style.top = (y / f.height * 100).toFixed(2) + "%";
-        st.el.style.zIndex = 2 + ri;
+        st.el.style.zIndex = 2 + ri; st.el.classList.toggle("badge-up", !!tray);
       });
     }
     G.onFieldResize(field, layout);
