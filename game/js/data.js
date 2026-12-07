@@ -14,14 +14,14 @@
     carton:    { img: "item/carton/bin.webp", grp: "recycle", color: "#f5bf3a", mark: "carton", plate: [139, 140, 161, 86, 361, 440] },
     glass:     { img: "item/glass/bin.webp", grp: "recycle", color: "#6fae58", mark: "glass", plate: [140, 140, 159, 86, 361, 440] },
     // 플라스틱 수거함: 홈페이지 플라스틱 장면과 같은 그림(페트병 수거함의 색만 보라로). 색 있는 페트병은 투명 페트병이 아니라 여기로
-    plastic:   { img: "item/new/plasticbin.webp", grp: "recycle", color: "#7b68c8", text: "plate.plastic", plate: [140, 139, 162, 87, 362, 440] },
+    plastic:   { img: "item/new/plasticbin.webp", grp: "recycle", color: "#7b68c8", mark: "plastic", plate: [140, 139, 162, 87, 362, 440] },
     sack:      { img: "item/new/ppsack.webp", grp: "special", color: "#9ba7ad", text: "plate.sack", plate: [80, 170, 190, 110, 343, 440] },
     medicine:  { img: "item/medicine/bin.webp", grp: "special", color: "#3c8a4a", text: "plate.medicine", plate: [113, 198, 146, 78, 300, 480] },
     battery:   { img: "item/battery/bin.webp", grp: "special", color: "#e0558f" },
     clothes:   { img: "item/new/clothesbin.webp", grp: "special", color: "#4f9a6a", text: "plate.clothes", plate: [101, 179, 130, 89, 271, 440] },
     bulky:     { img: "cat/bulky.webp", grp: "special", color: "#c25a5a", sticker: true },
     // 폐가전 수거함(중소형 폐가전 이동식 수거함, 구청 의견): 선풍기 같은 작은 가전을 넣는 곳. 그림은 실제 수거함처럼 X자 틀 + 하늘색 판
-    ebin:      { img: "item/new/ebin.webp", grp: "special", color: "#4aa8e0", text: "plate.ebin", plate: [41, 192, 206, 76, 353, 440] },
+    ebin:      { img: "item/new/ebin.webp?v=20261207a", grp: "special", color: "#4aa8e0", text: "plate.ebin", plate: [41, 192, 206, 76, 353, 440] },
     appliance: { phone: true, grp: "special", color: "#e0558f" }
   };
 

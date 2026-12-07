@@ -5,7 +5,7 @@
 // 단계 값은 3D 장면(scene-medicine.js)과 같아 효과음 순간도 같게 맞춤
 import { clamp01, smooth, easeInOut, backOut, lerp, bounceDrop, wobble } from "./eco3d-util.js?v=20261114b";
 import { sfx, hit } from "./eco3d-sound.js?v=20261129a";
-import { put, shadow as shade, binLabel } from "./eco2d-util.js?v=20261116c";
+import { put, shadow as shade, binLabel } from "./eco2d-util.js?v=20261207a";
 
 const D = "img/scene/medicine/";
 // 그림 조각 크기(장면에 그대로 1:1로 씀)와 그 안의 위치

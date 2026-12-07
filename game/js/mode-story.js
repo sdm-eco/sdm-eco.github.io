@@ -148,7 +148,7 @@
     function choice(c, done) {
       const tk = field.querySelector(".talk"); if (tk) tk.classList.add("hide");   // 앞 단계 말풍선이 카드를 가리지 않게
       G.prompt(field, G.t(c.prompt));
-      const tok = G.itemEl(c.token, { tag: true });
+      const tok = G.itemEl(c.token, { tag: true }); tok.classList.add("choice-tok");
       tok.style.left = "50%"; tok.style.top = "36%"; tok.style.transform = "translate(-50%,-50%)"; tok.dataset.w0 = tok.style.getPropertyValue("--w");
       if (c.token === "bagmixed") tok.appendChild(G.h(`<span class="fix-sticker">${G.t("d6.s")}</span>`));
       field.appendChild(tok);
@@ -238,7 +238,9 @@
         const side = off === m && innerWidth > innerHeight;
         if (isItem) mid.style.left = side ? "76%" : "50%"; else cards.style.justifyContent = side ? "flex-end" : "";
         const room = f.height - off - ch - 10 - top;
-        if (isItem) { const w = Math.max(46 / u, Math.min(w0, (room - 26) / u)); mid.style.setProperty("--w", w.toFixed(1)); }
+        // 세로 화면(휴대폰)은 놀이판이 좁아 설계 크기대로면 봉투가 너무 작음(구청 v0.9 의견) → 놀이판 폭의 42%까지 키움
+        const cap = isItem && innerHeight >= innerWidth ? Math.max(w0, f.width * 0.42 / u) : w0;
+        if (isItem) { const w = Math.max(46 / u, Math.min(cap, (room - 26) / u)); mid.style.setProperty("--w", w.toFixed(1)); }
         const h = isItem ? mid.offsetHeight + 24 : mid.offsetHeight;
         const y = top + Math.max(0, (room - h) / 2) + (isItem ? mid.offsetHeight / 2 : mid.offsetHeight / 2);
         mid.style.top = y + "px";

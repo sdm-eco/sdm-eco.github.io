@@ -4,7 +4,7 @@
 // 그림: img/scene/plastic/*.webp (샴푸 통 · 펌프 · 식품 용기 · 초록 페트병 · 수거함). 수거함은 페트병 수거함 그림의 색만 바꾼 것(보라)
 import { clamp01, smooth, easeInOut, lerp, tiltCurve, wobble, bounceDrop } from "./eco3d-util.js?v=20261114b";
 import { sfx, hit } from "./eco3d-sound.js?v=20261129a";
-import { put, shadow as shade, dropsEmit, dropsDraw, binLabelOn, clipBelowRim } from "./eco2d-util.js?v=20261116c";
+import { put, shadow as shade, dropsEmit, dropsDraw, binLabelOn, clipBelowRim } from "./eco2d-util.js?v=20261207a";
 
 const D = "img/scene/plastic/";
 // 그림 조각 원래 크기. PUMP.cap = 펌프 그림 위에서 나사 뚜껑 아랫선까지, BOTTLE.neck = 통 그림 위에서 나사 입구 아랫선까지

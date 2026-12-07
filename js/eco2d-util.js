@@ -93,10 +93,11 @@ export function fitText(ctx, text, cx, cy, maxW, size, weight, color) {
 // 분리배출 표시 (구청 2차 의견 2-8 '재활용 마크를 정확하게'): 한국환경공단이 배포하는 공식 도안 파일을 그대로 씀
 //  - img/scene/common/mark-*.svg: 한국환경공단 분리배출표시제도 '재질별 분리배출표시 기본도안' ai 파일의 벡터를 그대로 옮긴 것(모양·색 그대로)
 //  - 페트는 '무색페트', 캔은 '캔류 · 알미늄'(공식 도안은 캔류 아래에 재질을 씀), 우유팩 같은 살균팩은 '일반팩', 유리는 '유리'
+//  - 플라스틱은 mark-plastic.svg: 공식 기본 모양에 색을 파랑(플라스틱)으로, 가운데 '플라스틱' 글자는 글꼴로 씀(구청 v0.9 의견: 플라스틱 수거함에 재활용 마크)
 //  - 공용 재활용 수거함(재활용품)은 mark-recycle.svg: 초록 '일반팩' 도안에서 가운데 재질 글자만 뺀 것(화살표 모양·색 그대로)
 //  - 이 파일은 페이지를 열 때 eco3d.js와 함께 불러오므로 여기서 미리 받아 두면 수거함이 나올 때는 이미 받아져 있음
 const MARK = {};
-[["item.pet", "pet"], ["item.can", "can"], ["item.glass", "glass"], ["item.carton", "carton"], ["cat.recycle", "recycle"]].forEach(function (p) {
+[["item.pet", "pet"], ["item.can", "can"], ["item.glass", "glass"], ["item.carton", "carton"], ["item.plastic", "plastic"], ["cat.recycle", "recycle"]].forEach(function (p) {
   const im = new Image();
   im.src = "img/scene/common/mark-" + p[1] + ".svg";
   MARK[p[0]] = im;

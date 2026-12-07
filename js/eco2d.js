@@ -7,7 +7,7 @@
 //    화면 밖에서 들어오는 것(수거함 · 수도꼭지 · 트럭)은 대기 자리에 이 값을 더해야 화면 안에서 불쑥 나타나지 않음
 //  - 돌려주는 view: goTo(n, instant), busy(), destroy() — eco3d.js의 initLab이 쓰는 것과 같음
 // 3D와 달리 Three.js·WebGL이 필요 없어 빨리 뜨고, 드래그 회전은 없음
-import { marksReady } from "./eco2d-util.js?v=20261116c";
+import { marksReady } from "./eco2d-util.js?v=20261207a";
 const W = 820, H = 760; // 설계 크기: 장면은 이 안에 그리고, 화면 칸에 맞춰 비율을 지켜 줄이거나 늘림 (아래쪽 맞춤)
 const motion = matchMedia("(prefers-reduced-motion: reduce)"); // 방문 중에 설정을 바꿔도 따르도록 그때그때 읽음
 

@@ -5,8 +5,8 @@
 // 휴대폰·손가락 그리기는 대형 폐기물 장면(scene-bulky2d.js)의 것을 같이 씀
 import { clamp01, smooth, easeInOut, backOut, lerp, bounceDrop, wobble } from "./eco3d-util.js?v=20261114b";
 import { sfx, hit } from "./eco3d-sound.js?v=20261129a";
-import { put, shadow as shade, fitText } from "./eco2d-util.js?v=20261116c";
-import { rr, PHONE, drawPhone, screenTop, doneScreen, tapFinger } from "./scene-bulky2d.js?v=20261129a";
+import { put, shadow as shade, fitText, t } from "./eco2d-util.js?v=20261207a";
+import { rr, PHONE, drawPhone, screenTop, doneScreen, tapFinger } from "./scene-bulky2d.js?v=20261207a";
 
 const D = "img/scene/appliance/";
 const TAU = Math.PI * 2;
@@ -15,7 +15,7 @@ const FRIDGE = { w: 179, h: 337 };
 const KETTLE = { w: 220, h: 260 };
 const FAN = { w: 203, h: 320 };
 const DRYER = { w: 190, h: 170 };
-const BIN = { w: 353, h: 440, mouth: 70 };   // 작은 폐가전 수거함. mouth: 그림 위에서 자루 입구(앞판 윗선)까지
+const BIN = { w: 353, h: 440, mouth: 70, label: { x: 41, y: 192, w: 206, h: 76 } };   // 작은 폐가전 수거함. mouth: 그림 위에서 자루 입구(앞판 윗선)까지
 
 // 장면 배치 (설계 크기 820×760 기준, eco2d.js)
 const GY = 700;                 // 바닥선
@@ -43,7 +43,7 @@ export default {
     { book: 1, pickup: 1, small: 1 }
   ],
   moves: [null, [["book", 2.4]], [["pickup", 3.0]], [["small", 4.2]]],
-  images: { fridge: D + "fridge.webp", kettle: D + "kettle.webp", fan: D + "fan.webp", dryer: D + "dryer.webp?v=20261115b", bin: D + "bin.webp" },
+  images: { fridge: D + "fridge.webp", kettle: D + "kettle.webp", fan: D + "fan.webp", dryer: D + "dryer.webp?v=20261115b", bin: D + "bin.webp?v=20261207a" },
   draw: draw
 };
 
@@ -141,6 +141,13 @@ function draw(ctx, v, s) {
     if (sp > 0.3) {
       shade(ctx, bx, GY, bw * 1.05, binIn);
       put(ctx, img.bin, bx, GY, bw, bh, { sy: bsy });
+      // 앞판 흰 칸의 이름(구청 v0.9 의견: 글씨가 빠져 있음). 통과 함께 출렁이게 같은 눌림(bsy)을 씌워 그림. 줄 나눔은 문구의 \n
+      const names = t("appliance.bin").split("\n"), lh = BIN.label.h * KB * 0.4;
+      ctx.save(); ctx.translate(bx, GY); ctx.scale(1, bsy);
+      names.forEach(function (line, i) {
+        fitText(ctx, line, -bw / 2 + (BIN.label.x + BIN.label.w / 2) * KB, -bh + (BIN.label.y + BIN.label.h / 2) * KB + (i - (names.length - 1) / 2) * lh, BIN.label.w * KB * 0.9, lh * 0.86, 800, "#1f5a9e");
+      });
+      ctx.restore();
     }
     // 작은 가전 하나: 떨어져 내려앉았다가(t), 제 차례(hop)에 포물선을 그리며 수거함 입구로 들어감
     const small = function (im, w, h, hx, hgy, t, hop) {

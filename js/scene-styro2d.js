@@ -4,7 +4,7 @@
 // 그림: img/scene/styro/*.webp (상자 · 흰 식품 받침 · 분홍 과일 받침). 테이프 · 운송장 · 완료 표시는 그림이 없어 도형으로 그림
 import { clamp01, smooth, easeInOut, backOut, lerp, wobble, bounceDrop } from "./eco3d-util.js?v=20261114b";
 import { sfx, hit } from "./eco3d-sound.js?v=20261129a";
-import { put, shadow as shade } from "./eco2d-util.js?v=20261116c";
+import { put, shadow as shade } from "./eco2d-util.js?v=20261207a";
 
 const D = "img/scene/styro/";
 const BOX = { w: 460, h: 343 }, TRAY = { w: 320, h: 152 }, NET = { w: 320, h: 166 };   // 그림 조각 원래 크기

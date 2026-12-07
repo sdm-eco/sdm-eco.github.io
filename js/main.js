@@ -968,8 +968,29 @@
     Array.prototype.forEach.call(player.textTracks, function (track) {
       var mode = track.language !== shown ? "disabled" : native ? "showing" : "hidden";
       if (track.mode !== mode) track.mode = mode;
+      if (mode !== "disabled") placeCues(player, track, native);
     });
     drawSubs(frame);
+  }
+  // 영상만 전체 화면으로 세로로 볼 때: 브라우저 자막은 화면 맨 아래에 붙어 영상(가운데 띠)과 멀리 떨어짐(구청 v0.9 의견)
+  //   → 자막 윗선을 영상 그림 바로 아래로 옮김(여러 줄이면 아래로 늘어남). 가로이거나 전체 화면이 아니면 브라우저 기본 자리로 되돌림
+  //   화면을 돌리면 다시 맞춤(아래 resize). 자막 파일을 아직 못 읽었으면(cues 없음) 다음 applyCaption 때 맞춤
+  function placeCues(player, track, native) {
+    var cues = track.cues;
+    if (!cues || !cues.length) return;
+    var vw = window.innerWidth, vh = window.innerHeight, line = null;
+    if (native && player.videoWidth && vh > vw) {
+      var pic = vw * player.videoHeight / player.videoWidth;   // 화면 폭에 맞춘 영상 그림 높이
+      if (pic < vh * 0.8) line = Math.min(88, Math.round((0.5 + pic / vh / 2) * 100 + 1));   // 그림 아랫선(%) 바로 아래
+    }
+    if (track._line === line) return;
+    track._line = line;
+    for (var i = 0; i < cues.length; i++) {
+      try {
+        if (line == null) { cues[i].snapToLines = true; cues[i].line = "auto"; }
+        else { cues[i].snapToLines = false; cues[i].line = line; }
+      } catch (e) { return; }   // 자막 자리를 바꿀 수 없는 브라우저는 기본 자리 그대로
+    }
   }
 
   // ---- 자막 그리기 ----
@@ -1101,6 +1122,11 @@
     });
     // 영상이 전체 화면에 들어가고 나올 때: 브라우저 자막 ↔ 직접 그린 자막
     // 나올 때는 영상 칸이 화면에 보이게 되돌림(keepInView)
+    // 전체 화면에서 화면을 돌리면 자막 자리를 다시 맞춤(placeCues)
+    window.addEventListener("resize", function () {
+      if (!(document.fullscreenElement || document.webkitFullscreenElement)) return;
+      document.querySelectorAll(".video-frame").forEach(function (frame) { if (frame._subs && nativeSubs(frame)) applyCaption(frame); });
+    });
     var fullFrame = null;
     ["fullscreenchange", "webkitfullscreenchange"].forEach(function (name) {
       document.addEventListener(name, function () {

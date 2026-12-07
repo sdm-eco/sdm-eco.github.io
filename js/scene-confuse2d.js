@@ -7,8 +7,8 @@
 // 단계 값은 3D 장면(scene-confuse.js)과 같아 효과음 순간도 같게 맞춤
 import { clamp01, smooth, easeInOut, backOut, lerp, tiltCurve, bounceDrop, wobble } from "./eco3d-util.js?v=20261114b";
 import { sfx, hit } from "./eco3d-sound.js?v=20261129a";
-import { put, shadow as shade, dropsEmit, dropsDraw, t, fitText, binLabelOn } from "./eco2d-util.js?v=20261116c";
-import { drawBag, bagMouth, BAG_IMG } from "./scene-general2d.js?v=20261130a";
+import { put, shadow as shade, dropsEmit, dropsDraw, t, fitText, binLabelOn } from "./eco2d-util.js?v=20261207a";
+import { drawBag, bagMouth, BAG_IMG } from "./scene-general2d.js?v=20261207a";
 
 const D = "img/scene/confuse/";
 // 그림 조각의 원래 크기와 그 안의 위치 (confuse_assets.py가 잰 값)
