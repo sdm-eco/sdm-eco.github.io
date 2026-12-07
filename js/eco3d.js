@@ -20,6 +20,7 @@ import plastic from "./scene-plastic2d.js?v=20261207a";
 import styro from "./scene-styro2d.js?v=20261207a";
 import confuse from "./scene-confuse2d.js?v=20261207a";
 import { create2DView } from "./eco2d.js?v=20261207a";
+import { t } from "./eco2d-util.js?v=20261207a";
 import { sfx } from "./eco3d-sound.js?v=20261129a";
 
 // 품목별 장면 (scene-*2d.js, eco2d.js 형식)
@@ -70,6 +71,13 @@ function initLab(lab) {
     if (id === cheerRun) cheer.hidden = false;
   }
 
+  const nextText = next.querySelector("[data-i18n]");
+  function nextTab() {
+    const cur = lab.querySelector('.eco-items [aria-pressed="true"]');
+    const tab = cur && cur.nextElementSibling;
+    return tab && SCENES[tab.dataset.ecoItem] ? tab : null;
+  }
+
   function setStep(n) {
     step = n;
     buttons.forEach(function (btn) {
@@ -77,7 +85,12 @@ function initLab(lab) {
       btn.setAttribute("aria-pressed", String(s === n));
       btn.classList.toggle("is-done", s < n);
     });
-    next.disabled = n >= last;
+    // 마지막 단계: '다음 단계' 자리에 다음 품목(장면이 있는 다음 탭) 버튼, 마지막 품목이면 닫기 버튼 (구청 v0.9 의견 3)
+    //   글자는 data-i18n 키를 바꿔 달아 언어를 바꾸면 main.js applyLang이 함께 번역함
+    const key = n < last || !dialog ? "lab.next" : nextTab() ? "lab.nextItem" : "common.close";
+    nextText.setAttribute("data-i18n", key);
+    nextText.textContent = t(key);
+    next.disabled = n >= last && !dialog;
     if (view) view.goTo(n);
     // 칭찬 말풍선은 이 단계의 움직임을 시작시킨 뒤에 부름: goTo보다 먼저 부르면 그 순간에는 아직 움직임이 없어(view.busy()가 거짓)
     //   마지막 단계가 시작되자마자 말풍선이 떴음(움직임이 끝나기 2초쯤 전)
@@ -128,7 +141,11 @@ function initLab(lab) {
   buttons.forEach(function (btn) {
     btn.addEventListener("click", function () { setPlaying(false); setStep(Number(btn.dataset.step)); });
   });
-  next.addEventListener("click", function () { setPlaying(false); setStep(Math.min(step + 1, last)); });
+  next.addEventListener("click", function () {
+    if (step >= last && dialog) { (nextTab() || dialog.querySelector("[data-eco-close]")).click(); return; }
+    setPlaying(false);
+    setStep(Math.min(step + 1, last));
+  });
   reset.addEventListener("click", function () { setStep(0); setPlaying(!motion.matches); });
   // 장면 불러오기·반납: 지금 보이는 품목만 그리고, 안 보이게 되면(창을 닫거나 다른 품목) 그리기를 멈춤
   function load() {
