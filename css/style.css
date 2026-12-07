@@ -735,7 +735,12 @@ html.nav-collapsed .nav-links a[aria-current="location"]{background:var(--mint);
   .eco-stage{min-height:360px}
   .eco-panel{padding:22px 18px}
   /* 휴대폰: 버튼 줄(자동 재생 · 다음 단계 · 처음부터)을 창 아래에 붙여 둠 — 단계 글을 내려 읽어도 버튼이 보임 (구청 v0.9 의견 3) */
-  .eco-dialog .eco-actions{position:sticky;bottom:0;z-index:2;margin:20px -18px 0;padding:10px 18px;border-top:1px solid var(--line);background:var(--white)}
+  .eco-dialog .eco-actions{position:sticky;bottom:0;z-index:2;margin:20px -18px 0;padding:10px 18px;border-top:1px solid var(--line);background:var(--white);gap:8px}
+  /* 버튼을 조금 줄여 폭 360px 휴대폰에서도 한 줄에 들어가게 함(두 줄이 되면 화면 아래를 너무 많이 가림) */
+  .eco-dialog .eco-actions button{white-space:nowrap}
+  .eco-dialog .eco-actions .eco-auto{gap:6px;padding:0 12px;font-size:15px}
+  .eco-dialog .eco-actions .action-link{padding:6px 16px;font-size:16px}
+  .eco-dialog .eco-actions .eco-reset{font-size:15px}
   /* 휴대폰: 품목 버튼은 한 줄로 두고 옆으로 밀어서 봄(잘린 버튼이 더 있다는 표시) — 두 줄이 되면 3D가 너무 아래로 밀림 */
   .eco-items{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:10px 64px 10px 14px;scroll-padding:0 64px 0 14px;scrollbar-width:none}
   .eco-items::-webkit-scrollbar{display:none}
