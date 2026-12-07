@@ -142,7 +142,7 @@ function draw(ctx, v, s) {
       shade(ctx, bx, GY, bw * 1.05, binIn);
       put(ctx, img.bin, bx, GY, bw, bh, { sy: bsy });
       // 앞판 흰 칸의 이름(구청 v0.9 의견: 글씨가 빠져 있음). 통과 함께 출렁이게 같은 눌림(bsy)을 씌워 그림. 줄 나눔은 문구의 \n
-      const names = t("appliance.bin").split("\n"), lh = BIN.label.h * KB * 0.4;
+      const names = t("appliance.bin").split("\n"), lh = BIN.label.h * KB * (names.length > 1 ? 0.4 : 0.58);   // 한 줄(한국어·중국어)이면 칸 높이의 절반까지 키움 — 두 줄보다 글자가 크게 들어감
       ctx.save(); ctx.translate(bx, GY); ctx.scale(1, bsy);
       names.forEach(function (line, i) {
         fitText(ctx, line, -bw / 2 + (BIN.label.x + BIN.label.w / 2) * KB, -bh + (BIN.label.y + BIN.label.h / 2) * KB + (i - (names.length - 1) / 2) * lh, BIN.label.w * KB * 0.9, lh * 0.86, 800, "#1f5a9e");
