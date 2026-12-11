@@ -33,7 +33,7 @@
   G.fits = (id, did) => did === ITEMS[id].dest || (ITEMS[id].also || []).includes(did);
   G.destNames = (id) => [ITEMS[id].dest].concat(ITEMS[id].also || []).map(G.destName).join(" · ");
   G.LANGS = LANGS;
-  G.LANG_LABEL = { ko: "한국어", en: "EN", zh: "中文", vi: "VI" };
+  G.LANG_LABEL = { ko: "한국어", en: "EN", zh: "中文", vi: "Tiếng Việt" };   // vi: 원어민 검수(12/11) — 홈페이지 언어 단추와 같게
 
   // ---------- 만들기 도구 ----------
   G.h = function (html) { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
