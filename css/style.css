@@ -610,8 +610,6 @@ html:has(.eco-dialog[open]){overscroll-behavior:none}
 .footer-inner{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
 .footer strong{font-size:18px}
 .footer p{margin-top:6px;font-size:16px;color:var(--muted)}
-.footer-meta{text-align:right}
-.footer-meta p{margin-top:0;font-size:15px}
 
 /* 머리 부분 두 줄(메뉴를 아래 줄로): 화면 폭이 아니라 '한 줄에 다 들어가는지'로 정함 (main.js setupHeaderFit이 html.hdr-stacked를 붙임)
    필요한 폭이 언어마다 달라서(한·중 약 1030px, 영 약 1170px, 베트남어 약 1270px) 폭 하나로 자르면 들어가는데도 내려가거나 넘침
@@ -748,7 +746,6 @@ html.nav-collapsed .nav-links a[aria-current="location"]{background:var(--mint);
   .eco-items button{flex:none;min-height:42px;padding:0 14px;font-size:15px} /* 42px: 디자인 점검 7번, 원래 40px */
   .eco-panel h3{font-size:24px}
   .footer-inner{flex-direction:column}
-  .footer-meta{text-align:left}
   .learn-inner{padding:20px 16px}
   .learn-steps{grid-template-columns:1fr;gap:4px}
   .learn-steps li+li:before{display:none}
@@ -918,7 +915,7 @@ html.nav-collapsed .nav-links a[aria-current="location"]{background:var(--mint);
 }
 
 /* ===== 꼬리말: 위 .footer 규칙을 덮어씀 (추천안 B) ===== */
-/* B안 · 짙은 숲색 꼬리말: 페이지를 어두운 띠로 단단히 마무리, 판 표시는 라임 알약 배지 */
+/* B안 · 짙은 숲색 꼬리말: 페이지를 어두운 띠로 단단히 마무리 (판 표시 배지는 v1.0 완성 후 뺌) */
 .footer{position:relative;margin-top:84px;padding:44px 0 48px;border-top:0;background:var(--forest);color:var(--on-dark)}
 /* 꼬리말 위 가장자리: 첫 화면의 풍경(먼 산 · 언덕 · 나무 · 독립문)을 실루엣으로 얹어 페이지를 같은 풍경으로 닫음
    그림 높이 72px만큼 위 구역과 띄움(margin-top). 좁은 화면에서는 가운데(독립문 둘레)만 보임. 그림의 맨 앞 땅 색 = --forest */
@@ -931,19 +928,14 @@ html.nav-collapsed .nav-links a[aria-current="location"]{background:var(--mint);
 .footer strong{font-size:18px;color:var(--on-dark);line-height:1.4}
 .footer p{margin-top:4px;color:#bcd0c3}
 
-/* 오른쪽: 판 배지 */
-.footer-meta{display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:50%;text-align:right}
-.footer-meta p:first-child{display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 12px;border:1px solid var(--lime);border-radius:999px;background:rgba(212,242,154,.1);color:var(--lime);font-size:14px;font-weight:700;line-height:1.5}
-.footer-meta p:first-child::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime)}
-
-/* 가운데(오른쪽 배지 앞): 휴대폰으로 열기 QR — 흰 둥근 칸 위 QR + 제목·설명. 부서명 칸이 남는 폭을 차지해 QR이 배지 옆으로 붙음 */
+/* 오른쪽: 휴대폰으로 열기 QR — 흰 둥근 칸 위 QR + 제목·설명. 부서명 칸이 남는 폭을 차지해 QR이 오른쪽 끝으로 붙음 */
 .footer-inner>div:first-child{margin-right:auto}
-.footer-qr{display:flex;align-items:center;gap:16px;padding-right:32px;border-right:1px solid rgba(245,251,239,.14)}
+.footer-qr{display:flex;align-items:center;gap:16px}
 .footer-qr img{flex:none;width:88px;height:88px;padding:8px;border-radius:12px;background:var(--white)}
 .footer-qr strong{display:block;font-size:16px}
 .footer-qr p{max-width:15em;margin-top:2px;font-size:14px;line-height:1.5}
 
-/* 휴대폰: 세로로 쌓고 왼쪽 정렬, 위아래 사이를 가는 선으로 나눔 */
+/* 휴대폰: 부서명만 남김(QR은 휴대폰에서 쓸 일이 없어 숨김) */
 @media(max-width:700px){
   .footer{padding:32px 0 36px}
   .footer-inner{align-items:stretch;gap:20px}
@@ -951,7 +943,6 @@ html.nav-collapsed .nav-links a[aria-current="location"]{background:var(--mint);
   .footer-inner>div:first-child::before{width:48px;height:48px;margin-top:-24px;background-size:31px auto}
   .footer strong{font-size:17px}
   .footer p{font-size:15px}
-  .footer-meta{align-items:flex-start;max-width:none;text-align:left;padding-top:20px;border-top:1px solid rgba(245,251,239,.14)}
   .footer-qr{display:none}
 }
 
