@@ -555,6 +555,7 @@ html:has(.eco-dialog[open]){overscroll-behavior:none}
   .game-full{display:none}
 }
 .video-card h3{margin:18px 8px 6px;font-size:24px;line-height:1.35;letter-spacing:-.6px} /* 두 줄이 될 때 줄 사이가 벌어지지 않게(본문 1.7보다 좁게) */
+.video-card h3 .sent{display:inline-block} /* 줄이 넘치면 문장 단위로 넘어감(main.js sentences) */
 .video-desc{margin:0 8px;color:var(--ink-2);font-size:16px}
 /* 주제 태그는 한 줄로: 칸보다 길면(좁은 화면·긴 언어) 옆으로 밀어서 봄, 넘칠 때만 오른쪽 끝을 흐려 더 있음을 알림(main.js setupTagRows) */
 .video-tags{display:flex;flex-wrap:nowrap;gap:5px;margin:14px 4px 0;padding:0 0 2px;list-style:none;overflow-x:auto;scrollbar-width:none}
@@ -800,6 +801,10 @@ html.nav-collapsed .nav-links a[aria-current="location"]{background:var(--mint);
   .eco-dialog .eco-stage{position:sticky;top:0;z-index:1;height:clamp(220px,42vh,360px);height:clamp(220px,42svh,360px);min-height:0;box-shadow:0 12px 18px -14px color-mix(in srgb,var(--forest) 45%,transparent)}
   /* 키보드로 단계 버튼에 초점이 가면 고정된 그림 아래에 보이게 스크롤(그림 높이 + 12px): 없으면 Shift+Tab으로 올라갈 때 버튼이 그림 뒤에 숨음 */
   .eco-dialog{scroll-padding-top:calc(clamp(220px,42vh,360px) + 12px);scroll-padding-top:calc(clamp(220px,42svh,360px) + 12px)} /* svh를 모르는 브라우저(사파리 15.3 이하)는 앞의 vh */
+  /* 아래에 붙은 버튼 줄(.eco-actions) 높이만큼: 단계가 넘어갈 때 지금 단계를 버튼 줄 위로 올려 보여 줌(eco3d.js setStep, 구청 12/11 의견) */
+  .eco-dialog{scroll-padding-bottom:84px}
+  /* 영상 제목은 한 문장씩 한 줄(구청 12/11 의견) */
+  .video-card h3 .sent{display:block}
   /* 효과음 버튼은 왼쪽 위로: 오른쪽 위는 화면에 고정된 닫기 버튼 자리라 그림이 맨 위에 붙으면 겹쳐 가려짐 */
   .eco-dialog .eco-sound{right:auto;left:14px}
   /* 칭찬 말풍선은 효과음 버튼 오른쪽에: 같은 자리(왼쪽 위)에 뜨면 버튼을 덮어 누를 수 없음. 오른쪽은 닫기 버튼 앞까지(길면 두 줄) */

@@ -90,6 +90,11 @@
           { duration: 1200 + Math.random() * 600, delay: Math.random() * 150, easing: "cubic-bezier(.2,.6,.4,1)" }).onfinish = () => c.remove();
       }
     }
+    // 하루 정리 문구: "<b>음식물</b>: … . <b>일반</b>: …"처럼 굵은 이름 + 쌍점으로 시작하는 문장마다 한 줄씩(구청 12/11 의견), 끝 마침표는 뺌
+    function ruleHtml(h) {
+      const parts = h.replace(/([.\u3002])\s*(?=<b>[^<]*<\/b>\s*[:\uFF1A])/g, "$1\n").split("\n");
+      return parts.length < 2 ? h : parts.map((p) => `<p>${p.trim().replace(/[.\u3002]$/, "")}</p>`).join("");
+    }
     function hideTalk() { const tk = field.querySelector(".talk"); if (tk) { clearTimeout(tk._t); tk.classList.add("hide"); } }
     function next() {
       if (si >= D.steps.length) return finish();
@@ -105,7 +110,7 @@
       }
       else if (s.choice) choice(s.choice, next);
       // 규칙 카드: 앞 장면 말풍선("좋아요!" 등)이 카드 뒤에 남지 않게 먼저 닫음
-      else if (s.rule) { hideTalk(); G.sfx("ok"); G.panel(`${G.ttl("cal", G.esc(title))}<div class="rule-card">${G.t(s.rule)}</div>`, [{ label: G.t("ui.ok"), primary: true, on: next }]); }
+      else if (s.rule) { hideTalk(); G.sfx("ok"); G.panel(`${G.ttl("cal", G.esc(title))}<div class="rule-card">${ruleHtml(G.t(s.rule))}</div>`, [{ label: G.t("ui.ok"), primary: true, on: next }]); }
       // 퀴즈 날은 대화 없이 바로 문제라 하루 시작 띠('마지막 퀴즈')가 문제 카드 위에 겹쳤음 → 띠가 지나간 뒤(2.2초 가운데 1.9초)에 문제를 냄
       else if (s.quiz) { if (field.querySelector(".day-banner")) setTimeout(later(() => quiz(s.quiz, 0, next)), 1900); else quiz(s.quiz, 0, next); }
     }

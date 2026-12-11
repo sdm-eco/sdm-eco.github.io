@@ -83,6 +83,9 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 .dest .plate { position: absolute; display: grid; place-items: center; pointer-events: none; }
 .dest .plate img { position: absolute; left: 6%; top: 8%; width: 88%; height: 84%; object-fit: contain; }
 .dest .plate span { font-weight: 900; font-size: calc(var(--figh) * .085); line-height: 1.1; text-align: center; color: #2c7a4b; word-break: keep-all; }
+/* 휴대폰처럼 판이 작을 때(engine G.fitPlates): 판 자리에 수거함 폭만큼 흰 딱지 */
+.dest .plate.chip { left: 0 !important; width: 100% !important; }
+.dest .plate.chip span { font-size: 9.5px; padding: 2px 4px; border-radius: 5px; background: rgba(255, 255, 255, .94); box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
 .dest .cap { display: inline-flex; align-items: center; gap: .35em; padding: .22em .75em; border-radius: 999px; font-weight: 800; font-size: .84em; white-space: nowrap;
   background: var(--g-bg); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--g-hi); }
 .dest .cap::before { content: ""; width: .6em; height: .6em; border-radius: 50%; background: var(--g); flex: none; }
@@ -259,6 +262,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 .review li span { font-size: .86em; color: var(--ink-2); line-height: 1.4; }
 .rule-card { margin: .6em auto 0; max-width: 560px; padding: .9em 1.1em; border-radius: 18px; background: #fff; box-shadow: 0 4px 12px rgba(18, 60, 36, .08), inset 0 0 0 1.5px #e1efe5; text-align: left; line-height: 1.55; font-weight: 600; word-break: keep-all; }
 .rule-card b { color: var(--fresh-strong); }
+.rule-card p { margin: 0; }
+.rule-card p + p { margin-top: .4em; }
 
 /* ---------- 첫 화면 ---------- */
 /* 화면 모양과 상관없이 한 가지 배치: 위에 제목(오른쪽에 캐릭터 작게) · 아래에 게임 두 개를 큰 타일로 나란히

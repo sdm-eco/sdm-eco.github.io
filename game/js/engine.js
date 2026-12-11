@@ -409,7 +409,7 @@
   // 수거함 이름판 글자: 판 안에 들어갈 때까지 줄임(영어 등 긴 이름)
   G.fitPlates = function (root) {
     root.querySelectorAll(".plate > span").forEach(function (sp) {
-      const pl = sp.parentElement; sp.style.fontSize = "";
+      const pl = sp.parentElement; sp.style.fontSize = ""; pl.classList.remove("chip");
       // 수거함 그림이 아직 안 떴으면(이름표 크기 0 또는 그림 로딩 중) 뜬 뒤에 다시 맞춤
       const img = pl.closest(".dest") && pl.closest(".dest").querySelector(".fig > img");
       if (img && !img.complete && !img._fitWait) { img._fitWait = 1; img.addEventListener("load", () => G.fitPlates(pl.closest(".dest")), { once: true }); }
@@ -418,7 +418,12 @@
       const big = () => Math.max(sp.getBoundingClientRect().width, sp.scrollWidth) > pl.clientWidth * 0.94 || Math.max(sp.getBoundingClientRect().height, sp.scrollHeight) > pl.clientHeight * 0.94;
       sp.style.visibility = "";
       while (n++ < 30 && fs > 5 && big()) { fs *= 0.92; sp.style.fontSize = fs.toFixed(1) + "px"; }
-      if (fs < 6 || big()) sp.style.visibility = "hidden";   // 읽을 수 없을 만큼 작으면 숨김(이름은 아래 이름 칸에 있음)
+      if (fs >= 8 && !big()) return;
+      // 판 안에서는 너무 작아짐(휴대폰): 수거함 폭만큼 넓힌 흰 딱지로 바꿔 읽을 만한 크기로(구청 12/11 의견, css .plate.chip)
+      pl.classList.add("chip"); sp.style.fontSize = ""; fs = parseFloat(getComputedStyle(sp).fontSize); n = 0;
+      const wide = () => Math.max(sp.getBoundingClientRect().width, sp.scrollWidth) > pl.clientWidth;
+      while (n++ < 20 && fs > 7 && wide()) { fs *= 0.94; sp.style.fontSize = fs.toFixed(1) + "px"; }
+      if (wide()) sp.style.visibility = "hidden";   // 그래도 안 들어가면 숨김(이름은 아래 이름 칸에 있음)
     });
   };
   { let t = 0; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => G.fitPlates(document), 150); }); }

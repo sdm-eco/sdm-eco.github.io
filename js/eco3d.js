@@ -92,6 +92,10 @@ function initLab(lab) {
     nextText.textContent = t(key);
     next.disabled = n >= last && !dialog;
     if (view) view.goTo(n);
+    // 휴대폰(그림이 창 위에 붙어 있을 때): 지금 단계가 버튼 줄에 가려 안 보이면 창을 올려 보여 줌. 지난 단계는 위로 올라감(구청 12/11 의견)
+    //   넓은 화면은 그림 옆에 단계가 다 보이므로 그대로. 위아래 여백은 css .eco-dialog scroll-padding
+    const cur = n > 0 && dialog && dialog.open && getComputedStyle(stage).position === "sticky" && lab.querySelector('[data-step="' + n + '"]');
+    if (cur) cur.scrollIntoView({ block: "nearest", behavior: motion.matches ? "auto" : "smooth" });
     // 칭찬 말풍선은 이 단계의 움직임을 시작시킨 뒤에 부름: goTo보다 먼저 부르면 그 순간에는 아직 움직임이 없어(view.busy()가 거짓)
     //   마지막 단계가 시작되자마자 말풍선이 떴음(움직임이 끝나기 2초쯤 전)
     showCheer(n === last);

@@ -39,6 +39,7 @@
     document.querySelectorAll("[data-i18n]").forEach(function (el) {
       el.textContent = t(el.getAttribute("data-i18n"));
       koName(el);
+      sentences(el);
     });
     document.querySelectorAll("[data-i18n-html]").forEach(function (el) {
       el.innerHTML = t(el.getAttribute("data-i18n-html"));
@@ -59,6 +60,18 @@
 
   // 동 이름의 한국어 원래 이름: 한국어가 아닌 화면이면 동 이름(dong.* 키) 아래에 작게 한국어 이름을 붙임
   //   (신분증·임대차 계약서의 한국어 주소와 맞춰 볼 수 있게). 글자는 CSS가 data-ko를 ::after로 그려 textContent 바꾸기와 부딪치지 않음
+  // 영상 제목(data-sentences): "약속은 CHECK! 환경은 GREEN!"을 문장마다 span.sent로 나눔 → 휴대폰에서는 한 문장씩 한 줄(css), 넓은 화면은 한 줄
+  //   (구청 12/11 의견). 문장 사이 띄어쓰기는 남겨 textContent(영상 창 제목에 씀)는 그대로
+  function sentences(el) {
+    if (!el.hasAttribute("data-sentences")) return;
+    var parts = el.textContent.match(/[^!\uFF01?\uFF1F]+[!\uFF01?\uFF1F]*/g);
+    if (!parts || parts.length < 2) return;
+    el.textContent = "";
+    parts.forEach(function (p, i) {
+      if (i) el.appendChild(document.createTextNode(" "));
+      var s = document.createElement("span"); s.className = "sent"; s.textContent = p.trim(); el.appendChild(s);
+    });
+  }
   function koName(el) {
     var key = el.getAttribute("data-i18n");
     if (current !== "ko" && key && key.indexOf("dong.") === 0) el.setAttribute("data-ko", window.I18N.ko[key]);
