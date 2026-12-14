@@ -1,6 +1,6 @@
 // 비닐 장면 — 그림(2D)
 // 서울시·서대문구 폐비닐 안내: 내용물 비우기 → 음식물이 묻었다면 헹구기 → 따로 모아 투명 봉투에 담아 배출
-// 그림: img/scene/vinyl/*.webp (vinyl_assets.py가 실사풍 그림을 조각으로 나눔, 위치 값은 meta.json을 아래 숫자로 옮김)
+// 그림: img/scene/vinyl/*.webp (실사풍 그림 조각, 위치는 아래 숫자)
 //       수도꼭지는 공용 img/scene/common/faucet.webp (그림에 붙은 물줄기는 가리고 여기서 물줄기를 그림)
 // 단계 값은 3D 장면(scene-vinyl.js)과 같아 효과음 순간도 같게 맞춤
 import { clamp01, smooth, easeInOut, backOut, lerp, wobble, seeded } from "./eco3d-util.js?v=20261114b";
@@ -8,7 +8,7 @@ import { sfx, hit } from "./eco3d-sound.js?v=20261129a";
 import { put, shadow as shade, dropsEmit, dropsDraw } from "./eco2d-util.js?v=20261207a";
 
 const D = "img/scene/vinyl/";
-// 그림 조각의 원래 크기와 그 안의 위치 (vinyl_assets.py가 잰 값)
+// 그림 조각의 원래 크기와 그 안의 위치 (원본 픽셀)
 const SNACK = { w: 375, h: 420, cut: 38 };                                  // 과자 봉지(cut 위 = 잘라 낼 톱니 띠)
 const SACK = { w: 395, h: 430, knot: 99, mouth: 134, mouthX: [98, 296] };   // 투명 봉투(knot 위 = 매듭, mouth 아래 = 몸통)
 const FAUCET = { w: 246, h: 300, spout: [23, 104], cut: 37 };               // 수도꼭지(spout = 물 나오는 끝, cut 왼쪽 아래 = 그림의 물줄기)

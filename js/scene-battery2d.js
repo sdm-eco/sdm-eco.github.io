@@ -1,7 +1,7 @@
 // 폐건전지·폐형광등 장면 — 그림(2D)
 // 서대문구 폐금속자원 배출 안내: 공동주택은 단지 내 수거함, 단독주택은 인근 주민센터·주택 골목 수거함
-// 그림: img/scene/battery/*.webp (battery_assets.py가 만든 조각, 크기·위치는 meta.json 값을 아래 숫자로 옮김)
-//       수거함은 구청 검토 의견의 예시 그림(battery_bin_gu.py, bin-meta.json): 윗칸 파란 받침 = 형광등, 오른쪽 노란 투입구 = 건전지
+// 그림: img/scene/battery/*.webp (그림 조각, 크기·위치는 아래 숫자)
+//       수거함은 구청 검토 의견의 예시 그림: 윗칸 파란 받침 = 형광등, 오른쪽 노란 투입구 = 건전지
 //       형광등은 알맞은 그림이 없어 canvas로 그림(유리관 + 양 끝 은색 마개와 핀)
 // 단계 값은 3D 장면(scene-battery.js)과 같아 효과음 순간도 같게 맞춤
 import { clamp01, smooth, easeInOut, backOut, lerp, bounceDrop, wobble } from "./eco3d-util.js?v=20261114b";
@@ -9,7 +9,7 @@ import { sfx, hit } from "./eco3d-sound.js?v=20261129a";
 import { put, shadow as shade, binLabel } from "./eco2d-util.js?v=20261207a";
 
 const D = "img/scene/battery/";
-// 그림 조각 크기와 그 안의 위치 (battery_assets.py가 잰 값)
+// 그림 조각 크기와 그 안의 위치 (원본 픽셀)
 const REMOTE = { w: 352, h: 480 };
 // 리모컨 칸 속 건전지: 리모컨 그림 안 가운데 자리(x, y)와 기울기(rot, 시계 방향), 칸 입구 네 꼭짓점(hole)
 const CELL = { w: 39, h: 105.8, x: 140.7, y: 380.1, rot: 0.5044, hole: [[142, 321.3], [184.9, 331.9], [140.3, 431.3], [92.4, 421]] };

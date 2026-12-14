@@ -1,6 +1,6 @@
 // 일반 쓰레기 장면 — 그림(2D)
 // 배출 순서: 서대문구청 안내(재활용품은 따로 골라내기 → 타는 쓰레기는 종량제 봉투에 담아 묶기 → 저녁 6시부터 내 집 앞에 내놓기)
-// 그림: img/scene/general/*.webp (general_assets.py가 만듦), 종량제 봉투는 구청 자료의 서대문구 봉투 사진(img/scene/common/bag-*.webp),
+// 그림: img/scene/general/*.webp (그림 조각), 종량제 봉투는 구청 자료의 서대문구 봉투 사진(img/scene/common/bag-*.webp),
 //       집 앞·달·안내판은 그림이 없어 canvas 도형으로 그림
 // 단계 값은 3D 장면(scene-general.js)과 같아 효과음 순간도 같게 맞춤
 import { clamp01, smooth, easeInOut, backOut, lerp, bounceDrop, wobble } from "./eco3d-util.js?v=20261114b";
@@ -8,9 +8,9 @@ import { sfx, hit } from "./eco3d-sound.js?v=20261129a";
 import { put, shadow as shade, t, fitText, binLabelOn } from "./eco2d-util.js?v=20261207a";
 
 const D = "img/scene/general/";
-// 종량제 봉투 사진 (구청 검토 의견 자료, bags_cut.py가 배경을 지움): 일반용(흰색)·음식물용(노랑)
+// 종량제 봉투 사진 (구청 검토 의견 자료, 배경을 지운 것): 일반용(흰색)·음식물용(노랑)
 export const BAG_IMG = { general: "img/scene/common/bag-general.webp", food: "img/scene/common/bag-food.webp" };
-// 그림 조각의 원래 크기 (general_assets.py가 잰 값)
+// 그림 조각의 원래 크기 (원본 픽셀)
 const SIZE = { tissue: [217, 180], sponge: [177, 130], leaves: [210, 150], can: [145, 236], glass: [131, 370] };
 const BIN = { w: 329, h: 400, rim: 34, label: { x: 127, y: 126, w: 147, h: 79 } };
 

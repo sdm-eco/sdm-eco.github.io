@@ -1,7 +1,7 @@
 // 폐의약품 장면 — 그림(2D)
 // 서울시 폐의약품 안내: 알약·가루약은 포장된 그대로, 물약·시럽·연고는 마개를 닫아 용기째
 // → 주민센터·보건소·구청 등 폐의약품 수거함
-// 그림: img/scene/medicine/*.webp (medicine_assets.py가 만든 조각, 크기·위치는 meta.json 값을 아래 숫자로 옮김)
+// 그림: img/scene/medicine/*.webp (그림 조각, 크기·위치는 아래 숫자)
 // 단계 값은 3D 장면(scene-medicine.js)과 같아 효과음 순간도 같게 맞춤
 import { clamp01, smooth, easeInOut, backOut, lerp, bounceDrop, wobble } from "./eco3d-util.js?v=20261114b";
 import { sfx, hit } from "./eco3d-sound.js?v=20261129a";

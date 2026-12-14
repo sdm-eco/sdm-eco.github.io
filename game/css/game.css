@@ -173,7 +173,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 .talk.stop .say { box-shadow: 0 0 0 2.5px #f3a9a0, 0 6px 18px rgba(11, 46, 34, .16); }
 .talk.stop .say::before { content: attr(data-stop); display: block; color: var(--danger); font-weight: 900; }
 
-/* ---------- 겹창: 모든 창이 같은 틀(11/28, 멈춤 창 ChatGPT 시안을 공통으로) ----------
+/* ---------- 겹창: 모든 창이 같은 틀(멈춤 창 디자인을 공통으로) ----------
    어둡고 살짝 흐린 놀이 화면 위에 연민트 카드 · 아래 두 모서리 풀숲 · 제목 앞 초록 원 아이콘(G.ttl) · 흰 안쪽 칸 · 초록 단추
    풀숲은 카드 배경(background-attachment 기본값)이라 내용이 스크롤돼도 카드 아래 모서리에 그대로 있음 */
 .overlay { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px;
@@ -204,7 +204,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 .panel .row .ghost-btn { box-shadow: 0 4px 12px rgba(18, 60, 36, .08), inset 0 0 0 1.5px #d3e8da; }
 .panel .row .btn svg { width: 1.05em; height: 1.05em; }
 
-/* ---------- 멈춤 창(러시 mode-rush.js pausePanel, 11/28 ChatGPT 시안): 지금 상태 4칸 · 카드 옆 캐릭터와 팁 말풍선 · 계속하기 크게 ----------
+/* ---------- 멈춤 창(러시 mode-rush.js pausePanel): 지금 상태 4칸 · 카드 옆 캐릭터와 팁 말풍선 · 계속하기 크게 ----------
    넓은 화면은 캐릭터가 카드 왼쪽 밖에서 얼굴을 내밀고, 좁은 화면은 카드 위에서(카드가 캐릭터를 자르지 않게 overflow: visible) */
 .pause-ov .panel { position: relative; width: min(100%, 620px); overflow: visible; padding: 30px 36px 36px; }
 .pz-face { position: absolute; z-index: 2; left: -124px; top: 84px; height: 230px; width: auto; pointer-events: none; filter: drop-shadow(0 12px 18px rgba(4, 20, 12, .32)); }
@@ -437,7 +437,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
   background: linear-gradient(90deg, rgba(255, 244, 210, 0), rgba(255, 244, 210, .9) 30%, rgba(255, 238, 195, .8) 70%, rgba(255, 244, 210, 0));
   opacity: calc(var(--sun) * .55); animation: floorShimmer 5.5s ease-in-out infinite alternate; }
 @keyframes floorShimmer { from { opacity: calc(var(--sun) * .3); transform: translateX(-1%); } to { opacity: calc(var(--sun) * .7); transform: translateX(1%); } }
-/* 커튼(ChatGPT로 그린 한 폭을 양쪽에, 오른쪽은 뒤집음) + 나무 막대. 위를 축으로 살랑 */
+/* 커튼(그림 한 폭을 양쪽에, 오른쪽은 뒤집음) + 나무 막대. 위를 축으로 살랑 */
 .room-light .rod { left: 9%; top: 5.4%; width: 36%; height: .55%; border-radius: 99px; background: linear-gradient(180deg, #c99158, #8a5a2c); box-shadow: 0 2px 3px rgba(80, 50, 20, .25); }
 .room-light .curtain { top: 5.6%; height: 59%; width: 9%; opacity: .9; transform-origin: 50% 0; filter: drop-shadow(2px 4px 6px rgba(120, 80, 40, .18));
   animation: curtainSway 5.6s ease-in-out infinite; }

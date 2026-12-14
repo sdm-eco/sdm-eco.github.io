@@ -1,13 +1,13 @@
 // 캔 장면 — 그림(2D)
 // 배출 순서: 서대문구청 안내(내용물 비우기 → 물로 헹구기 → 눌러 찌그러뜨리기 → 캔류 수거함)
-// 그림: img/scene/can/*.webp (can_assets.py가 만든 조각, 위치는 meta.json 값을 아래 숫자로 옮김), 수도꼭지는 공용 그림
+// 그림: img/scene/can/*.webp (그림 조각, 위치는 아래 숫자), 수도꼭지는 공용 그림
 // 단계 값은 3D 장면(scene-can.js)과 같아 효과음 순간도 같게 맞춤
 import { clamp01, smooth, easeInOut, lerp, tiltCurve, wobble } from "./eco3d-util.js?v=20261114b";
 import { sfx, hit } from "./eco3d-sound.js?v=20261129a";
 import { put, shadow as shade, dropsEmit, dropsDraw, binLabelOn, clipBelowRim } from "./eco2d-util.js?v=20261207a";
 
 const D = "img/scene/can/";
-// 그림 조각의 원래 크기와 그 안의 위치 (can_assets.py가 잰 값)
+// 그림 조각의 원래 크기와 그 안의 위치 (원본 픽셀)
 const CAN = { w: 258, h: 420, hole: { x: 131, y: 62 } };   // hole: 뚜껑 따는 구멍 자리(고리 앞쪽)
 const CRUSHED = { w: 302, h: 240 };
 const BIN = { w: 365, h: 440, rim: 36, label: { x: 140, y: 141, w: 162, h: 86 } };

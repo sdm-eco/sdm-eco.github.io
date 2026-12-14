@@ -1,6 +1,6 @@
 // 유리병 장면 — 그림(2D)
 // 배출 순서: 서대문구청 재활용품 분리배출 안내(병류) — 병뚜껑 떼기 → 내용물 비우기 → 라벨 떼기 → 유리병 수거함
-// 그림: img/scene/glass/*.webp (glass_assets.py가 만든 조각, 위치는 meta.json 값을 아래 숫자로 옮김)
+// 그림: img/scene/glass/*.webp (그림 조각, 위치는 아래 숫자)
 //       병에 끼워진 뚜껑과 종이 라벨은 그림이 없어 도형으로 그림
 // 단계 값은 3D 장면(scene-glass.js)과 같아 효과음 순간도 같게 맞춤
 import { clamp01, smooth, easeInOut, lerp, tiltCurve, bounceDrop, wobble } from "./eco3d-util.js?v=20261114b";
@@ -9,7 +9,7 @@ import { put, shadow as shade, dropsEmit, dropsDraw, binLabelOn, clipBelowRim } 
 
 const D = "img/scene/glass/";
 const TAU = Math.PI * 2;
-// 그림 조각의 원래 크기와 그 안의 위치 (glass_assets.py가 잰 값)
+// 그림 조각의 원래 크기와 그 안의 위치 (원본 픽셀)
 const BOTTLE = { w: 163, h: 460, cx: 80, neck: { y: 62, w: 70 }, label: { y: 222, h: 120, w: 160 } };   // neck: 나사산(뚜껑 자리) 아랫선
 const LIQUID = { y0: 150, y1: 418 };
 const CAP = { w: 85, h: 64 };      // 떼어 내 바닥에 놓인 뚜껑(안쪽이 보임)

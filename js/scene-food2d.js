@@ -1,7 +1,7 @@
 // 음식물 쓰레기 장면 — 그림(2D)
 // 배출 순서: 서대문구청 안내(물기 빼기 → 뼈·조개/달걀 껍데기·복숭아 씨는 일반쓰레기로 골라내기
 //            → 노란 음식물 전용 봉투에 담아 음식물 수거용기에 넣기)
-// 그림: img/scene/food/*.webp (food_assets.py가 물빠짐 바구니·수거함을 조각으로 나눔), 물은 canvas 도형
+// 그림: img/scene/food/*.webp (물빠짐 바구니·수거함 그림 조각), 물은 canvas 도형
 //       종량제 봉투(일반용·음식물용)는 구청 자료의 서대문구 봉투 사진 (scene-general2d.js drawBag)
 // 단계 값은 3D 장면(scene-food.js)과 같아 효과음 순간도 같게 맞춤
 import { clamp01, smooth, easeInOut, lerp, tiltCurve, bounceDrop, wobble } from "./eco3d-util.js?v=20261114b";
@@ -10,7 +10,7 @@ import { put, shadow as shade, dropsEmit, dropsDraw, t, fitText } from "./eco2d-
 import { drawBag, bagMouth, BAG_IMG } from "./scene-general2d.js?v=20261207a";
 
 const D = "img/scene/food/";
-// 그림 조각의 원래 크기와 그 안의 위치 (food_assets.py가 잰 값, meta.json)
+// 그림 조각의 원래 크기와 그 안의 위치 (원본 픽셀)
 const BASKET = { w: 394, h: 333, rim: { cx: 199, cy: 110, rx: 160, ry: 88 } };
 const MOUND = { x: 105, y: 127, w: 194, h: 73 };
 const SLOTS = { x: 63, y: 206, w: 260, h: 113 };

@@ -1,7 +1,7 @@
 // 헷갈리는 쓰레기 장면 ("재활용품인 척하는 쓰레기") — 그림(2D)
 // 서대문구·서울시 안내: 칫솔·영수증·나무젓가락·고무장갑·테이프 등은 재활용이 안 되므로 종량제 봉투에,
 // 컵라면 용기·유색 스티로폼은 깨끗이 씻어 재질별로 모으면 재활용, 아니면 종량제 봉투
-// 그림: img/scene/confuse/*.webp (confuse_assets.py가 실사풍 그림을 조각으로 다듬음, 위치 값은 meta.json을 아래 숫자로 옮김)
+// 그림: img/scene/confuse/*.webp (실사풍 그림 조각, 위치는 아래 숫자)
 //       수도꼭지는 공용 img/scene/common/faucet.webp (그림에 붙은 물줄기는 가리고 여기서 물줄기를 그림)
 //       종량제 봉투는 구청 자료의 서대문구 봉투 사진(scene-general2d.js drawBag), ✕/✓ 표지는 도형으로 그림
 // 단계 값은 3D 장면(scene-confuse.js)과 같아 효과음 순간도 같게 맞춤
@@ -11,7 +11,7 @@ import { put, shadow as shade, dropsEmit, dropsDraw, t, fitText, binLabelOn } fr
 import { drawBag, bagMouth, BAG_IMG } from "./scene-general2d.js?v=20261207a";
 
 const D = "img/scene/confuse/";
-// 그림 조각의 원래 크기와 그 안의 위치 (confuse_assets.py가 잰 값)
+// 그림 조각의 원래 크기와 그 안의 위치 (원본 픽셀)
 const BIN = { w: 247, h: 300, rim: 25, label: { x: 96, y: 95, w: 110, h: 59 } };
 const CUP = { w: 243, h: 230 };
 const FAUCET = { w: 246, h: 300, spout: [23, 104], cut: 37 }; // 수도꼭지(spout = 물 나오는 끝, cut 왼쪽 아래 = 그림의 물줄기)

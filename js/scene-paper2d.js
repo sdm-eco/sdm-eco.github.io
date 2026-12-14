@@ -1,6 +1,6 @@
 // 종이류 장면 — 그림(2D)
 // 서대문구청 안내: 종이류는 이물질(테이프·운송장 스티커 등)을 떼고, 상자는 펴서, 차곡차곡 쌓아 묶어서 배출
-// 그림: img/scene/paper/*.webp (paper_assets.py가 만듦, 위치는 meta.json 값을 아래 숫자로 옮김)
+// 그림: img/scene/paper/*.webp (그림 조각, 위치는 아래 숫자)
 //       신문 더미·끈·뭉친 테이프는 그림이 없어 도형으로 그림
 // 단계 값은 3D 장면(scene-paper.js)과 같아 효과음 순간도 같게 맞춤
 import { clamp01, smooth, easeInOut, backOut, lerp, wobble } from "./eco3d-util.js?v=20261114b";
@@ -8,7 +8,7 @@ import { sfx, hit } from "./eco3d-sound.js?v=20261129a";
 import { put, shadow as shade } from "./eco2d-util.js?v=20261207a";
 
 const D = "img/scene/paper/";
-// 그림 조각의 원래 크기와 그 안의 위치 (paper_assets.py가 잰 값)
+// 그림 조각의 원래 크기와 그 안의 위치 (원본 픽셀)
 const BOX = { w: 416, h: 400 };
 const TAPE = { x: 72, y: 8, w: 301, h: 333 };
 const LABEL = { x: 77, y: 161, w: 177, h: 179 };

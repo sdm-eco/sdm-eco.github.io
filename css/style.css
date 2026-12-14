@@ -15,7 +15,7 @@
   --on-dark:#f5fbef;
   --wash:#f4faf6;--mist:#ebf3ee;--soon-ink:#5d7350;--soon-line:#b7cfa8;
   --glow:#f2b632;--focus:#1f6b44;--danger:#b42318;
-  /* 카테고리 타일·게임 배너: 구청 시안 색 그대로(실제 봉투 색 확인 전 임시값) */
+  /* 카테고리 타일·게임 배너: 구청 시안 색 그대로 */
   --general:#7b5bd6;--general-bg:#f6f2fe;--general-hi:#e2d6fb;--food:#f2b705;--food-bg:#fef9e2;--food-hi:#fae9a5;--food-ink:#3d2f00;--recycle:#2f7fd6;--recycle-bg:#edf5fd;--recycle-hi:#cde1f9;--bulky:#e0558f;--bulky-bg:#fef0f5;--bulky-hi:#fad0e1;--banner:#fdf4c8;--video:#ef7d4f;--video-ink:#b4491f;--video-bg:#fdeee6;--video-hi:#fadccd;--video-line:#f6d6c6;--game-ink:#8a5a00;--banner-2:#fbecb2;
   --radius:24px;
   /* Pretendard에는 베트남어 성조 글자가, Pretendard Std에는 한글이 없어서 둘을 이어 씀 */

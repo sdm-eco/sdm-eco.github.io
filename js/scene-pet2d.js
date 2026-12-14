@@ -1,13 +1,13 @@
 // 투명 페트병 장면 — 그림(2D) 시안
 // 배출 순서: 서울시 안내(내용물 비우기 → 라벨 제거 → 압착 → 뚜껑 닫기 → 투명 페트병 전용 수거함)
-// 그림: img/scene/pet/*.webp (실사풍 그림을 조각으로 나눈 것, 위치는 meta.json 값을 아래 숫자로 옮김)
+// 그림: img/scene/pet/*.webp (실사풍 그림 조각, 위치는 아래 숫자)
 // 단계 값은 3D 장면(scene-pet.js)과 같아 효과음 순간도 같게 맞춤
 import { clamp01, smooth, easeInOut, backOut, lerp } from "./eco3d-util.js?v=20261114b";
 import { sfx, hit } from "./eco3d-sound.js?v=20261129a";
 import { put, shadow as shade, dropsEmit, dropsDraw, binLabelOn, clipBelowRim } from "./eco2d-util.js?v=20261207a";
 
 const D = "img/scene/pet/";
-// 그림 조각의 원래 크기와 그 안의 위치 (pet_assets.py가 잰 값)
+// 그림 조각의 원래 크기와 그 안의 위치 (원본 픽셀)
 const BOTTLE = { w: 155, h: 420, cap: { x: 38, y: 2, w: 75, h: 63 }, label: { y: 152, h: 101 } };
 const CRUSHED = { w: 287, h: 300, cap: { x: 129, y: 2, w: 84, h: 67 } };
 const BIN = { w: 362, h: 440, label: { x: 140, y: 139, w: 162, h: 87 } };
