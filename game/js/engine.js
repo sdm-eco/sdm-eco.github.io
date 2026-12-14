@@ -291,8 +291,9 @@
       if (d.plate) {
         const [x, y, w, h, W, H] = d.plate;
         const pos = `left:${(x / W * 100).toFixed(2)}%;top:${(y / H * 100).toFixed(2)}%;width:${(w / W * 100).toFixed(2)}%;height:${(h / H * 100).toFixed(2)}%`;
-        plate = d.mark ? `<span class="plate" style="${pos}"><img src="${G.img("mark/" + d.mark + ".svg")}" alt=""></span>`
-          : `<span class="plate" style="${pos}"><span>${G.esc(G.t(d.text)).replace(/\n/g, "<br>")}</span></span>`;
+        const at = `class="plate" data-p="${d.plate.join(",")}" style="${pos}"`;
+        plate = d.mark ? `<span ${at}><img src="${G.img("mark/" + d.mark + ".svg")}" alt=""></span>`
+          : `<span ${at}><span>${G.esc(G.t(d.text)).replace(/\n/g, "<br>")}</span></span>`;
       }
       fig = `<img src="${G.img(d.img)}" alt="">${plate}${d.sticker ? `<span class="sticker-tag">${G.t("plate.sticker")}</span>` : ""}`;
     }
@@ -406,24 +407,28 @@
     const h = p.querySelector(".face").offsetHeight; p.remove();
     return h + Math.max(6, G.unit(field) * 12) + 8;
   };
-  // 수거함 이름판 글자: 판 안에 들어갈 때까지 줄임(영어 등 긴 이름)
+  // 수거함 이름판: 실제로 그려진 그림 위의 판 자리에 놓고, 글자는 판 안에 들어갈 때까지 줄임(영어 등 긴 이름)
+  // 휴대폰 세로 화면은 그림이 칸에 맞춰 줄어들어(object-fit: contain) 칸 기준 %로는 판 자리가 어긋나므로 px로 다시 놓음
+  // 휴대폰에서도 PC처럼 수거함 판에 글자를 씀(구청 12/14 의견: 흰 딱지로 덮지 않음)
   G.fitPlates = function (root) {
-    root.querySelectorAll(".plate > span").forEach(function (sp) {
-      const pl = sp.parentElement; sp.style.fontSize = ""; pl.classList.remove("chip");
+    root.querySelectorAll(".plate[data-p]").forEach(function (pl) {
+      const img = pl.parentElement.querySelector(":scope > img");
       // 수거함 그림이 아직 안 떴으면(이름표 크기 0 또는 그림 로딩 중) 뜬 뒤에 다시 맞춤
-      const img = pl.closest(".dest") && pl.closest(".dest").querySelector(".fig > img");
-      if (img && !img.complete && !img._fitWait) { img._fitWait = 1; img.addEventListener("load", () => G.fitPlates(pl.closest(".dest")), { once: true }); }
-      if (!pl.clientWidth) return;
+      if (img && !img.complete && !img._fitWait) { img._fitWait = 1; img.addEventListener("load", () => G.fitPlates(pl.closest(".dest") || document), { once: true }); }
+      if (!img || !img.clientWidth || !img.clientHeight) return;
+      const [x, y, w, h, W, H] = pl.dataset.p.split(",").map(Number);
+      const a = W / H, iw = img.clientWidth, ih = img.clientHeight;
+      const cw = iw / ih > a ? ih * a : iw, ch = iw / ih > a ? ih : iw / a;
+      const ox = img.offsetLeft + (iw - cw) / 2, oy = img.offsetTop + (ih - ch) / 2;
+      pl.style.left = (ox + x / W * cw).toFixed(1) + "px"; pl.style.top = (oy + y / H * ch).toFixed(1) + "px";
+      pl.style.width = (w / W * cw).toFixed(1) + "px"; pl.style.height = (h / H * ch).toFixed(1) + "px";
+      const sp = pl.querySelector(":scope > span");
+      if (!sp) return;
+      sp.style.fontSize = ""; sp.style.visibility = "";
       let fs = parseFloat(getComputedStyle(sp).fontSize), n = 0;
-      const big = () => Math.max(sp.getBoundingClientRect().width, sp.scrollWidth) > pl.clientWidth * 0.94 || Math.max(sp.getBoundingClientRect().height, sp.scrollHeight) > pl.clientHeight * 0.94;
-      sp.style.visibility = "";
-      while (n++ < 30 && fs > 5 && big()) { fs *= 0.92; sp.style.fontSize = fs.toFixed(1) + "px"; }
-      if (fs >= 8 && !big()) return;
-      // 판 안에서는 너무 작아짐(휴대폰): 수거함 폭만큼 넓힌 흰 딱지로 바꿔 읽을 만한 크기로(구청 12/11 의견, css .plate.chip)
-      pl.classList.add("chip"); sp.style.fontSize = ""; fs = parseFloat(getComputedStyle(sp).fontSize); n = 0;
-      const wide = () => Math.max(sp.getBoundingClientRect().width, sp.scrollWidth) > pl.clientWidth;
-      while (n++ < 20 && fs > 7 && wide()) { fs *= 0.94; sp.style.fontSize = fs.toFixed(1) + "px"; }
-      if (wide()) sp.style.visibility = "hidden";   // 그래도 안 들어가면 숨김(이름은 아래 이름 칸에 있음)
+      const big = () => Math.max(sp.getBoundingClientRect().width, sp.scrollWidth) > pl.clientWidth * 0.94 || Math.max(sp.getBoundingClientRect().height, sp.scrollHeight) > pl.clientHeight;
+      while (n++ < 40 && fs > 4 && big()) { fs *= 0.94; sp.style.fontSize = fs.toFixed(1) + "px"; }
+      if (big()) sp.style.visibility = "hidden";   // 그래도 안 들어가면 숨김(이름은 아래 이름 칸에 있음)
     });
   };
   { let t = 0; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => G.fitPlates(document), 150); }); }
