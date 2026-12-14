@@ -194,7 +194,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 .panel p.lead { color: var(--ink-2); line-height: 1.55; margin-bottom: 1em; word-break: keep-all; }
 /* 단추 줄: 스크롤해도 아래에 붙어 있음. 내용이 넘쳐 스크롤되는 창(.scrolls, engine.js G.panel이 붙임)만 뒤를 카드 색으로 막아
    아래 칸이 비치지 않게 함(스크롤 없는 창은 바탕 없음: 있으면 연한 사각 띠가 보이고 풀숲이 가려짐) */
-.panel .row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 1em; position: sticky; bottom: calc(-1 * clamp(18px, 3vw, 34px)); padding: 10px 0 clamp(14px, 2.6vw, 30px); }
+.panel .row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 1em; position: sticky; z-index: 2; bottom: calc(-1 * clamp(18px, 3vw, 34px)); padding: 10px 0 clamp(14px, 2.6vw, 30px); }   /* z-index: 스크롤되는 날짜 동그라미(.week .dot, z-index 1)가 단추 줄 위로 올라오지 않게 */
 .panel.scrolls .row { background: var(--pnl-end); box-shadow: 0 -10px 14px -12px rgba(11, 46, 34, .18); }
 .panel .row .btn { min-height: 48px; }
 .panel .row .btn:not(.ghost-btn) { min-width: 9em; background: linear-gradient(180deg, #279a55, #1d7a43); box-shadow: 0 10px 22px rgba(29, 122, 67, .32), inset 0 2px 0 rgba(255, 255, 255, .22); }
