@@ -410,6 +410,8 @@
   // 수거함 이름판: 실제로 그려진 그림 위의 판 자리에 놓고, 글자는 판 안에 들어갈 때까지 줄임(영어 등 긴 이름)
   // 휴대폰 세로 화면은 그림이 칸에 맞춰 줄어들어(object-fit: contain) 칸 기준 %로는 판 자리가 어긋나므로 px로 다시 놓음
   // 휴대폰에서도 PC처럼 수거함 판에 글자를 씀(구청 12/14 의견: 흰 딱지로 덮지 않음)
+  // 글자는 크기를 줄이지 않고 통째로 축소(--s, css transform)해 판에 맞춤: 휴대폰 글자 크기 설정(크게 보기 · 최소 글자 크기)이
+  //   있으면 글자가 일정 크기 아래로 줄지 않아, 글자 크기로 맞추면 판을 넘쳐 숨겨지기 때문
   G.fitPlates = function (root) {
     root.querySelectorAll(".plate[data-p]").forEach(function (pl) {
       const img = pl.parentElement.querySelector(":scope > img");
@@ -424,11 +426,9 @@
       pl.style.width = (w / W * cw).toFixed(1) + "px"; pl.style.height = (h / H * ch).toFixed(1) + "px";
       const sp = pl.querySelector(":scope > span");
       if (!sp) return;
-      sp.style.fontSize = ""; sp.style.visibility = "";
-      let fs = parseFloat(getComputedStyle(sp).fontSize), n = 0;
-      const big = () => Math.max(sp.getBoundingClientRect().width, sp.scrollWidth) > pl.clientWidth * 0.94 || Math.max(sp.getBoundingClientRect().height, sp.scrollHeight) > pl.clientHeight;
-      while (n++ < 40 && fs > 4 && big()) { fs *= 0.94; sp.style.fontSize = fs.toFixed(1) + "px"; }
-      if (big()) sp.style.visibility = "hidden";   // 그래도 안 들어가면 숨김(이름은 아래 이름 칸에 있음)
+      const tw = sp.offsetWidth, th = sp.offsetHeight;   // 축소 전 크기(transform은 offset 크기에 영향 없음)
+      if (!tw || !th) return;
+      sp.style.setProperty("--s", Math.min(1, pl.clientWidth * 0.94 / tw, pl.clientHeight / th).toFixed(3));
     });
   };
   { let t = 0; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => G.fitPlates(document), 150); }); }

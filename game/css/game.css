@@ -82,7 +82,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 .dest .fig > img { height: 100%; width: auto; filter: drop-shadow(0 6px 8px rgba(11, 46, 34, .14)); }
 .dest .plate { position: absolute; display: grid; place-items: center; pointer-events: none; }
 .dest .plate img { position: absolute; left: 6%; top: 8%; width: 88%; height: 84%; object-fit: contain; }
-.dest .plate span { font-weight: 900; font-size: calc(var(--figh) * .085); line-height: 1.1; text-align: center; color: #2c7a4b; word-break: keep-all; }
+.dest .plate span { font-weight: 900; font-size: calc(var(--figh) * .085); line-height: 1.1; text-align: center; color: #2c7a4b; word-break: keep-all;
+  position: absolute; left: 50%; top: 50%; white-space: nowrap; transform: translate(-50%, -50%) scale(var(--s, 1)); }   /* 판에 맞춘 축소 배율 --s(engine G.fitPlates) */
 .dest .cap { display: inline-flex; align-items: center; gap: .35em; padding: .22em .75em; border-radius: 999px; font-weight: 800; font-size: .84em; white-space: nowrap;
   background: var(--g-bg); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--g-hi); }
 .dest .cap::before { content: ""; width: .6em; height: .6em; border-radius: 50%; background: var(--g); flex: none; }
