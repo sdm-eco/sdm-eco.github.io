@@ -694,7 +694,7 @@
     var size = tools.querySelector("[data-video-size]");
     size.classList.toggle("is-big", isBig(frame));
     size.querySelector("span").textContent = t(isBig(frame) ? "video.normal" : "video.big");
-    tools.querySelector("[data-video-full] span").textContent = t("video.full");
+    tools.querySelector("[data-video-full] span").textContent = t(fullElement() === frame ? "video.fullExit" : "video.full");
   }
   function renderVideos() {
     var langChanged = captionLang !== current;
@@ -806,6 +806,17 @@
     });
   }
 
+  // 아이폰 · 아이패드(사파리 계열 영상 재생기): 영상만 전체 화면이 되고, 그 화면의 자막은 기기가 그림
+  var APPLE_PLAYER = "webkitPresentationMode" in document.createElement("video");
+  // 휴대폰 · 태블릿(아이폰 말고): 전체 화면을 영상이 아니라 영상 칸째로(ownFull) → 자막을 사이트가 직접 그려 브라우저와 관계없이 같은 모양 · 자리
+  //   (영상만 전체 화면이면 브라우저마다 자막을 다르게 그림: 일부 갤럭시에서 검은 띠 자막이 화면 맨 아래에 붙음, 구청 12/15 의견)
+  //   조작 막대의 전체 화면 단추는 끄고(controlslist nofullscreen, 크롬은 회색으로 남음) 영상 오른쪽 위 '전체 화면' 단추로. 칸째 전체 화면이 막히면 영상만 전체 화면으로
+  //   한계: controlslist를 모르는 브라우저(파이어폭스 등)는 막대 단추가 그대로 보이고, 그걸 누르면 예전처럼 영상만 전체 화면(placeCues)
+  //   전체 화면을 허락하지 않는 곳(일부 앱 안 브라우저 등)은 예전 그대로(fullscreenEnabled)
+  var OWN_FULL = !APPLE_PLAYER && !!window.matchMedia && matchMedia("(hover: none)").matches &&
+    !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) &&
+    !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  function fullElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
   function play(frame, v) {
     var player = document.createElement("video");
     player.controls = true;
@@ -813,7 +824,8 @@
     player.preload = "auto";
     // 조작 막대 ⋮ 메뉴에서 다운로드 · 재생 속도 · PIP · 전송을 뺌(구청 11/27: 휴대폰 카카오톡 안 브라우저에서 이 메뉴 창이 닫히지 않음).
     // 자막은 영상 아래 '자막' 단추로 고름. 한계: 브라우저가 이 표시를 무시하면 메뉴가 그대로 나옴(크롬 계열은 따름)
-    player.setAttribute("controlslist", "nodownload noplaybackrate noremoteplayback");
+    player.setAttribute("controlslist", "nodownload noplaybackrate noremoteplayback" + (OWN_FULL ? " nofullscreen" : ""));
+    frame.classList.toggle("own-full", OWN_FULL);
     player.disablePictureInPicture = true;
     player.disableRemotePlayback = true;
     var poster = sameSite(v.cfg.poster);
@@ -839,7 +851,7 @@
       (track.track || track).addEventListener("cuechange", function () { drawSubs(frame); });
     });
     // 브라우저가 영상 정보를 읽은 뒤 자막을 다시 고르는 경우가 있어 그때 한 번 더 맞춤
-    player.addEventListener("loadedmetadata", function () { applyCaption(frame); });
+    player.addEventListener("loadedmetadata", function () { applyCaption(frame); fitSubs(frame); }); // 영상 크기를 알아야 전체 화면 자막 자리를 맞춤
     // 영상 조작 막대의 자막 메뉴로 바꾼 것도 아래 단추 줄에 반영(재생을 시작한 뒤부터: 그 전에 브라우저가 스스로 고르는 것은 따르지 않음)
     //  - 자막을 직접 그리는 동안(칸 · 크게 보기)에는 고른 트랙이 hidden이라 '보이는(showing) 트랙'이 없음
     //    → 메뉴에서 언어를 고른 때(showing이 생김)만 그 언어로 바꿈. 메뉴의 '끔'은 알 수 없어, 끄기는 아래 단추 줄로
@@ -879,9 +891,15 @@
     tools.querySelector("[data-video-size]").addEventListener("click", function () {
       if (isBig(frame)) { bigDialog._keepPlaying = true; bigDialog.close(); } else openBig(frame);
     });
-    tools.querySelector("[data-video-full]").addEventListener("click", function () {
+    function videoFull() {
       var full = player.requestFullscreen || player.webkitRequestFullscreen || player.webkitEnterFullscreen;
       if (full) Promise.resolve(full.call(player)).catch(function () { /* 전체 화면이 막힌 브라우저: 조작 막대로 */ });
+    }
+    tools.querySelector("[data-video-full]").addEventListener("click", function () {
+      if (!OWN_FULL) { videoFull(); return; }
+      if (fullElement() === frame) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+      var req = frame.requestFullscreen || frame.webkitRequestFullscreen;
+      try { Promise.resolve(req.call(frame, { navigationUI: "hide" })).catch(videoFull); } catch (e) { videoFull(); }
     });
     // 멈춘 동안에는 단추를 계속 보임(재생 중에는 마우스를 올리거나 키보드로 고를 때)
     player.addEventListener("pause", function () { frame.classList.add("is-paused"); });
@@ -891,6 +909,7 @@
     subs.className = "video-subs";
     frame._subs = subs;
     player.addEventListener("ended", function () {
+      if (fullElement() === frame) (document.exitFullscreen || document.webkitExitFullscreen).call(document); // 칸째 전체 화면이면 끝내고 표지로
       player.remove();
       tools.remove();
       subs.remove();
@@ -988,11 +1007,13 @@
   // 영상만 전체 화면으로 세로로 볼 때: 브라우저 자막은 화면 맨 아래에 붙어 영상(가운데 띠)과 멀리 떨어짐(구청 v0.9 의견)
   //   → 자막 윗선을 영상 그림 바로 아래로 옮김(여러 줄이면 아래로 늘어남). 가로이거나 전체 화면이 아니면 브라우저 기본 자리로 되돌림
   //   화면을 돌리면 다시 맞춤(아래 resize). 자막 파일을 아직 못 읽었으면(cues 없음) 다음 applyCaption 때 맞춤
+  //   아이폰(APPLE_PLAYER)은 옮기지 않음: 기기에 따라 % 자리를 화면이 아니라 영상 그림 기준으로 잡아
+  //   자막이 그림 안 70% 높이에 겹침(구청 12/15 의견, 아이폰 17) → 기기 기본 자리(그림 아래쪽 끝, 아이폰 15 Pro 화면)에 둠
   function placeCues(player, track, native) {
     var cues = track.cues;
     if (!cues || !cues.length) return;
     var vw = window.innerWidth, vh = window.innerHeight, line = null;
-    if (native && player.videoWidth && vh > vw) {
+    if (native && !APPLE_PLAYER && player.videoWidth && vh > vw) {
       var pic = vw * player.videoHeight / player.videoWidth;   // 화면 폭에 맞춘 영상 그림 높이
       if (pic < vh * 0.8) line = Math.min(88, Math.round((0.5 + pic / vh / 2) * 100 + 1));   // 그림 아랫선(%) 바로 아래
     }
@@ -1099,12 +1120,20 @@
   }
   // 글자 크기와 자리: 영상 폭에 맞춤. 영상 속 자막은 폭 1920에 50px(2.6%)인데 칸이 작아 2.9%로 조금 키우고 15~62px 사이로 둠.
   // 줄이 칸보다 길면 한 줄에 들어가게 줄이고(85%까지), 그래도 넘치면 줄을 나눔(휴대폰의 긴 문장)
+  //  - 칸째 전체 화면(OWN_FULL)을 세로로 볼 때: 영상 그림이 가운데 띠라 자막을 그림 바로 아래에 놓고(is-subs-under, --subs-top) 글자를 조금 키움
   function fitSubs(frame) {
     var box = frame._subs;
     if (!box) return;
-    var w = frame.clientWidth;
+    var w = frame.clientWidth, h = frame.clientHeight;
     if (!w) return;
-    var size = Math.min(62, Math.max(15, w * 0.029));
+    var player = frame.querySelector("video"), under = null;
+    if (fullElement() === frame && player && player.videoWidth && h > w) {
+      var pic = w * player.videoHeight / player.videoWidth;   // 화면 폭에 맞춘 영상 그림 높이
+      if (pic < h * 0.8) under = Math.round((h + pic) / 2 + w * 0.03);
+    }
+    frame.classList.toggle("is-subs-under", under !== null);
+    if (under !== null) box.style.setProperty("--subs-top", under + "px");
+    var size = under !== null ? Math.min(30, Math.max(17, w * 0.045)) : Math.min(62, Math.max(15, w * 0.029));
     box.classList.remove("is-wrap");
     box.style.fontSize = size + "px";
     box.style.setProperty("--subs-low", Math.max(8, Math.round(w * 0.021)) + "px"); // 영상 속 자막 자리(높이의 3.7% = 폭의 2.1%)
@@ -1143,7 +1172,12 @@
     var fullFrame = null;
     ["fullscreenchange", "webkitfullscreenchange"].forEach(function (name) {
       document.addEventListener(name, function () {
-        document.querySelectorAll(".video-frame").forEach(function (frame) { if (frame._subs) applyCaption(frame); });
+        document.querySelectorAll(".video-frame").forEach(function (frame) {
+          if (!frame._subs) return;
+          applyCaption(frame);
+          renderVideoTools(frame); // '전체 화면' ↔ '전체 화면 끝내기'
+          fitSubs(frame);
+        });
         var el = document.fullscreenElement || document.webkitFullscreenElement;
         if (el) { fullFrame = el.closest ? el.closest(".video-frame") : null; return; }
         if (fullFrame) { keepInView(fullFrame); fullFrame = null; }

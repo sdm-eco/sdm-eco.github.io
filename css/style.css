@@ -475,6 +475,10 @@ html:has(.eco-dialog[open]){overscroll-behavior:none}
    - 자막이 바뀔 때 0.15초 동안 살짝 떠오르며 나타남(움직임 줄이기 설정이면 바로) */
 .video-subs{position:absolute;left:4%;right:4%;bottom:var(--subs-low,10px);z-index:2;display:flex;flex-direction:column;align-items:center;gap:.12em;pointer-events:none;color:#fff;font-family:var(--font);font-size:16px;font-weight:800;line-height:1.28;letter-spacing:0;text-align:center;transition:bottom .2s ease-out}
 .video-frame.is-paused .video-subs,.video-frame.is-bar .video-subs{bottom:78px}
+/* 칸째 전체 화면(main.js OWN_FULL, 아이폰 말고 휴대폰 · 태블릿): 칸이 화면 가득, 영상은 비율 그대로 가운데.
+   세로로 들면 자막을 영상 그림 바로 아래에(is-subs-under, 자리 --subs-top은 main.js fitSubs) */
+.video-frame:fullscreen{width:100%;height:100%;aspect-ratio:auto;border-radius:0;background:#000}
+.video-frame.is-subs-under .video-subs{top:var(--subs-top);bottom:auto}
 .video-sub{display:flex;flex-direction:column;align-items:center;max-width:100%;animation:video-sub-in .15s ease-out both}
 .video-sub-row{display:grid;margin:0;white-space:nowrap}
 .video-subs.is-wrap .video-sub-row{max-width:100%;white-space:normal;text-wrap:balance}
@@ -527,7 +531,11 @@ html:has(.eco-dialog[open]){overscroll-behavior:none}
 .video-tools .i-normal,.video-tools .is-big .i-big{display:none}
 .video-tools .is-big .i-normal{display:block}
 .video-frame.is-idle:not(.is-paused) .video-tools:not(:has(:focus-visible)){opacity:0} /* 영상 위에서 멈춰 있으면 조작 막대와 함께 감춤(main.js setupCueRelayout) */
-@media(max-width:1000px){.video-tools{display:none}}
+@media(max-width:1000px){.video-tools{display:none}
+  /* 칸째 전체 화면을 쓰는 휴대폰은 조작 막대의 전체 화면 단추를 숨겼으므로 '전체 화면' 단추만 보임(영상을 누르면 · 멈추면) */
+  .video-frame.own-full .video-tools{display:flex}
+  .video-frame.own-full [data-video-size]{display:none}
+  .video-frame.own-full.is-bar .video-tools{opacity:1}}
 /* 영상 크게 보기 창(main.js openBig): 폭은 화면의 약 3/4(최대 1080px), 제목 · 자막 단추 줄까지 화면 높이 안에 들어오게 */
 .video-dialog{width:min(1080px,calc(100% - 96px),calc((100vh - 200px) * 16 / 9 + 40px));max-height:calc(100% - 32px);padding:0;border:0;border-radius:28px;background:transparent;overflow:visible}
 .video-dialog-panel{position:relative;padding:16px 20px 18px;border-radius:28px;background:var(--white);box-shadow:0 30px 80px -24px color-mix(in srgb,#000 55%,transparent)}
