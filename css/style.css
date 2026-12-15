@@ -539,7 +539,10 @@ html:has(dialog[open]){overflow:hidden;scrollbar-gutter:stable}
   /* 칸째 전체 화면을 쓰는 휴대폰은 조작 막대의 전체 화면 단추를 숨겼으므로 '전체 화면' 단추만 보임(영상을 누르면 · 멈추면) */
   .video-frame.own-full .video-tools{display:flex}
   .video-frame.own-full [data-video-size]{display:none}
-  .video-frame.own-full.is-bar .video-tools{opacity:1}}
+  .video-frame.own-full.is-bar .video-tools{opacity:1}
+  /* 안 보일 때는 눌리지도 않게(재생 막대를 띄우려고 영상 오른쪽 위를 누르다 전체 화면 · 자막 끄기가 눌리던 것, 12/15 점검).
+     첫 탭은 영상으로 가서 막대와 단추를 띄우고(is-bar), 단추는 그다음 탭부터 눌림 */
+  .video-frame.own-full:not(.is-bar):not(.is-paused) .video-tools{opacity:0;pointer-events:none}}
 /* 영상 크게 보기 창(main.js openBig): 폭은 화면의 약 3/4(최대 1080px), 제목 · 자막 단추 줄까지 화면 높이 안에 들어오게 */
 .video-dialog{width:min(1080px,calc(100% - 96px),calc((100vh - 200px) * 16 / 9 + 40px));max-height:calc(100% - 32px);padding:0;border:0;border-radius:28px;background:transparent;overflow:visible}
 .video-dialog-panel{position:relative;padding:16px 20px 18px;border-radius:28px;background:var(--white);box-shadow:0 30px 80px -24px color-mix(in srgb,#000 55%,transparent)}

@@ -895,6 +895,7 @@
       '<button type="button" data-video-cc><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 15h4M13 15h4M7 11h10"/></svg><span></span></button>' +
       '<button type="button" data-video-full><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span></span></button>';
     tools.querySelector("[data-video-size]").addEventListener("click", function () {
+      if (usedHiddenTap()) return;
       if (isBig(frame)) { bigDialog._keepPlaying = true; bigDialog.close(); } else openBig(frame);
     });
     function videoFull() {
@@ -912,7 +913,14 @@
       });
       videoFull();
     }
+    // 안 보이던 단추를 누른 탭이면(setupSubs의 pointerdown) 막대와 단추만 띄우고 넘어감
+    function usedHiddenTap() {
+      var hidden = frame._hiddenTap;
+      frame._hiddenTap = false;
+      return hidden;
+    }
     tools.querySelector("[data-video-full]").addEventListener("click", function () {
+      if (usedHiddenTap()) return;
       if (!OWN_FULL) { videoFull(); return; }
       if (fullElement() === frame) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
       var req = frame.requestFullscreen || frame.webkitRequestFullscreen;
@@ -920,7 +928,7 @@
     });
     // 자막 끄기 · 켜기: 끄면 그 전 값을 두었다가 켤 때 되돌림(고른 적 없으면 사이트 언어)
     tools.querySelector("[data-video-cc]").addEventListener("click", function () {
-      if (!frame._bar) return;
+      if (usedHiddenTap() || !frame._bar) return;
       if (shownCaption(frame, frame._bar._video) === "off") {
         if (frame._capBack) frame.dataset.cap = frame._capBack; else delete frame.dataset.cap;
       } else {
@@ -1188,6 +1196,12 @@
       frame.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") frame._showBar(2700); });
       frame.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") frame._showBar(300); });
       frame.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") frame._showBar(3300); });
+      // 손가락으로 누를 때 크기 단추가 안 보이던 중이었으면 그 탭은 단추로 치지 않음(usedHiddenTap)
+      //  - 누르는 순간 위 pointerup이 단추를 보이게 해, 브라우저가 그 탭을 이제 보이는 단추에 주는 일이 있음(12/15 점검)
+      frame.addEventListener("pointerdown", function (e) {
+        var tools = frame.querySelector(".video-tools");
+        frame._hiddenTap = e.pointerType !== "mouse" && !!tools && getComputedStyle(tools).opacity === "0";
+      }, true);
       frame.addEventListener("keydown", function () { frame._showBar(2700); });
       if (window.ResizeObserver) new ResizeObserver(function () { fitSubs(frame); }).observe(frame);
     });
