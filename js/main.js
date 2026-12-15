@@ -820,7 +820,31 @@
   var OWN_FULL = !APPLE_PLAYER && !!window.matchMedia && matchMedia("(hover: none)").matches &&
     !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) &&
     !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
-  function fullElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  // 아이폰 · 아이패드(APPLE_PLAYER, 손가락 화면): 영상만 전체 화면이면 기기 재생기가 자막을 그리는데, 사이트 자막 모양(::cue)을 무시하고
+  //   기기 기본 모양(검은 띠 + 흰 글자)으로, 크기도 기기 계산대로 커짐(구청 12/15 오후 의견 '자막이 검은 배경에 흰 글씨 · 글씨가 큼')
+  //   → '전체 화면'을 칸이 화면을 덮는 방식(is-fill)으로 바꿔 사이트가 그린 자막을 그대로 씀. 조작 막대의 기기 전체 화면 단추를 눌러도
+  //     바로 이 방식으로 옮김(webkitbeginfullscreen). 화면을 가로로 돌리면 영상이 화면 가득
+  var FILL_FULL = APPLE_PLAYER && !!window.matchMedia && matchMedia("(hover: none)").matches;
+  var fillFrame = null;   // 지금 화면을 덮고 있는 영상 칸
+  function fullElement() { return document.fullscreenElement || document.webkitFullscreenElement || fillFrame; }
+  function enterFill(frame) {
+    if (fillFrame === frame) return;
+    if (fillFrame) exitFill();
+    fillFrame = frame;
+    frame.classList.add("is-fill");
+    document.documentElement.classList.add("has-video-fill");
+    afterFill(frame);
+  }
+  function exitFill() {
+    var frame = fillFrame;
+    if (!frame) return;
+    fillFrame = null;
+    frame.classList.remove("is-fill");
+    document.documentElement.classList.remove("has-video-fill");
+    afterFill(frame);
+    keepInView(frame);
+  }
+  function afterFill(frame) { applyCaption(frame); renderVideoTools(frame); fitSubs(frame); }
   var CONTROLS_LIST = "nodownload noplaybackrate noremoteplayback";
   function play(frame, v) {
     var player = document.createElement("video");
@@ -830,7 +854,7 @@
     // 조작 막대 ⋮ 메뉴에서 다운로드 · 재생 속도 · PIP · 전송을 뺌(구청 11/27: 휴대폰 카카오톡 안 브라우저에서 이 메뉴 창이 닫히지 않음).
     // 자막은 영상 아래 '자막' 단추로 고름. 한계: 브라우저가 이 표시를 무시하면 메뉴가 그대로 나옴(크롬 계열은 따름)
     player.setAttribute("controlslist", CONTROLS_LIST + (OWN_FULL ? " nofullscreen" : ""));
-    frame.classList.toggle("own-full", OWN_FULL);
+    frame.classList.toggle("own-full", OWN_FULL || FILL_FULL);   // 휴대폰: 영상 오른쪽 위 '전체 화면' 단추를 보임(css)
     player.disablePictureInPicture = true;
     player.disableRemotePlayback = true;
     var poster = sameSite(v.cfg.poster);
@@ -874,8 +898,30 @@
       applyCaption(frame);
     });
     // 아이폰은 영상 전체 화면이 따로 있어(document의 fullscreenchange가 오지 않음) 영상이 직접 알려 줌
-    player.addEventListener("webkitbeginfullscreen", function () { frame._iosFull = true; applyCaption(frame); });
-    player.addEventListener("webkitendfullscreen", function () { frame._iosFull = null; applyCaption(frame); keepInView(frame); });
+    //  - FILL_FULL: 기기 전체 화면에 들어가는 즉시 나와서 화면 덮기로 옮김(기기 자막이 잠깐 보였다 사라짐). 나오며 멈추면 다시 재생
+    //    이미 화면을 덮은 상태에서 그 단추를 누르면 덮기를 끝냄(조작 막대의 같은 단추로 들어가고 나옴)
+    player.addEventListener("webkitbeginfullscreen", function () {
+      frame._iosFull = true;
+      if (FILL_FULL) {
+        frame._toFill = !player.paused;
+        frame._fillWas = fillFrame === frame;
+        setTimeout(function () { try { player.webkitExitFullscreen(); } catch (e) {} }, 0);
+        return;
+      }
+      applyCaption(frame);
+    });
+    player.addEventListener("webkitendfullscreen", function () {
+      frame._iosFull = null;
+      if (FILL_FULL && frame._toFill != null) {
+        var resume = frame._toFill;
+        frame._toFill = null;
+        if (frame._fillWas) exitFill(); else enterFill(frame);
+        if (resume && player.paused) player.play().catch(function () {});
+        return;
+      }
+      applyCaption(frame);
+      keepInView(frame);
+    });
     var counted = false;
     player.addEventListener("timeupdate", function () {
       if (!counted && player.duration && player.currentTime / player.duration >= 0.9) {
@@ -921,6 +967,7 @@
     }
     tools.querySelector("[data-video-full]").addEventListener("click", function () {
       if (usedHiddenTap()) return;
+      if (FILL_FULL) { if (fillFrame === frame) exitFill(); else enterFill(frame); return; }
       if (!OWN_FULL) { videoFull(); return; }
       if (fullElement() === frame) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
       var req = frame.requestFullscreen || frame.webkitRequestFullscreen;
@@ -946,7 +993,8 @@
     subs.className = "video-subs";
     frame._subs = subs;
     player.addEventListener("ended", function () {
-      if (fullElement() === frame) (document.exitFullscreen || document.webkitExitFullscreen).call(document); // 칸째 전체 화면이면 끝내고 표지로
+      if (fillFrame === frame) exitFill();
+      else if (fullElement() === frame) (document.exitFullscreen || document.webkitExitFullscreen).call(document); // 칸째 전체 화면이면 끝내고 표지로
       player.remove();
       tools.remove();
       subs.remove();
@@ -1237,7 +1285,7 @@
   function keepInView(frame) {
     [120, 600].forEach(function (ms) {
       setTimeout(function () {
-        if (!frame.isConnected || document.fullscreenElement || document.webkitFullscreenElement) return;
+        if (!frame.isConnected || fullElement()) return;
         var r = frame.getBoundingClientRect();
         if (r.bottom > 0 && r.top < window.innerHeight) return;
         frame.scrollIntoView({ block: "center", behavior: "instant" });
