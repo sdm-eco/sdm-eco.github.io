@@ -77,7 +77,7 @@
   G.star = (on) => `<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" fill="${on ? "#f2b632" : "#e3ebe5"}" stroke="${on ? "#c98a00" : "#cfdbd2"}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
   G.stars = (n, of) => Array.from({ length: of || 3 }, (_, i) => G.star(i < n)).join("");
 
-  // ---------- 소리: 효과음 · 배경 음악 파일(audio/, 출처 · 이용 조건은 audio/CREDITS.md) ----------
+  // ---------- 소리: 효과음 · 배경 음악 파일(audio/, 출처 · 이용 조건은 audio/CREDITS.txt) ----------
   //   파일을 아직 받지 못한 순간(처음 누를 때)이나 받을 수 없을 때(파일을 바로 연 화면 등)는 예전의 짧은 신호음으로 대신함
   let actx = null;
   G.soundOn = store.sound !== false;
