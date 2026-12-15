@@ -812,19 +812,18 @@
 
   // 아이폰 · 아이패드(사파리 계열 영상 재생기): 영상만 전체 화면이 되고, 그 화면의 자막은 기기가 그림
   var APPLE_PLAYER = "webkitPresentationMode" in document.createElement("video");
-  // 휴대폰 · 태블릿(아이폰 말고): 전체 화면을 영상이 아니라 영상 칸째로(ownFull) → 자막을 사이트가 직접 그려 브라우저와 관계없이 같은 모양 · 자리
-  //   (영상만 전체 화면이면 브라우저마다 자막을 다르게 그림: 일부 갤럭시에서 검은 띠 자막이 화면 맨 아래에 붙음, 구청 12/15 의견)
-  //   조작 막대의 전체 화면 단추는 끄고(controlslist nofullscreen, 크롬은 회색으로 남음) 영상 오른쪽 위 '전체 화면' 단추로. 칸째 전체 화면이 막히면 영상만 전체 화면으로
-  //   한계: controlslist를 모르는 브라우저(파이어폭스 등)는 막대 단추가 그대로 보이고, 그걸 누르면 예전처럼 영상만 전체 화면(placeCues)
-  //   전체 화면을 허락하지 않는 곳(일부 앱 안 브라우저 등)은 예전 그대로(fullscreenEnabled)
-  var OWN_FULL = !APPLE_PLAYER && !!window.matchMedia && matchMedia("(hover: none)").matches &&
+  // 전체 화면 · 자막 · 조작 막대(12/15 구청 의견 '자막이 검은 배경에 흰 글씨 · 글씨가 큼' → 모든 기기에서 같은 모양으로)
+  //   영상만 전체 화면이 되면 자막을 브라우저 · 기기 재생기가 그리며 사이트 자막 모양(::cue)을 무시하는 곳이 있음
+  //   (아이폰 · 아이패드 사파리, 갤럭시 기본 브라우저, 기기 · 윈도 자막 설정을 따르는 PC 브라우저 등). 그래서:
+  //   - 기기 · 브라우저 조작 막대는 어디서나 끄고 사이트 막대(.video-ctl)를 씀(기기 막대의 전체 화면 단추만 숨기는 방법이 없음)
+  //   - 전체 화면은 영상이 아니라 영상 칸째로(OWN_FULL) → 자막을 사이트가 계속 그림
+  //   - 칸째 전체 화면이 없거나 막힌 곳(아이폰 · 아이패드, 일부 앱 안 브라우저)은 칸이 화면을 덮는 방식(FILL_FULL, is-fill)
+  //     아이패드는 칸째 전체 화면이 있지만 기기 재생기와 얽혀 덮기로 둠. 화면을 가로로 돌리면 영상이 화면 가득
+  var TOUCH = !!window.matchMedia && matchMedia("(hover: none)").matches;   // 손가락 화면: 탭이 막대를 띄움, 음량 막대 없음(기기 단추)
+  var OWN_FULL = !(APPLE_PLAYER && TOUCH) &&
     !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) &&
     !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
-  // 아이폰 · 아이패드(APPLE_PLAYER, 손가락 화면): 영상만 전체 화면이면 기기 재생기가 자막을 그리는데, 사이트 자막 모양(::cue)을 무시하고
-  //   기기 기본 모양(검은 띠 + 흰 글자)으로, 크기도 기기 계산대로 커짐(구청 12/15 오후 의견 '자막이 검은 배경에 흰 글씨 · 글씨가 큼')
-  //   → '전체 화면'을 칸이 화면을 덮는 방식(is-fill)으로 바꿔 사이트가 그린 자막을 그대로 씀. 조작 막대의 기기 전체 화면 단추를 눌러도
-  //     바로 이 방식으로 옮김(webkitbeginfullscreen). 화면을 가로로 돌리면 영상이 화면 가득
-  var FILL_FULL = APPLE_PLAYER && !!window.matchMedia && matchMedia("(hover: none)").matches;
+  var FILL_FULL = !OWN_FULL;
   var fillFrame = null;   // 지금 화면을 덮고 있는 영상 칸
   function fullElement() { return document.fullscreenElement || document.webkitFullscreenElement || fillFrame; }
   function enterFill(frame) {
@@ -848,13 +847,15 @@
   var CONTROLS_LIST = "nodownload noplaybackrate noremoteplayback";
   function play(frame, v) {
     var player = document.createElement("video");
-    player.controls = true;
+    // 기기 · 브라우저 조작 막대는 끄고 사이트 막대(.video-ctl)를 씀(위 OWN_FULL 설명). 키보드로도 다룰 수 있게 초점을 받음
+    player.controls = false;
+    player.tabIndex = 0;
     player.playsInline = true;
     player.preload = "auto";
     // 조작 막대 ⋮ 메뉴에서 다운로드 · 재생 속도 · PIP · 전송을 뺌(구청 11/27: 휴대폰 카카오톡 안 브라우저에서 이 메뉴 창이 닫히지 않음).
     // 자막은 영상 아래 '자막' 단추로 고름. 한계: 브라우저가 이 표시를 무시하면 메뉴가 그대로 나옴(크롬 계열은 따름)
     player.setAttribute("controlslist", CONTROLS_LIST + (OWN_FULL ? " nofullscreen" : ""));
-    frame.classList.toggle("own-full", OWN_FULL || FILL_FULL);   // 휴대폰: 영상 오른쪽 위 '전체 화면' 단추를 보임(css)
+    frame.classList.add("own-full");   // 휴대폰: 영상 오른쪽 위 '전체 화면' 단추를 보임(css)
     player.disablePictureInPicture = true;
     player.disableRemotePlayback = true;
     var poster = sameSite(v.cfg.poster);
@@ -944,20 +945,13 @@
       if (usedHiddenTap()) return;
       if (isBig(frame)) { bigDialog._keepPlaying = true; bigDialog.close(); } else openBig(frame);
     });
-    function videoFull() {
-      var full = player.requestFullscreen || player.webkitRequestFullscreen || player.webkitEnterFullscreen;
-      if (full) Promise.resolve(full.call(player)).catch(function () { /* 전체 화면이 막힌 브라우저: 조작 막대로 */ });
-    }
-    // 칸째 전체 화면이 실패하면(브라우저 · 앱이 막음): 영상만 전체 화면을 시도하고, 이 페이지에서는 예전 방식으로 돌림
-    // (실패하면서 누른 효과를 써 버려 영상만 전체 화면도 막힐 수 있음 → 조작 막대의 전체 화면 단추를 되살려 그걸로 들어가게)
+
+    // 칸째 전체 화면이 실패하면(브라우저 · 앱이 막음): 이 페이지에서는 화면 덮기(FILL_FULL)로 돌림
+    //   (영상만 전체 화면은 기기가 자막을 검은 띠로 그려서 쓰지 않음. 손가락 화면은 기기 막대가 꺼져 있어 화면 덮기가 유일한 길)
     function ownFullFailed() {
       OWN_FULL = false;
-      document.querySelectorAll(".video-frame.own-full").forEach(function (f) {
-        f.classList.remove("own-full");
-        var p = f.querySelector("video");
-        if (p) p.setAttribute("controlslist", CONTROLS_LIST);
-      });
-      videoFull();
+      FILL_FULL = true;
+      enterFill(frame);
     }
     // 안 보이던 단추를 누른 탭이면(setupSubs의 pointerdown) 막대와 단추만 띄우고 넘어감
     function usedHiddenTap() {
@@ -967,12 +961,88 @@
     }
     tools.querySelector("[data-video-full]").addEventListener("click", function () {
       if (usedHiddenTap()) return;
+      toggleFull();
+    });
+    function toggleFull() {
       if (FILL_FULL) { if (fillFrame === frame) exitFill(); else enterFill(frame); return; }
-      if (!OWN_FULL) { videoFull(); return; }
       if (fullElement() === frame) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
       var req = frame.requestFullscreen || frame.webkitRequestFullscreen;
       try { Promise.resolve(req.call(frame, { navigationUI: "hide" })).catch(ownFullFailed); } catch (e) { ownFullFailed(); }
-    });
+    }
+    // 사이트 재생 막대: 재생 · 멈춤, 지금 시각, 재생 위치 막대, 전체 길이, 소리 끄기 · 켜기, 음량(마우스 화면만, css)
+    //   보이고 감추는 때는 크기 단추와 같음(css): 마우스를 움직이거나 영상을 누르면 잠깐, 멈춘 동안은 계속
+    //   마우스: 영상을 누르면 재생 ↔ 멈춤, 두 번 누르면 전체 화면 · 키보드(영상에 초점): 스페이스 · K 재생/멈춤, ← → 5초, ↑ ↓ 음량, M 소리, F 전체 화면
+    var ctl = null;
+    {
+      ctl = document.createElement("div");
+      ctl.className = "video-ctl";
+      ctl.innerHTML =
+        '<button type="button" class="vc-play"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>' +
+        '<svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>' +
+        '<span class="vc-time">0:00</span><input class="vc-seek" type="range" min="0" max="1000" step="1" value="0"><span class="vc-time vc-dur">0:00</span>' +
+        '<button type="button" class="vc-mute"><svg class="i-vol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="ln" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>' +
+        '<svg class="i-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="ln" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>' +
+        '<input class="vc-vol" type="range" min="0" max="100" step="1" value="100">';
+      var playBtn = ctl.querySelector(".vc-play"), seek = ctl.querySelector(".vc-seek");
+      var times = ctl.querySelectorAll(".vc-time"), seeking = false;
+      var muteBtn = ctl.querySelector(".vc-mute"), vol = ctl.querySelector(".vc-vol");
+      var mmss = function (sec) { sec = Math.max(0, Math.floor(sec || 0)); return Math.floor(sec / 60) + ":" + ("0" + sec % 60).slice(-2); };
+      var syncCtl = function () {
+        playBtn.classList.toggle("is-playing", !player.paused);
+        playBtn.setAttribute("aria-label", t(player.paused ? "video.ctlPlay" : "video.ctlPause"));
+        seek.setAttribute("aria-label", t("video.seek"));
+        times[0].textContent = mmss(player.currentTime);
+        times[1].textContent = mmss(player.duration);
+        if (!seeking && player.duration) seek.value = String(Math.round(player.currentTime / player.duration * 1000));
+        var silent = player.muted || player.volume === 0;
+        muteBtn.classList.toggle("is-muted", silent);
+        muteBtn.setAttribute("aria-label", t(silent ? "video.unmute" : "video.mute"));
+        vol.setAttribute("aria-label", t("video.volume"));
+        vol.value = String(Math.round((player.muted ? 0 : player.volume) * 100));
+      };
+      player.addEventListener("volumechange", syncCtl);
+      var togglePlay = function () { if (player.paused) player.play().catch(function () {}); else player.pause(); };
+      var nudge = function (sec) { if (player.duration) player.currentTime = Math.min(player.duration, Math.max(0, player.currentTime + sec)); };
+      var setVol = function (v) { v = Math.min(1, Math.max(0, v)); player.volume = v; player.muted = v === 0; };
+      muteBtn.addEventListener("click", function () {
+        if (usedHiddenTap()) return;
+        if (player.muted || player.volume === 0) { if (player.volume === 0) player.volume = 1; player.muted = false; } else player.muted = true;
+        frame._showBar(3300);
+      });
+      vol.addEventListener("input", function () { setVol(vol.value / 100); frame._showBar(2700); });
+      // 마우스로 영상을 누르면 재생 ↔ 멈춤, 두 번 누르면 전체 화면(손가락은 누르면 막대만 띄움: setupSubs)
+      var lastPointer = "";
+      player.addEventListener("pointerdown", function (e) { lastPointer = e.pointerType; });
+      player.addEventListener("click", function () { if (lastPointer === "mouse") togglePlay(); });
+      player.addEventListener("dblclick", function () { if (lastPointer === "mouse") toggleFull(); });
+      player.addEventListener("keydown", function (e) {
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        var k = e.key, done = true;
+        if (k === " " || k === "k" || k === "K") togglePlay();
+        else if (k === "ArrowLeft") nudge(-5);
+        else if (k === "ArrowRight") nudge(5);
+        else if (k === "ArrowUp") setVol((player.muted ? 0 : player.volume) + 0.1);
+        else if (k === "ArrowDown") setVol((player.muted ? 0 : player.volume) - 0.1);
+        else if (k === "m" || k === "M") player.muted = !player.muted;
+        else if (k === "f" || k === "F") toggleFull();
+        else done = false;
+        if (done) { e.preventDefault(); frame._showBar(2700); }
+      });
+      ["play", "pause", "timeupdate", "durationchange", "loadedmetadata", "seeked"].forEach(function (name) { player.addEventListener(name, syncCtl); });
+      playBtn.addEventListener("click", function () {
+        if (usedHiddenTap()) return;
+        if (player.paused) player.play().catch(function () {}); else player.pause();
+        frame._showBar(3300);
+      });
+      seek.addEventListener("input", function () {
+        seeking = true;
+        if (player.duration) player.currentTime = seek.value / 1000 * player.duration;
+        times[0].textContent = mmss(player.currentTime);
+        frame._showBar(3300);
+      });
+      seek.addEventListener("change", function () { seeking = false; });
+      syncCtl();
+    }
     // 자막 끄기 · 켜기: 끄면 그 전 값을 두었다가 켤 때 되돌림(고른 적 없으면 사이트 언어)
     tools.querySelector("[data-video-cc]").addEventListener("click", function () {
       if (usedHiddenTap() || !frame._bar) return;
@@ -997,6 +1067,7 @@
       else if (fullElement() === frame) (document.exitFullscreen || document.webkitExitFullscreen).call(document); // 칸째 전체 화면이면 끝내고 표지로
       player.remove();
       tools.remove();
+      if (ctl) ctl.remove();
       subs.remove();
       frame._subs = null;
       frame._iosFull = null;
@@ -1012,6 +1083,7 @@
     frame.appendChild(player);
     frame.appendChild(subs);
     frame.appendChild(tools);
+    if (ctl) frame.appendChild(ctl);
     renderVideoTools(frame);
     applyCaption(frame);
     if (frame._showBar) frame._showBar(2700); // 표지를 눌러 시작하면 마우스가 영상 위에 있어 조작 막대가 잠깐 보임 → 그동안 자막 자리를 막대 위로

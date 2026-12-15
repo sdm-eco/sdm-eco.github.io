@@ -483,6 +483,25 @@ html:has(dialog[open]){overflow:hidden;scrollbar-gutter:stable}
 /* 아이폰 · 아이패드의 '전체 화면'(main.js FILL_FULL): 기기 전체 화면 대신 칸이 화면을 덮음(사이트 자막 그대로), 뒤 페이지는 스크롤 안 됨 */
 .video-frame.is-fill{position:fixed;inset:0;z-index:2147483000;width:auto;height:auto;max-width:none;margin:0;aspect-ratio:auto;border-radius:0;background:#000}
 html.has-video-fill,html.has-video-fill body{overflow:hidden}
+/* 사이트 재생 막대(main.js .video-ctl, 기기 · 브라우저 조작 막대 대신): 마우스를 움직이거나 영상을 누르면 · 멈추면 보임 */
+.video-ctl{position:absolute;left:10px;right:10px;bottom:10px;z-index:3;display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;background:rgba(6,18,13,.74);color:#fff;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;transition:opacity .2s}
+.video-ctl button{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer}
+.video-ctl svg{width:22px;height:22px;fill:currentColor}
+.video-ctl svg .ln{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.video-ctl .i-muted,.video-ctl .is-muted .i-vol{display:none}
+.video-ctl .is-muted .i-muted{display:block}
+.video-ctl button:focus-visible{outline:3px solid var(--lime);outline-offset:-3px}
+.video-ctl .vc-mute{width:40px;margin-left:2px}
+.video-ctl .vc-vol{flex:none;width:72px;height:28px;margin:0;accent-color:var(--lime)}
+@media(hover:none){.video-ctl .vc-vol{display:none}}
+.video-ctl .i-pause,.video-ctl .is-playing .i-play{display:none}
+.video-ctl .is-playing .i-pause{display:block}
+.video-ctl .vc-seek{flex:1;min-width:0;height:28px;margin:0;accent-color:var(--lime)}
+.video-frame:not(.is-bar):not(.is-paused) .video-ctl:not(:focus-within){opacity:0;pointer-events:none}
+.video-frame:not(:fullscreen):not(.is-fill) video:focus-visible{outline:3px solid var(--lime);outline-offset:-3px}
+/* 전체 화면 · 화면 덮기 중에는 '크게 보기'를 숨김(전체 화면 끝내기 · 자막 끄기만) */
+.video-frame:fullscreen .video-tools [data-video-size],.video-frame.is-fill .video-tools [data-video-size]{display:none}
+.video-frame.is-fill .video-ctl{left:calc(10px + env(safe-area-inset-left,0px));right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 .video-frame.is-subs-under .video-subs{top:var(--subs-top);bottom:auto}
 .video-tools [data-video-cc]{display:none}
 .video-frame:fullscreen .video-tools [data-video-cc]:not([hidden]),.video-frame.is-fill .video-tools [data-video-cc]:not([hidden]){display:inline-flex}
