@@ -695,6 +695,10 @@
     size.classList.toggle("is-big", isBig(frame));
     size.querySelector("span").textContent = t(isBig(frame) ? "video.normal" : "video.big");
     tools.querySelector("[data-video-full] span").textContent = t(fullElement() === frame ? "video.fullExit" : "video.full");
+    // 칸째 전체 화면의 자막 끄기 · 켜기(자막 단추 줄이 칸 밖이라 전체 화면에서는 안 보임). 자막 파일이 없는 영상은 숨김
+    var cc = tools.querySelector("[data-video-cc]");
+    cc.hidden = !frame._bar;
+    if (frame._bar) cc.querySelector("span").textContent = t(shownCaption(frame, frame._bar._video) === "off" ? "video.capShow" : "video.capHide");
   }
   function renderVideos() {
     var langChanged = captionLang !== current;
@@ -817,6 +821,7 @@
     !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) &&
     !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
   function fullElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  var CONTROLS_LIST = "nodownload noplaybackrate noremoteplayback";
   function play(frame, v) {
     var player = document.createElement("video");
     player.controls = true;
@@ -824,7 +829,7 @@
     player.preload = "auto";
     // 조작 막대 ⋮ 메뉴에서 다운로드 · 재생 속도 · PIP · 전송을 뺌(구청 11/27: 휴대폰 카카오톡 안 브라우저에서 이 메뉴 창이 닫히지 않음).
     // 자막은 영상 아래 '자막' 단추로 고름. 한계: 브라우저가 이 표시를 무시하면 메뉴가 그대로 나옴(크롬 계열은 따름)
-    player.setAttribute("controlslist", "nodownload noplaybackrate noremoteplayback" + (OWN_FULL ? " nofullscreen" : ""));
+    player.setAttribute("controlslist", CONTROLS_LIST + (OWN_FULL ? " nofullscreen" : ""));
     frame.classList.toggle("own-full", OWN_FULL);
     player.disablePictureInPicture = true;
     player.disableRemotePlayback = true;
@@ -887,6 +892,7 @@
     tools.innerHTML =
       '<button type="button" data-video-size><svg class="i-big" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>' +
       '<svg class="i-normal" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7"/></svg><span></span></button>' +
+      '<button type="button" data-video-cc><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 15h4M13 15h4M7 11h10"/></svg><span></span></button>' +
       '<button type="button" data-video-full><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span></span></button>';
     tools.querySelector("[data-video-size]").addEventListener("click", function () {
       if (isBig(frame)) { bigDialog._keepPlaying = true; bigDialog.close(); } else openBig(frame);
@@ -895,11 +901,34 @@
       var full = player.requestFullscreen || player.webkitRequestFullscreen || player.webkitEnterFullscreen;
       if (full) Promise.resolve(full.call(player)).catch(function () { /* 전체 화면이 막힌 브라우저: 조작 막대로 */ });
     }
+    // 칸째 전체 화면이 실패하면(브라우저 · 앱이 막음): 영상만 전체 화면을 시도하고, 이 페이지에서는 예전 방식으로 돌림
+    // (실패하면서 누른 효과를 써 버려 영상만 전체 화면도 막힐 수 있음 → 조작 막대의 전체 화면 단추를 되살려 그걸로 들어가게)
+    function ownFullFailed() {
+      OWN_FULL = false;
+      document.querySelectorAll(".video-frame.own-full").forEach(function (f) {
+        f.classList.remove("own-full");
+        var p = f.querySelector("video");
+        if (p) p.setAttribute("controlslist", CONTROLS_LIST);
+      });
+      videoFull();
+    }
     tools.querySelector("[data-video-full]").addEventListener("click", function () {
       if (!OWN_FULL) { videoFull(); return; }
       if (fullElement() === frame) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
       var req = frame.requestFullscreen || frame.webkitRequestFullscreen;
-      try { Promise.resolve(req.call(frame, { navigationUI: "hide" })).catch(videoFull); } catch (e) { videoFull(); }
+      try { Promise.resolve(req.call(frame, { navigationUI: "hide" })).catch(ownFullFailed); } catch (e) { ownFullFailed(); }
+    });
+    // 자막 끄기 · 켜기: 끄면 그 전 값을 두었다가 켤 때 되돌림(고른 적 없으면 사이트 언어)
+    tools.querySelector("[data-video-cc]").addEventListener("click", function () {
+      if (!frame._bar) return;
+      if (shownCaption(frame, frame._bar._video) === "off") {
+        if (frame._capBack) frame.dataset.cap = frame._capBack; else delete frame.dataset.cap;
+      } else {
+        frame._capBack = frame.dataset.cap;
+        frame.dataset.cap = "off";
+      }
+      applyCaption(frame);
+      renderVideoTools(frame);
     });
     // 멈춘 동안에는 단추를 계속 보임(재생 중에는 마우스를 올리거나 키보드로 고를 때)
     player.addEventListener("pause", function () { frame.classList.add("is-paused"); });
@@ -1179,7 +1208,12 @@
           fitSubs(frame);
         });
         var el = document.fullscreenElement || document.webkitFullscreenElement;
-        if (el) { fullFrame = el.closest ? el.closest(".video-frame") : null; return; }
+        if (el) {
+          fullFrame = el.closest ? el.closest(".video-frame") : null;
+          // 전체 화면에 들어가는 사이 영상이 끝나 표지만 남았으면 바로 나옴(ended 때는 아직 전체 화면이 아니라 못 끝냄)
+          if (fullFrame === el && !el.querySelector("video")) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+          return;
+        }
         if (fullFrame) { keepInView(fullFrame); fullFrame = null; }
       });
     });

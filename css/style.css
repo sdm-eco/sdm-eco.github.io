@@ -479,6 +479,8 @@ html:has(.eco-dialog[open]){overscroll-behavior:none}
    세로로 들면 자막을 영상 그림 바로 아래에(is-subs-under, 자리 --subs-top은 main.js fitSubs) */
 .video-frame:fullscreen{width:100%;height:100%;aspect-ratio:auto;border-radius:0;background:#000}
 .video-frame.is-subs-under .video-subs{top:var(--subs-top);bottom:auto}
+.video-tools [data-video-cc]{display:none}
+.video-frame:fullscreen .video-tools [data-video-cc]:not([hidden]){display:inline-flex}
 .video-sub{display:flex;flex-direction:column;align-items:center;max-width:100%;animation:video-sub-in .15s ease-out both}
 .video-sub-row{display:grid;margin:0;white-space:nowrap}
 .video-subs.is-wrap .video-sub-row{max-width:100%;white-space:normal;text-wrap:balance}
