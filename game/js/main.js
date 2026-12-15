@@ -48,7 +48,7 @@
   };
   // 너무 작은 화면(휴대폰에서 홈페이지 안 게임 칸 등): 전체 화면으로 바꾸도록 안내
   function gate() {
-    const small = innerHeight < 300 || innerWidth < 300;
+    const small = innerHeight < 250 || innerWidth < 300;   // 높이 250px까지는 놀이가 됨(휴대폰 가로 + 주소 막대, 12/15 확인. 전에는 300)
     let g = document.getElementById("gate");
     if (!small) {
       if (g) { g.remove(); G.app.inert = false; if (gateBack && gateBack.isConnected) gateBack.focus({ preventScroll: true }); gateBack = null; }

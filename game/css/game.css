@@ -27,7 +27,9 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
    line-break: strict = 문장부호(，。！)가 줄 맨 앞에 오지 않게(홈페이지 css/style.css와 같음) */
 :lang(zh) * { word-break: normal !important; line-break: strict; }
 
+/* padding: 게임 주소를 바로 연 아이폰(viewport-fit=cover)에서 노치 · 홈 막대 자리에 단추가 들어가지 않게. 홈페이지 게임 창 안에서는 0 */
 #app { position: fixed; inset: 0; display: flex; flex-direction: column; font-size: var(--fs);
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   background: radial-gradient(ellipse 80% 70% at 50% 110%, var(--mint-hi), transparent 70%), linear-gradient(180deg, #f6fbf8, var(--paper)); }
 #ghost-layer { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
 .ghost { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; filter: drop-shadow(0 calc(var(--u)*14) calc(var(--u)*14) rgba(11, 46, 34, .28)); }
@@ -258,7 +260,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 .review li img { width: 56px; height: 56px; object-fit: contain; }
 .review li b { display: block; }
 .review li span { font-size: .86em; color: var(--ink-2); line-height: 1.4; }
-.rule-card { margin: .6em auto 0; max-width: 560px; padding: .9em 1.1em; border-radius: 18px; background: #fff; box-shadow: 0 4px 12px rgba(18, 60, 36, .08), inset 0 0 0 1.5px #e1efe5; text-align: left; line-height: 1.55; font-weight: 600; word-break: keep-all; }
+.rule-card { margin: .6em auto 0; max-width: max(560px, calc(var(--u)*560)); padding: .9em 1.1em; border-radius: 18px; background: #fff; box-shadow: 0 4px 12px rgba(18, 60, 36, .08), inset 0 0 0 1.5px #e1efe5; text-align: left; line-height: 1.55; font-weight: 600; word-break: keep-all; }
 .rule-card b { color: var(--fresh-strong); }
 .rule-card p { margin: 0; }
 .rule-card p + p { margin-top: .4em; }
@@ -266,9 +268,9 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 /* ---------- 첫 화면 ---------- */
 /* 화면 모양과 상관없이 한 가지 배치: 위에 제목(오른쪽에 캐릭터 작게) · 아래에 게임 두 개를 큰 타일로 나란히
    (예전에는 가로 화면이면 왼쪽 제목 · 오른쪽 작은 카드 → 창 모양에 따라 첫 화면이 달라 보였음)
-   - 넓은 화면은 폭을 1180px로 묶어 가운데에. 미리보기 높이는 남은 높이에 맞춤(.mode-tiles 높이 = 100cqh) */
+   - 넓은 화면은 폭을 1180px(설계 1px 단위 --u로, 큰 화면 · 전체 화면에서는 글자와 함께 커짐)로 묶어 가운데에. 미리보기 높이는 남은 높이에 맞춤(.mode-tiles 높이 = 100cqh) */
 .title-screen { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-content: start; gap: calc(var(--u)*22);
-  width: 100%; max-width: 1180px; margin: 0 auto; padding: calc(var(--u)*26) calc(var(--u)*32) calc(var(--u)*14); min-height: 0; overflow: auto; }
+  width: 100%; max-width: max(1180px, calc(var(--u)*1180)); margin: 0 auto; padding: calc(var(--u)*26) calc(var(--u)*32) calc(var(--u)*14); min-height: 0; overflow: auto; }
 .title-left { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(var(--u)*10) 8px; align-items: end; justify-items: start; }
 .title-left .brand-title { grid-column: 1; height: max(46px, calc(var(--u)*92)); width: auto; }
 .title-left h1 { grid-column: 1; font-size: max(24px, calc(var(--u)*48)); line-height: 1.08; color: var(--forest); font-weight: 900; letter-spacing: -.01em; word-break: keep-all; }
@@ -278,7 +280,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 .title-chars { grid-column: 2; grid-row: 1 / span 2; align-self: end; display: flex; align-items: flex-end; height: max(84px, calc(var(--u)*190)); }
 .title-chars img { height: 100%; width: auto; }
 .title-chars img + img { margin-left: -6%; }
-.langs { display: flex; gap: 6px; flex-wrap: wrap; }
+.langs { display: flex; gap: max(6px, calc(var(--u)*6)); flex-wrap: wrap; }
 .langs button { min-height: 44px; min-width: 44px; padding: .3em .9em; border-radius: 99px; background: #fff; font-weight: 800; box-shadow: inset 0 0 0 1.5px var(--line); }
 .langs button[aria-pressed="true"] { background: var(--forest); color: #fff; box-shadow: none; }
 .modes { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: calc(var(--u)*10); min-height: 0; }
@@ -287,7 +289,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 .mode-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; background: #fff; text-align: left; container-type: inline-size;
   box-shadow: 0 6px 18px rgba(18, 36, 27, .09), inset 0 0 0 1.5px var(--line); transition: transform .28s var(--ease), box-shadow .28s var(--ease); }
 .mode-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(18, 36, 27, .14), inset 0 0 0 2px var(--fresh); }
-.mode-card .mt { display: grid; grid-template-columns: 1fr; align-content: start; gap: 2px; padding: 9px 12px 12px; }
+.mode-card .mt { display: grid; grid-template-columns: 1fr; align-content: start; gap: 2px; padding: max(9px, calc(var(--u)*9)) max(12px, calc(var(--u)*12)) max(12px, calc(var(--u)*12)); }
 .mode-card .mt .mk, .mode-card .mt .go { display: none; }
 /* 미리보기 높이: 타일 칸 높이 - 이름 · 설명 자리(4.6em), 폭의 0.42배(벨트 위 물건이 잘리지 않는 최소) ~ 0.75배(4:3) 사이
    한계: 이름 · 설명이 세 줄 넘게 늘면 타일이 칸보다 커져 첫 화면이 조금 스크롤됨 */
@@ -305,7 +307,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 .pv-combo { position: absolute; z-index: 3; right: 6%; top: 9%; display: grid; justify-items: center; padding: .15em .8em .35em; border-radius: 18px; background: var(--fresh-strong); color: #fff;
   font-weight: 900; font-size: calc(var(--u)*22); rotate: 6deg; box-shadow: 0 0 0 3px #fff, 0 6px 14px rgba(11, 46, 34, .25); }
 .pv-combo b { font-size: 2.2em; line-height: 1; }
-.pv-chars { position: absolute; right: 3%; bottom: 0; height: 80%; display: flex; align-items: flex-end; }
+.pv-chars { position: absolute; right: 3%; bottom: 0; height: min(80%, calc(var(--u)*312)); display: flex; align-items: flex-end; }   /* 세로 화면에서 미리보기가 길어져도 캐릭터는 그대로(폭 기준 최대 312u) */
 .pv-chars img { height: 100%; width: auto; }
 .pv-chars img + img { margin-left: -14%; }
 .pv-days { position: absolute; left: 5%; top: 8%; display: flex; gap: calc(var(--u)*7); }
@@ -329,9 +331,9 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 .mode-card p { color: var(--ink-2); font-size: .8em; line-height: 1.4; margin-top: 2px; word-break: keep-all; }
 .mode-card .go { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--mint); color: var(--fresh-strong); }
 .mode-card .go svg { width: 22px; height: 22px; }
-.title-foot { flex: none; display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 1180px; margin: 0 auto;
+.title-foot { flex: none; display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: max(1180px, calc(var(--u)*1180)); margin: 0 auto;
   padding: 0 calc(var(--u)*32) calc(var(--u)*16); color: var(--muted); font-size: .8em; gap: 10px; }
-.title-foot img { height: 28px; width: auto; }
+.title-foot img { height: max(28px, calc(var(--u)*28)); width: auto; }
 /* 휴대폰 세로: 제목 옆 캐릭터 작게 · 게임 두 개 나란히 → 스크롤 없이 두 게임이 한 화면에(구청 11/27 의견). 지금은 모든 화면이 같은 배치 */
 /* 가로 화면: 높이가 모자라므로 제목 칸(로고 · 캐릭터)을 조금 줄여 미리보기에 높이를 줌(1280×720에서 넘치지 않게) */
 @media (orientation: landscape) {
@@ -730,6 +732,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 .next-tag.now-tag { background: var(--glow); color: #3d2f00; }
 /* 새내기 일주일 위쪽 날짜 표시 = 날짜 고르기 단추(mode-story.js) */
 .chip-btn { cursor: pointer; transition: box-shadow .2s var(--ease); }
+.hud .chip.chip-btn { min-height: 44px; }   /* 누르는 단추라 작은 화면에서도 44px(다른 칩은 보기만 하는 표시라 36px) */
 .chip-btn svg { color: var(--fresh-strong); }
 .chip-btn:hover { box-shadow: 0 2px 6px rgba(18, 36, 27, .08), inset 0 0 0 2px var(--fresh); }
 @media (max-width: 640px) {
@@ -826,8 +829,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 .book { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(100px, 5.2em), 1fr)); grid-auto-rows: 1fr; gap: 8px; }
 .book .pg { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; justify-items: center; gap: 6px; min-width: 0; padding: 8px 6px 9px; border-radius: 14px; background: #fff;
   box-shadow: inset 0 0 0 1.5px var(--g-hi); font-size: .78em; font-weight: 800; text-align: center; }
-.book .pg .pic { display: grid; place-items: center; width: 100%; height: 64px; border-radius: 10px; background: var(--g-bg); overflow: hidden; }
-.book .pg .pic img { max-width: 86%; max-height: 54px; width: auto; height: auto; object-fit: contain; }
+.book .pg .pic { display: grid; place-items: center; width: 100%; height: max(64px, calc(var(--u)*64)); border-radius: 10px; background: var(--g-bg); overflow: hidden; }
+.book .pg .pic img { max-width: 86%; max-height: max(54px, calc(var(--u)*54)); width: auto; height: auto; object-fit: contain; }
 .book .pg b { max-width: 100%; line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .book .pg .to { display: grid; gap: 3px; justify-items: center; align-content: end; max-width: 100%; }
 .book .pg em { max-width: 100%; padding: 2px 6px; border-radius: 8px; background: var(--g-bg); box-shadow: inset 0 0 0 1px var(--g-hi); font-style: normal; font-size: .86em; font-weight: 700; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
@@ -913,6 +916,17 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
   .mode-card .pv { height: clamp(calc(100cqw * .3), calc(100cqh - 3.4em), calc(100cqw * .5)); }
   .mode-card .mt { padding: 5px 10px 7px; }
   .title-foot { padding: 0 24px 6px; }
+  /* 첫 화면을 한 화면에(휴대폰 가로 · 홈페이지 게임 창 가로, 12/15): 로고 · 캐릭터를 빼고 제목 · 언어 · 도감 · 소리를 한 줄에, 남은 높이는 게임 타일에
+     (전에는 타일 이름이 아래 막대에 가려 첫 화면을 스크롤해야 보였음) */
+  .title-screen { padding-top: 8px; gap: 10px; }
+  .title-left { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding-right: 104px; align-items: center; }
+  .title-left .brand-title, .title-chars { display: none; }
+  .title-foot > span:first-child { display: none !important; }   /* 로고 · 이름 줄(스크립트가 style로 flex를 줌) */
+  .title-left h1 { grid-row: 1; }
+  .title-left .langs { grid-column: 2; grid-row: 1; justify-self: end; flex-wrap: nowrap; gap: 4px; }
+  .langs button { min-height: 40px; padding: .2em .75em; }
+  .title-foot { position: absolute; top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(16px + env(safe-area-inset-right, 0px)); width: auto; max-width: none; margin: 0; padding: 0; }
+  .mode-card .pv { height: clamp(calc(100cqw * .3), calc(100cqh - 3.4em), calc(100cqw * .56)); }
   .card-drop { min-height: 76px; padding: 6px; gap: 2px; }
   .card-drop > svg { width: 2em; height: 2em; padding: .38em; }
   .card-drop.ox { font-size: 2em; }
@@ -935,6 +949,22 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 /* 낮은 화면: 겹창 안 목록을 촘촘하게 */
 @media (max-height: 520px) { .book .pg .pic { height: 46px; } .book .pg .pic img { max-height: 38px; } .week .day { padding: 4px 2px; } .panel h2 { font-size: 1.25em; } .stars-big svg { width: 1.8em; height: 1.8em; }
   .seal .medal { width: 60px; height: 60px; } .cert img.logo { height: 36px; } .cert-row .ch { height: 80px; } .how3 .pic { height: 56px; } .res-face { width: 64px; height: 64px; } }
+/* 세로 화면 첫 화면: 타일 아래가 크게 비지 않게 미리보기를 폭의 1.05배까지 키움(남은 높이 안에서, 12/15) */
+@media (orientation: portrait) { .mode-card .pv { height: clamp(calc(100cqw * .42), calc(100cqh - 6.4em), calc(100cqw * 1.05)); } }
+/* 아주 낮은 가로 화면(높이 340px 이하): 게임 설명 줄을 빼고 이름만(타일이 화면 아래로 잘리지 않게) */
+@media (orientation: landscape) and (max-height: 340px) { .mode-card p { display: none; } .mode-card .pv { height: clamp(calc(100cqw * .3), calc(100cqh - 2.2em), calc(100cqw * .56)); } }
+/* 아주 낮은 가로 화면(휴대폰 가로 + 주소 막대, 높이 340px 이하, 12/15): 겹창을 촘촘하게 → 규칙 · 날짜 글이 아래 단추 줄에 가려지지 않게 */
+@media (orientation: landscape) and (max-height: 340px) {
+  .overlay { padding: 6px; }
+  .panel { padding: 10px 16px; border-radius: 22px; }
+  .panel h2 { font-size: 1.2em; margin-bottom: .15em; }
+  .panel p.lead { margin-bottom: .4em; line-height: 1.4; }
+  .panel .row { bottom: -10px; margin-top: .4em; padding: 6px 0 10px; }
+  .panel .row .btn { min-height: 44px; }
+  .how3 { margin: .3em 0 0; gap: 8px; }
+  .how3 li { gap: 4px; padding: 8px 8px 8px; }
+  .how3 .pic { height: 44px; }
+}
 @media (orientation: portrait) and (max-height: 700px) { .title-left .brand-title { height: 40px; } .title-left p { font-size: .92em; line-height: 1.45; } }
 
 /* ---------- 게임 둘러보기 개선(11/29): 도구 시범 · 큰 대화 캐릭터 · 방 아침/낮 · 수거함 들썩임 · 퀴즈 카드 ---------- */
@@ -983,7 +1013,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
    → 칸 폭을 화면 폭으로 어림(--cw: 첫 화면 폭 min(100vw, 1180px)에서 좌우 여백과 칸 사이 80u를 빼고 반)해 높이와 --u를 정함.
    한계: 남은 높이에 맞추지는 못해(cqh가 하던 일) 화면이 낮으면 첫 화면이 조금 스크롤될 수 있음. 미리보기 배치(위 .mode-card .pv)를 고치면 여기도 함께 */
 @supports not (width: 1cqw) {
-  .mode-card { --cw: calc((min(100vw, 1180px) - var(--u) * 80) / 2); }
+  .mode-card { --cw: calc((min(100vw, max(1180px, var(--u) * 1180)) - var(--u) * 80) / 2); }   /* 첫 화면 폭(.title-screen max-width)과 같게 */
   .mode-card .pv { --u: calc(var(--cw) / 520); height: calc(var(--cw) * .5); }
   @media (orientation: portrait) { .mode-card .pv { height: calc(var(--cw) * .75); } }
   @media (orientation: landscape) and (max-height: 700px) { .mode-card .pv { height: calc(var(--cw) * .36); } }

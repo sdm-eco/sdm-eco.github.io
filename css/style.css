@@ -555,12 +555,23 @@ html:has(.eco-dialog[open]){overscroll-behavior:none}
 .game-full[hidden]{display:none}
 .game-full svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:1000px){
-  .game-dialog{width:100%;max-width:none;height:100%;max-height:none;margin:0;border-radius:0}
+  .game-dialog{width:100%;max-width:none;height:100%;height:100dvh;max-height:none;margin:0;border-radius:0} /* dvh: 휴대폰 주소 막대가 보일 때 게임 아래쪽이 막대 뒤로 잘리지 않게 */
   .game-dialog .video-dialog-panel{display:flex;flex-direction:column;height:100%;padding:8px 10px 10px;border-radius:0;box-shadow:none}
   .game-dialog .video-dialog-head{margin:0 54px 8px 6px;font-size:17px}
   .game-dialog .eco-close{top:8px;right:10px}
   .game-dialog-slot{flex:1;min-height:0;aspect-ratio:auto;border-radius:12px}
   .game-full{display:none}
+}
+/* 휴대폰 가로(낮은 화면, 12/15): 게임 창의 제목 줄을 오른쪽 세로 띠로 옮겨 게임에 높이를 모두 줌. 띠에는 닫기와 '전체 화면'(그림만, 되는 브라우저에서만)
+   (전에는 제목 줄이 약 60px를 차지해 게임 첫 화면이 잘리거나, 높이가 모자라 게임이 '화면이 너무 작아요'를 띄웠음) */
+@media(max-width:1000px) and (orientation:landscape) and (max-height:560px){
+  .game-dialog .video-dialog-panel{flex-direction:row;padding:6px 0 6px 8px}
+  .game-dialog-slot{order:1}
+  .game-dialog .video-dialog-head{order:2;flex:none;flex-direction:column;justify-content:flex-start;width:60px;min-height:0;margin:58px 0 0;padding:0}
+  .game-dialog .video-dialog-title,.game-full span{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .game-dialog .eco-close{top:6px;right:8px}
+  .game-full:not([hidden]){display:inline-flex;justify-content:center;width:44px;height:44px;min-height:44px;margin:0;padding:0}
+  .game-full svg{width:20px;height:20px}
 }
 .video-card h3{margin:18px 8px 6px;font-size:24px;line-height:1.35;letter-spacing:-.6px} /* 두 줄이 될 때 줄 사이가 벌어지지 않게(본문 1.7보다 좁게) */
 .video-card h3 .sent{display:inline-block} /* 줄이 넘치면 문장 단위로 넘어감(main.js sentences) */
