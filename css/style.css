@@ -419,6 +419,8 @@ nav{display:flex;align-items:center;gap:18px;order:2;margin-left:auto}
    (휴대폰에서 창을 세게 끌어내리면 창이 밀려 내려가며 뒤 페이지가 비치던 문제, 구청 요청). 창이 열린 동안은 뒤 페이지도 출렁이지 않게 */
 .eco-dialog{width:min(1100px,calc(100% - 32px));max-height:calc(100% - 32px);padding:0;border:0;border-radius:28px;background:transparent;overflow:auto;overscroll-behavior:none}
 html:has(.eco-dialog[open]){overscroll-behavior:none}
+/* 창(품목 체험 · 영상 크게 보기 · 게임)이 열린 동안은 뒤 페이지가 휠 · 손가락으로 스크롤되지 않게(12/15). 스크롤바 자리는 남겨 화면이 옆으로 흔들리지 않게 */
+html:has(dialog[open]){overflow:hidden;scrollbar-gutter:stable}
 .eco-dialog::backdrop,.video-dialog::backdrop{background:color-mix(in srgb,var(--forest) 72%,transparent);backdrop-filter:blur(3px)}
 @supports not (color:color-mix(in srgb,red,blue)){.eco-dialog::backdrop,.video-dialog::backdrop{background:rgba(11,46,34,.72)}}
 .eco-dialog .eco-lab{margin-top:0}
