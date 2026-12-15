@@ -77,7 +77,8 @@
   G.star = (on) => `<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" fill="${on ? "#f2b632" : "#e3ebe5"}" stroke="${on ? "#c98a00" : "#cfdbd2"}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
   G.stars = (n, of) => Array.from({ length: of || 3 }, (_, i) => G.star(i < n)).join("");
 
-  // ---------- 소리(파일 없이 짧은 신호음) ----------
+  // ---------- 소리: 효과음 · 배경 음악 파일(audio/, 출처 · 이용 조건은 audio/CREDITS.md) ----------
+  //   파일을 아직 받지 못한 순간(처음 누를 때)이나 받을 수 없을 때(파일을 바로 연 화면 등)는 예전의 짧은 신호음으로 대신함
   let actx = null;
   G.soundOn = store.sound !== false;
   G.toggleSound = function () {
@@ -99,79 +100,137 @@
     if (mq.addEventListener) mq.addEventListener("change", on); else if (mq.addListener) mq.addListener(on);
     G._motionMQ = mq;   // 참조를 붙잡아 둠(지역 변수로만 두면 MediaQueryList가 수거되어 change가 오지 않을 수 있음)
   }
+  const AUDIO_V = "20261215c";   // 소리 파일을 바꾸면 올림(브라우저에 남은 예전 파일을 쓰지 않게)
+  // f: 파일(여러 개면 그때마다 하나), v: 크기(파일마다 들리는 크기를 재서 맞춤: 배경 음악보다 6~12dB 크게), r: 들을 때마다 높낮이를 조금씩 흔듦(자주 나는 소리가 덜 지겹게)
+  const SFX = {
+    ok: { f: ["ok"], v: 0.27, r: 0.03 },                          // 맞힘
+    combo: { f: ["combo"], v: 0.31 },                             // 5콤보마다 · 피버 · 새내기 일주일 이벤트
+    no: { f: ["no"], v: 0.45 },                                   // 틀림
+    win: { f: ["win"], v: 0.5 },                                  // 판이 끝남(결과 창)
+    count: { f: ["count"], v: 0.11 },                             // 3 · 2 · 1
+    go: { f: ["go"], v: 0.13 },                                   // 시작!
+    tick: { f: ["tick"], v: 0.44 },                               // 남은 10초 째깍
+    slap: { f: ["slap"], v: 0.46 },                               // 미수거 스티커 · 날짜 도장
+    drop: { f: ["drop1", "drop2", "drop3"], v: 0.4, r: 0.04 },    // 수거함에 '툭' · 벨트에서 떨어짐
+    tap: { f: ["tap"], v: 0.45, r: 0.03 },                        // 단추 · 고르기
+    step: { f: ["step"], v: 0.3, r: 0.04 }                        // 손질 한 번 · 별 하나 · 도감 +1
+  };
+  const bufs = {}, wait = {};
+  function load(name) {
+    if (!wait[name]) wait[name] = fetch("audio/" + name + ".mp3?v=" + AUDIO_V)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+      .then((ab) => new Promise((res, rej) => actx.decodeAudioData(ab, res, rej)))   // 예전 사파리는 Promise 방식을 몰라 콜백으로
+      .then((b) => { bufs[name] = b; return b; })
+      .catch(() => null);
+    return wait[name];
+  }
   function ac() {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (!actx) {
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      Object.keys(SFX).forEach((k) => SFX[k].f.forEach((n) => load("sfx/" + n)));   // 처음 소리를 낼 때 효과음을 한꺼번에 받아 둠(모두 합쳐 약 160KB)
+    }
     if (actx.state === "suspended") actx.resume();
     return actx;
   }
-  function tone(freq, start, dur, type, vol, out) {
+  function playFile(kind) {
+    const d = SFX[kind]; if (!d) return false;
+    const b = bufs["sfx/" + d.f[Math.floor(Math.random() * d.f.length)]];
+    if (!b) return false;
+    const s = actx.createBufferSource(), g = actx.createGain();
+    // 피버(G.pitch 1.26)는 신호음보다 반만 높임: 녹음한 소리를 그만큼 올리면 어색함
+    s.buffer = b; s.playbackRate.value = (1 + (G.pitch - 1) * 0.5) * (d.r ? 1 + (Math.random() * 2 - 1) * d.r : 1);
+    g.gain.value = d.v; s.connect(g); g.connect(actx.destination); s.start();
+    return true;
+  }
+  // 파일 대신 내는 짧은 신호음(예전 소리)
+  function tone(freq, start, dur, type, vol) {
     const t = actx.currentTime + start, o = actx.createOscillator(), g = actx.createGain();
     o.type = type || "sine"; o.frequency.setValueAtTime(freq * G.pitch, t);
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.015);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(out || actx.destination); o.start(t); o.stop(t + dur + 0.02);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur + 0.02);
   }
-  function noise(start, dur, vol, filter, freq, out) {
+  function noise(start, dur, vol, filter, freq) {
     const t = actx.currentTime + start, n = Math.max(1, Math.floor(actx.sampleRate * dur));
     const buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
     const s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
     s.buffer = buf; f.type = filter || "lowpass"; f.frequency.value = freq || 1200; g.gain.value = vol;
-    s.connect(f); f.connect(g); g.connect(out || actx.destination); s.start(t);
+    s.connect(f); f.connect(g); g.connect(actx.destination); s.start(t);
+  }
+  function synth(kind) {
+    if (kind === "ok") { tone(660, 0, 0.12, "triangle"); tone(990, 0.08, 0.16, "triangle"); }
+    else if (kind === "no") { tone(220, 0, 0.18, "square", 0.05); tone(180, 0.1, 0.22, "square", 0.05); }
+    else if (kind === "tap" || kind === "count") tone(520, 0, 0.06, "triangle", 0.08);
+    else if (kind === "step") { tone(560, 0, 0.08, "triangle"); tone(700, 0.06, 0.1, "triangle"); }
+    else if (kind === "combo") [660, 830, 990, 1320].forEach((f, i) => tone(f, i * 0.06, 0.14, "triangle", 0.09));
+    else if (kind === "win") [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.12, 0.3, "triangle", 0.1));
+    else if (kind === "go") { tone(784, 0, 0.12, "triangle", 0.12); tone(1175, 0.1, 0.28, "triangle", 0.12); }
+    else if (kind === "tick") tone(1480, 0, 0.05, "square", 0.025);
+    else if (kind === "slap") { noise(0, 0.12, 0.5, "lowpass", 1400); tone(120, 0, 0.2, "sine", 0.3); }
+    else if (kind === "drop") { tone(330, 0, 0.07, "sine", 0.12); noise(0, 0.05, 0.12, "highpass", 2500); }
   }
   G.sfx = function (kind) {
     if (!G.soundOn) return;
-    try {
-      ac();
-      if (kind === "ok") { tone(660, 0, 0.12, "triangle"); tone(990, 0.08, 0.16, "triangle"); }
-      else if (kind === "no") { tone(220, 0, 0.18, "square", 0.05); tone(180, 0.1, 0.22, "square", 0.05); }
-      else if (kind === "tap") tone(520, 0, 0.06, "triangle", 0.08);
-      else if (kind === "step") { tone(560, 0, 0.08, "triangle"); tone(700, 0.06, 0.1, "triangle"); }
-      else if (kind === "combo") [660, 830, 990, 1320].forEach((f, i) => tone(f, i * 0.06, 0.14, "triangle", 0.09));
-      else if (kind === "win") [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.12, 0.3, "triangle", 0.1));
-      else if (kind === "go") { tone(784, 0, 0.12, "triangle", 0.12); tone(1175, 0.1, 0.28, "triangle", 0.12); }
-      else if (kind === "tick") tone(1480, 0, 0.05, "square", 0.025);
-      else if (kind === "slap") { noise(0, 0.12, 0.5, "lowpass", 1400); tone(120, 0, 0.2, "sine", 0.3); }   // 스티커가 '찰싹'
-      else if (kind === "drop") { tone(330, 0, 0.07, "sine", 0.12); noise(0, 0.05, 0.12, "highpass", 2500); }  // 수거함에 '툭'
-    } catch (e) {}
+    try { ac(); if (!playFile(kind)) synth(kind); } catch (e) {}
   };
 
-  // ---------- 배경 음악(러시): 파일 없이 짧은 반복 · 피버 때 빨라짐 · 소리를 끄면 멈춤 ----------
+  // ---------- 배경 음악: 곡 처음부터 한 번 → 그 뒤로는 [loopStart, loopEnd]를 이음매 없이 되풀이 ----------
+  //   rush: 러시. 카운트다운 뒤 시작 · 피버 때 조금 빨라짐 · 멈췄다 계속하면 멈춘 자리부터
+  //   story: 새내기 일주일. 날짜 고르기 · 하루 · 다음 날로 옮겨도 끊기지 않고 이어짐, 다른 화면으로 가면 멈춤(G.go)
+  //   loopStart · loopEnd는 그 mp3에 맞춘 값(곡을 바꾸면 함께 바꿈). 소리를 끄면 멈춤
   G.music = (function () {
-    const PROG = [[48, 52, 55, 60], [45, 48, 52, 57], [41, 45, 48, 53], [43, 47, 50, 55]];   // 도 · 라단조 · 파 · 솔 (MIDI 음 번호)
-    const ARP = [0, 2, 1, 3, 2, 1, 3, 2];
-    const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-    let timer = 0, step = 0, next = 0, bus = null, fast = false, want = false;
-    function play(s, t) {
-      const ch = PROG[Math.floor(s / 16) % 4], i = s % 16, at = t - actx.currentTime, p = G.pitch;
-      G.pitch = 1;
-      if (i % 4 === 0) tone(hz(ch[0] - 12 + (i % 8 ? 12 : 0)), at, 0.2, "triangle", 0.5, bus);    // 베이스(통통)
-      if (i % 2 === 0) tone(hz(ch[ARP[(i / 2) % 8]] + 12), at, 0.13, "triangle", 0.2, bus);         // 아르페지오
-      if (i === 0 || i === 8) tone(70, at, 0.16, "sine", 0.6, bus);                                // 북
-      if (i % 4 === 2) noise(at, 0.04, 0.12, "highpass", 6000, bus);                               // 찰랑
-      G.pitch = p;
-    }
-    function tick() {
-      if (!actx || !bus) return;
-      if (next < actx.currentTime - 0.05) next = actx.currentTime + 0.02;   // 탭이 가려졌다 돌아오면 밀린 음을 한꺼번에 내지 않음
-      while (next < actx.currentTime + 0.12) { play(step, next); next += 60 / (fast ? 156 : 132) / 4; step++; }
+    const TRACKS = {
+      rush: { f: "bgm/rush", loopStart: 26.215329, loopEnd: 66.095646, v: 0.35, fade: 0.02 },   // 끝 쪽 76초의 쉼 앞에서 26.2초로 돌아감
+      story: { f: "bgm/story", loopStart: 37.929796, loopEnd: 79.66898, v: 0.2, fade: 1.5, keep: true }   // 글을 읽는 놀이라 작게 · 처음엔 서서히. 같은 두 부분(16마디)을 되풀이
+    };
+    const FAST = 1.08;
+    let cur = "rush", T = TRACKS.rush, src = null, gain = null, want = false, fast = false, pos = 0, t0 = 0, rate = 1;
+    // 곡 안의 지금 자리(초)
+    function where() {
+      if (!src) return pos;
+      let p = pos + (actx.currentTime - t0) * rate;
+      if (p >= T.loopEnd) p = T.loopStart + (p - T.loopStart) % (T.loopEnd - T.loopStart);
+      return p;
     }
     function start() {
-      if (timer || !G.soundOn) return;
+      if (src || !want || !G.soundOn) return;
       try { ac(); } catch (e) { return; }
-      bus = actx.createGain(); bus.gain.value = 0.07; bus.connect(actx.destination);
-      next = actx.currentTime + 0.06; timer = setInterval(tick, 25); tick();
+      const b = bufs[T.f];
+      if (!b) { const name = cur; load(T.f).then((x) => { if (x && cur === name) start(); }); return; }
+      const now = actx.currentTime;
+      gain = actx.createGain(); gain.connect(actx.destination);
+      gain.gain.setValueAtTime(0.0001, now); gain.gain.exponentialRampToValueAtTime(T.v, now + (pos ? 0.3 : T.fade));
+      src = actx.createBufferSource(); src.buffer = b; src.loop = true; src.loopStart = T.loopStart; src.loopEnd = T.loopEnd;
+      rate = fast ? FAST : 1; src.playbackRate.value = rate; src.connect(gain);
+      src.start(now, pos); t0 = now;
     }
     function stop(keep) {
       if (!keep) want = false;
-      clearInterval(timer); timer = 0;
-      if (bus) { const b = bus; bus = null; try { b.gain.setTargetAtTime(0.0001, actx.currentTime, 0.05); setTimeout(() => b.disconnect(), 400); } catch (e) {} }
+      if (!src) return;
+      pos = keep ? where() : 0;
+      const s = src, g = gain, now = actx.currentTime; src = gain = null;
+      try { g.gain.setTargetAtTime(0.0001, now, 0.08); s.stop(now + 0.6); setTimeout(() => g.disconnect(), 800); } catch (e) {}
     }
+    // 새내기 일주일은 멈춤 단추가 없으니, 탭을 가리면 음악만 멈췄다가 돌아오면 이어서(러시는 놀이가 멈추며 음악도 멈춤: mode-rush onHide)
+    document.addEventListener("visibilitychange", function () {
+      if (cur !== "story" || !want) return;
+      if (document.hidden) stop(true); else start();
+    });
     return {
-      play() { want = true; step = 0; start(); },
-      stop, resume() { if (want) start(); },
-      fast(f) { fast = !!f; }
+      prepare(name) { if (G.soundOn) { try { ac(); load(TRACKS[name || "rush"].f); } catch (e) {} } },   // 러시: 카운트다운 동안 미리 받아 둠
+      play(name) {
+        name = name || "rush";
+        if (TRACKS[name].keep && want && cur === name) { start(); return; }   // 새내기 일주일: 이미 나오는 중이면 그대로 이어서(러시는 판마다 처음부터)
+        stop(); cur = name; T = TRACKS[name]; fast = false; want = true; pos = 0; start();
+      },
+      leave(name) { if (cur === name) stop(); },
+      stop, resume() { start(); },
+      fast(f) {
+        fast = !!f;
+        if (src) { pos = where(); t0 = actx.currentTime; rate = fast ? FAST : 1; src.playbackRate.setValueAtTime(rate, t0); }
+      }
     };
   })();
 
@@ -927,6 +986,7 @@
   G.current = null;
   G.go = function (name, arg) {
     if (G.current && G.current.stop) G.current.stop();
+    if (name !== "story") G.music.leave("story");   // 새내기 일주일 음악은 그 안에서 화면을 옮길 때만 이어짐
     G.clearSelected();
     G.app.classList.remove("drag-item");   // 끌던 물건이 먼저 지워지면(러시 종료 등) 끌기 끝 신호가 오지 않아 수거함 들썩임이 남음
     G.app.innerHTML = ""; G.ghostLayer.innerHTML = "";

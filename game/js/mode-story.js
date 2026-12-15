@@ -41,6 +41,7 @@
   const DUSK = { 1: -1, 5: .5, 6: .8, 7: 1 }, SUN = { 2: .7, 3: 1.15, 4: .6 }, TIME = { 2: "morning", 3: "noon", 4: "evening" };
 
   G.screens.story = function (dayIndex) {
+    G.music.play("story");   // 날짜 고르기 · 하루 · 다음 날로 옮겨도 같은 곡이 이어짐
     if (dayIndex === undefined) return map();
     const D = DAYS[dayIndex];
     const title = D.quiz ? G.t("story.quiz") : `${G.t("story.day", { n: D.n })} · ${G.t("d" + D.n + ".t")}`;

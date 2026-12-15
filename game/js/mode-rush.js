@@ -209,8 +209,8 @@
     // 3 · 2 · 1 · 시작!
     function begin() {
       const cd = G.h(`<div class="countdown" aria-hidden="true"></div>`); field.appendChild(cd);
-      const show = (txt, go) => { cd.innerHTML = `<i class="ring"></i><b class="${go ? "go" : "n" + txt}">${txt}</b>`; G.sfx(go ? "go" : "tap"); };
-      let n = 3; show(n); counting = true;
+      const show = (txt, go) => { cd.innerHTML = `<i class="ring"></i><b class="${go ? "go" : "n" + txt}">${txt}</b>`; G.sfx(go ? "go" : "count"); };
+      let n = 3; show(n); counting = true; G.music.prepare();   // 배경 음악 파일은 카운트다운 동안 받아 둠
       S.cd = setInterval(function () {
         n--;
         if (n > 0) return show(n);
